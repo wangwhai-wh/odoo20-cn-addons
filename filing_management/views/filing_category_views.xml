@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_filing_category_list" model="ir.ui.view">
+        <field name="name">filing.category.list</field>
+        <field name="model">filing.category</field>
+        <field name="arch" type="xml">
+            <list string="备案类型" sample="1">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="requires_expiry"/>
+                <field name="default_validity_days" optional="show"/>
+                <field name="reminder_days" optional="show"/>
+                <field name="record_count" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_filing_category_form" model="ir.ui.view">
+        <field name="name">filing.category.form</field>
+        <field name="model">filing.category</field>
+        <field name="arch" type="xml">
+            <form string="备案类型">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_records" type="object"
+                                class="oe_stat_button" icon="fa-folder-open">
+                            <field name="record_count" widget="statinfo" string="备案"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="例如：网站/域名 ICP 备案"/></h1>
+                    </div>
+                    <group>
+                        <group string="基本信息">
+                            <field name="code" placeholder="WEB_ICP"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="有效期默认值">
+                            <field name="requires_expiry"/>
+                            <field name="default_validity_days" invisible="not requires_expiry"/>
+                            <field name="reminder_days"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="办理要点" name="description">
+                            <field name="description" placeholder="所需材料、办理机关、常见退回原因"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_filing_category_search" model="ir.ui.view">
+        <field name="name">filing.category.search</field>
+        <field name="model">filing.category</field>
+        <field name="arch" type="xml">
+            <search string="备案类型">
+                <field name="name"/>
+                <field name="code"/>
+                <filter string="需登记有效期" name="requires_expiry" domain="[('requires_expiry', '=', True)]"/>
+                <group>
+                    <filter string="类型" name="group_category" context="{'group_by': 'code'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_filing_category" model="ir.actions.act_window">
+        <field name="name">备案类型</field>
+        <field name="res_model">filing.category</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_filing_category_search"/>
+    </record>
+
+</odoo>

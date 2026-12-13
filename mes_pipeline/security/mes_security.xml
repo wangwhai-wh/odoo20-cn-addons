@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="module_category_mes" model="ir.module.category">
+            <field name="name">流水线MES</field>
+            <field name="description">流水线工序扫码与工艺指南管理</field>
+            <field name="sequence">20</field>
+        </record>
+
+        <record id="res_groups_privilege_mes" model="res.groups.privilege">
+            <field name="name">流水线 MES</field>
+            <field name="category_id" ref="module_category_mes"/>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="group_mes_manager" model="res.groups">
+            <field name="name">生产主管</field>
+            <field name="privilege_id" ref="res_groups_privilege_mes"/>
+            <field name="comment">下单、开工、看进度、处理返工</field>
+            <field name="user_ids" eval="[(6, 0, [ref('base.user_root'), ref('base.user_admin')])]"/>
+        </record>
+
+        <record id="group_mes_tech" model="res.groups">
+            <field name="name">技术部</field>
+            <field name="privilege_id" ref="res_groups_privilege_mes"/>
+            <field name="comment">维护 27 道工序与岗位、上传并下发工艺指南 PDF</field>
+            <field name="user_ids" eval="[(6, 0, [ref('base.user_root'), ref('base.user_admin')])]"/>
+        </record>
+
+        <record id="group_mes_operator" model="res.groups">
+            <field name="name">操作工</field>
+            <field name="privilege_id" ref="res_groups_privilege_mes"/>
+            <field name="comment">在扫码台按工序扫产品二维码过站、阅读本工序工艺指南</field>
+            <field name="user_ids" eval="[(6, 0, [ref('base.user_root'), ref('base.user_admin')])]"/>
+        </record>
+    </data>
+</odoo>

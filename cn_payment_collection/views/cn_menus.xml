@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_cn_payment_root" name="收款管理" sequence="25"
+              groups="cn_payment_collection.group_cn_pay_operator"
+              web_icon="account,static/description/icon.png"/>
+
+    <menuitem id="menu_cn_payment_scan" name="扫码收款" parent="menu_cn_payment_root" sequence="1"
+              action="action_cn_payment_scan"/>
+
+    <menuitem id="menu_cn_payment_receipt" name="收款单" parent="menu_cn_payment_root" sequence="5"
+              action="action_cn_payment_receipt"/>
+
+    <menuitem id="menu_cn_payment_statement" name="对账单" parent="menu_cn_payment_root" sequence="10"
+              action="action_cn_payment_statement"/>
+
+    <menuitem id="menu_cn_payment_import" name="导入对账单" parent="menu_cn_payment_root" sequence="11"
+              action="action_cn_payment_import"
+              groups="cn_payment_collection.group_cn_pay_manager"/>
+
+    <menuitem id="menu_cn_payment_channel" name="收款渠道" parent="menu_cn_payment_root" sequence="20"
+              action="action_cn_pay_channel"
+              groups="cn_payment_collection.group_cn_pay_manager"/>
+
+    <menuitem id="menu_cn_payment_config" name="支付参数配置" parent="menu_cn_payment_root" sequence="21"
+              action="action_cn_payment_config_import"
+              groups="cn_payment_collection.group_cn_pay_manager"/>
+
+    <menuitem id="menu_cn_payment_stats" name="收款统计" parent="menu_cn_payment_root" sequence="30"
+              action="action_cn_payment_stats"/>
+</odoo>

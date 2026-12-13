@@ -1,0 +1,23 @@
+<odoo>
+
+    <template id="footer_cn_icp" inherit_id="website.layout" name="Footer ICP Filing">
+        <xpath expr="//div[@name='footer_copyright_col']/*[1]" position="before">
+            <div class="o_footer_icp small d-flex flex-wrap gap-2"
+                 t-if="website and (website.cn_icp_text or website.cn_police_no)">
+                <a t-if="website.cn_icp_text"
+                   class="text-reset text-nowrap"
+                   target="_blank"
+                   rel="nofollow noopener"
+                   t-att-href="website.cn_icp_url or 'https://beian.miit.gov.cn'"
+                   t-out="website.cn_icp_text"/>
+                <a t-if="website.cn_police_no"
+                   class="text-reset text-nowrap"
+                   target="_blank"
+                   rel="nofollow noopener"
+                   t-att-href="website.cn_police_url or 'https://beian.mps.gov.cn/#/query/webSearch'"
+                   t-out="website.cn_police_no"/>
+            </div>
+        </xpath>
+    </template>
+
+</odoo>

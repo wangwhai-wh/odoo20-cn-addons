@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="paperformat_cn_portrait" model="report.paperformat">
+            <field name="name">CN Statement A4 Portrait</field>
+            <field name="default" eval="False"/>
+            <field name="format">A4</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">10</field>
+            <field name="margin_bottom">10</field>
+            <field name="margin_left">10</field>
+            <field name="margin_right">10</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">0</field>
+        </record>
+
+        <template id="report_cn_statement">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="web.basic_layout">
+                        <t t-set="data" t-value="o._cn_statement_data()"/>
+                        <div style="font-size:11px;">
+
+                            <t t-if="data['type'] == 'balance_sheet'">
+                                <div style="text-align:center;font-size:18px;font-weight:bold;letter-spacing:4px;">
+                                    资产负债表
+                                </div>
+                                <div style="display:flex;justify-content:space-between;margin:4px 0 6px 0;">
+                                    <span>编制单位：<t t-out="o.company_id.name"/></span>
+                                    <span>报表日期：<t t-out="o.date_to"/></span>
+                                    <span>单位：元</span>
+                                </div>
+                                <table style="width:100%;border-collapse:collapse;">
+                                    <thead>
+                                        <tr style="background:#eee;">
+                                            <th style="border:1px solid #000;padding:2px;text-align:left;">资产</th>
+                                            <th style="border:1px solid #000;padding:2px;width:20%;">期末余额</th>
+                                            <th style="border:1px solid #000;padding:2px;width:20%;">年初余额</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="data['assets']" t-as="row">
+                                            <td style="border:1px solid #000;padding:2px;"><t t-out="row['label']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['end']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['begin']"/></td>
+                                        </tr>
+                                        <tr style="font-weight:bold;background:#f6f6f6;">
+                                            <td style="border:1px solid #000;padding:2px;">资产总计</td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['asset_total']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['asset_total_begin']"/></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <table style="width:100%;border-collapse:collapse;margin-top:10px;">
+                                    <thead>
+                                        <tr style="background:#eee;">
+                                            <th style="border:1px solid #000;padding:2px;text-align:left;">负债和所有者权益</th>
+                                            <th style="border:1px solid #000;padding:2px;width:20%;">期末余额</th>
+                                            <th style="border:1px solid #000;padding:2px;width:20%;">年初余额</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="data['liabilities']" t-as="row">
+                                            <td style="border:1px solid #000;padding:2px;"><t t-out="row['label']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['end']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['begin']"/></td>
+                                        </tr>
+                                        <tr style="font-weight:bold;">
+                                            <td style="border:1px solid #000;padding:2px;">负债合计</td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['liab_total']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['liab_total_begin']"/></td>
+                                        </tr>
+                                        <tr t-foreach="data['equity']" t-as="row">
+                                            <td style="border:1px solid #000;padding:2px;"><t t-out="row['label']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['end']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['begin']"/></td>
+                                        </tr>
+                                        <tr style="font-weight:bold;">
+                                            <td style="border:1px solid #000;padding:2px;">所有者权益合计</td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['equity_total']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['equity_total_begin']"/></td>
+                                        </tr>
+                                        <tr style="font-weight:bold;background:#f6f6f6;">
+                                            <td style="border:1px solid #000;padding:2px;">负债和所有者权益总计</td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['total_le']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['total_le_begin']"/></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <div style="margin-top:10px;display:flex;justify-content:space-between;">
+                                    <span>单位负责人：__________</span>
+                                    <span>会计主管：__________</span>
+                                    <span>制表：__________</span>
+                                </div>
+                            </t>
+
+                            <t t-else="">
+                                <div style="text-align:center;font-size:18px;font-weight:bold;letter-spacing:4px;">
+                                    利润表
+                                </div>
+                                <div style="display:flex;justify-content:space-between;margin:4px 0 6px 0;">
+                                    <span>编制单位：<t t-out="o.company_id.name"/></span>
+                                    <span>期间：<t t-out="o.date_from"/> 至 <t t-out="o.date_to"/></span>
+                                    <span>单位：元</span>
+                                </div>
+                                <table style="width:100%;border-collapse:collapse;">
+                                    <thead>
+                                        <tr style="background:#eee;">
+                                            <th style="border:1px solid #000;padding:3px;text-align:left;">项目</th>
+                                            <th style="border:1px solid #000;padding:3px;width:22%;">本期金额</th>
+                                            <th style="border:1px solid #000;padding:3px;width:22%;">本年累计</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="data['rows']" t-as="row"
+                                            t-att-style="'font-weight:bold;background:#f6f6f6;' if row['kind'] in ('sub_operating', 'sub_pretax', 'sub_net') else ''">
+                                            <td style="border:1px solid #000;padding:3px;"><t t-out="row['label']"/></td>
+                                            <td style="border:1px solid #000;padding:3px;text-align:right;"><t t-out="row['period']"/></td>
+                                            <td style="border:1px solid #000;padding:3px;text-align:right;"><t t-out="row['ytd']"/></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <div style="margin-top:10px;display:flex;justify-content:space-between;">
+                                    <span>单位负责人：__________</span>
+                                    <span>会计主管：__________</span>
+                                    <span>制表：__________</span>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+        <record id="action_report_cn_statement" model="ir.actions.report">
+            <field name="name">中国财务报表</field>
+            <field name="model">cn.report.wizard</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">l10n_cn_plus.report_cn_statement</field>
+            <field name="paperformat_id" ref="paperformat_cn_portrait"/>
+        </record>
+    </data>
+</odoo>

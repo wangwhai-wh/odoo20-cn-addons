@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="action_mes_scan" model="ir.actions.act_window">
+            <field name="name">扫码台</field>
+            <field name="res_model">mes.scan.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <record id="view_mes_scan_form" model="ir.ui.view">
+            <field name="name">mes.scan.wizard.form</field>
+            <field name="model">mes.scan.wizard</field>
+            <field name="arch" type="xml">
+                <form string="扫码台">
+                    <header>
+                        <button name="action_scan" string="扫描过站" type="object" class="btn-primary"/>
+                        <button name="action_view_guide" string="查看本工序工艺指南 PDF" type="object"
+                                invisible="not guide_id"/>
+                    </header>
+                    <sheet>
+                        <div class="alert alert-success" role="status" invisible="result_level != 'ok'">
+                            <field name="result_message" readonly="1" nolabel="1"/>
+                        </div>
+                        <div class="alert alert-warning" role="status" invisible="result_level != 'ng'">
+                            <field name="result_message" readonly="1" nolabel="1"/>
+                        </div>
+                        <div class="alert alert-danger" role="status" invisible="result_level != 'blocked'">
+                            <field name="result_message" readonly="1" nolabel="1"/>
+                        </div>
+
+                        <group>
+                            <group>
+                                <field name="workstation_id"/>
+                                <field name="process_id"/>
+                                <field name="barcode" autofocus="1" placeholder="扫描产品二维码 / 输入订单号后回车"/>
+                            </group>
+                            <group>
+                                <field name="qty_ok" invisible="qty_ng &gt; 0"/>
+                                <field name="qty_ng"/>
+                                <field name="remark"/>
+                                <field name="order_id"/>
+                            </group>
+                        </group>
+
+                        <group string="本工序工艺指南（技术部下发的 PDF）">
+                            <field name="guide_name" readonly="1"/>
+                            <field name="guide_filename" readonly="1"/>
+                            <field name="guide_require_ack" readonly="1"/>
+                            <field name="guide_acked" readonly="1"/>
+                            <field name="ack_now" invisible="not guide_require_ack or guide_acked"/>
+                        </group>
+
+                        <group string="工艺要求">
+                            <field name="process_hint" readonly="1" nolabel="1" placeholder="技术部尚未填写本工序工艺要求"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_mes_scanlog" model="ir.actions.act_window">
+            <field name="name">扫描记录</field>
+            <field name="res_model">mes.scan.log</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <record id="view_mes_scanlog_list" model="ir.ui.view">
+            <field name="name">mes.scan.log.list</field>
+            <field name="model">mes.scan.log</field>
+            <field name="arch" type="xml">
+                <list string="扫描记录" create="0"
+                      decoration-success="result == 'ok'" decoration-danger="result == 'blocked'"
+                      decoration-warning="result == 'ng'">
+                    <field name="create_date"/>
+                    <field name="barcode"/>
+                    <field name="order_id"/>
+                    <field name="process_id"/>
+                    <field name="workstation_id"/>
+                    <field name="user_id"/>
+                    <field name="result" widget="badge" decoration-success="result == 'ok'"
+                           decoration-danger="result == 'blocked'" decoration-warning="result == 'ng'"/>
+                    <field name="qty_ok"/>
+                    <field name="qty_ng"/>
+                    <field name="message"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_mes_scanlog_form" model="ir.ui.view">
+            <field name="name">mes.scan.log.form</field>
+            <field name="model">mes.scan.log</field>
+            <field name="arch" type="xml">
+                <form string="扫描记录" create="0" edit="0">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="create_date"/>
+                                <field name="barcode"/>
+                                <field name="order_id"/>
+                                <field name="process_id"/>
+                            </group>
+                            <group>
+                                <field name="workstation_id"/>
+                                <field name="user_id"/>
+                                <field name="result"/>
+                                <field name="qty_ok"/>
+                                <field name="qty_ng"/>
+                            </group>
+                        </group>
+                        <group string="系统提示">
+                            <field name="message" nolabel="1"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_mes_scanlog_search" model="ir.ui.view">
+            <field name="name">mes.scan.log.search</field>
+            <field name="model">mes.scan.log</field>
+            <field name="arch" type="xml">
+                <search string="扫描记录">
+                    <field name="barcode"/>
+                    <field name="order_id"/>
+                    <field name="process_id"/>
+                    <field name="user_id"/>
+                    <filter name="filter_ok" string="合格" domain="[('result', '=', 'ok')]"/>
+                    <filter name="filter_ng" string="不合格" domain="[('result', '=', 'ng')]"/>
+                    <filter name="filter_blocked" string="被拦截" domain="[('result', '=', 'blocked')]"/>
+                    <filter name="group_order" string="按订单分组" context="{'group_by': 'order_id'}"/>
+                    <filter name="group_process" string="按工序分组" context="{'group_by': 'process_id'}"/>
+                    <filter name="group_user" string="按人员分组" context="{'group_by': 'user_id'}"/>
+                </search>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cn_pay_channel_list" model="ir.ui.view">
+        <field name="name">cn.pay.channel.list</field>
+        <field name="model">cn.pay.channel</field>
+        <field name="arch" type="xml">
+            <list string="收款渠道">
+                <field name="sequence" widget="handle"/>
+                <field name="logo" widget="image" options="{'size': [32, 32]}" string=""/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="pay_mode"/>
+                <field name="merchant_no"/>
+                <field name="journal_id"/>
+                <field name="fee_rate" string="费率(%)"/>
+                <field name="receipt_count"/>
+                <field name="total_amount"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cn_pay_channel_form" model="ir.ui.view">
+        <field name="name">cn.pay.channel.form</field>
+        <field name="model">cn.pay.channel</field>
+        <field name="arch" type="xml">
+            <form string="收款渠道">
+                <sheet>
+                    <widget name="web_ribbon" title="已归档" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="logo" widget="image" options="{'size': [96, 96]}" readonly="1"/>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="active" invisible="1"/>
+                            <field name="merchant_no"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="journal_id"/>
+                            <field name="account_id"/>
+                            <field name="receivable_account_id"/>
+                            <field name="fee_account_id"/>
+                            <field name="fee_rate"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="pay_mode" invisible="1"/>
+                    </group>
+                    <group string="在线支付配置（收款方式为接口时填写）" invisible="pay_mode == 'static'">
+                        <group>
+                            <field name="app_id"/>
+                            <field name="notify_base_url" placeholder="http://192.168.10.129:8069"/>
+                            <field name="cert_serial_no" invisible="pay_mode != 'wechat_api'"/>
+                        </group>
+                        <group>
+                            <field name="api_v3_key" password="1" invisible="pay_mode != 'wechat_api'"/>
+                        </group>
+                        <field name="private_key" placeholder="-----BEGIN PRIVATE KEY-----"/>
+                        <field name="platform_public_key" placeholder="-----BEGIN PUBLIC KEY-----"/>
+                        <div class="text-muted">
+                            支付宝：填开放平台 AppID、应用私钥、支付宝公钥；回调地址为 /payment/cn/alipay/notify/渠道ID。
+                            微信：填 AppID、商户号、商户 API 私钥、证书序列号、APIv3 密钥、平台证书公钥；
+                            回调地址为 /payment/cn/wechat/notify/渠道ID。回调地址前缀必须外网可访问。
+                        </div>
+                    </group>
+                    <group string="收款二维码" invisible="pay_mode != 'static'">
+                        <field name="qr_content" placeholder="粘贴支付宝/微信收款链接（如 https://qr.alipay.com/... 或 wxp://...）"/>
+                        <button name="action_generate_qr" string="自动生成二维码" type="object"
+                                class="btn-secondary" colspan="2"/>
+                        <field name="qr_image" widget="image" nolabel="1" class="o_attachment_image"
+                               options="{'size': [200, 200]}"/>
+                        <div class="text-muted">
+                            填了「收款码内容/链接」保存后会自动生成二维码；也可以直接上传门店现成的收款码图片。
+                            扫码收款台会把这张图放大显示，客户扫完由收银员点「确认收款」。
+                        </div>
+                    </group>
+                    <group>
+                        <field name="note" nolabel="1" placeholder="备注"/>
+                    </group>
+                    <separator string="统计"/>
+                    <group>
+                        <group>
+                            <field name="receipt_count"/>
+                        </group>
+                        <group>
+                            <field name="total_amount"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cn_pay_channel" model="ir.actions.act_window">
+        <field name="name">收款渠道</field>
+        <field name="res_model">cn.pay.channel</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

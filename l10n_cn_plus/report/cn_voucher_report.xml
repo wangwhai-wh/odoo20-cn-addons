@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <template id="report_cn_voucher_document">
+            <t t-set="lines" t-value="o._cn_report_lines()"/>
+            <div class="cn-voucher">
+                <div style="text-align:center;font-size:24px;font-weight:bold;letter-spacing:8px;margin-bottom:6px;">
+                    记账凭证
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                    <span t-if="o.company_id">单位：<t t-out="o.company_id.name"/></span>
+                    <span>附件 <t t-out="o._cn_attachments()"/> 张</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                    <span>凭证字号：<strong t-out="o.cn_voucher_label or '待编号'"/></span>
+                    <span>日期：<t t-out="o.date"/></span>
+                </div>
+                <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                    <thead>
+                        <tr>
+                            <th style="border:1px solid #000;padding:3px;width:28%;">摘&#160;&#160;要</th>
+                            <th style="border:1px solid #000;padding:3px;width:32%;">会计科目</th>
+                            <th style="border:1px solid #000;padding:3px;width:20%;">借方金额</th>
+                            <th style="border:1px solid #000;padding:3px;width:20%;">贷方金额</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="lines" t-as="line">
+                            <td style="border:1px solid #000;padding:3px;text-align:center;">
+                                <t t-out="line.name or o.ref or ''"/>
+                            </td>
+                            <td style="border:1px solid #000;padding:3px;">
+                                <t t-out="line.account_id.code"/> <t t-out="line.account_id.name"/>
+                            </td>
+                            <td style="border:1px solid #000;padding:3px;text-align:right;">
+                                <t t-if="line.debit" t-out="'{:,.2f}'.format(line.debit)"/>
+                            </td>
+                            <td style="border:1px solid #000;padding:3px;text-align:right;">
+                                <t t-if="line.credit" t-out="'{:,.2f}'.format(line.credit)"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="border:1px solid #000;padding:3px;text-align:center;font-weight:bold;">合计</td>
+                            <td style="border:1px solid #000;padding:3px;text-align:center;">
+                                <t t-out="o.cn_voucher_word"/>类
+                            </td>
+                            <td style="border:1px solid #000;padding:3px;text-align:right;font-weight:bold;">
+                                <t t-out="o._cn_total_debit()"/>
+                            </td>
+                            <td style="border:1px solid #000;padding:3px;text-align:right;font-weight:bold;">
+                                <t t-out="o._cn_total_credit()"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" style="border:1px solid #000;padding:4px;">
+                                合计人民币（大写）：<strong t-out="o._cn_amount_in_words()"/>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:14px;">
+                    <span>制单：<t t-out="o.cn_prepared_by.name or ''"/></span>
+                    <span>审核：<t t-out="o.cn_reviewed_by.name or ''"/></span>
+                    <span>记账：<t t-out="o.cn_posted_by.name or ''"/></span>
+                    <span>出纳：</span>
+                </div>
+            </div>
+        </template>
+
+        <template id="report_cn_voucher">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="web.basic_layout">
+                        <t t-call="l10n_cn_plus.report_cn_voucher_document"/>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+        <record id="action_report_cn_voucher" model="ir.actions.report">
+            <field name="name">记账凭证（中国格式）</field>
+            <field name="model">account.move</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">l10n_cn_plus.report_cn_voucher</field>
+            <field name="print_report_name">'记账凭证-%s' % (object.cn_voucher_label or object.name)</field>
+            <field name="binding_model_id" ref="account.model_account_move"/>
+            <field name="binding_type">report</field>
+        </record>
+    </data>
+</odoo>

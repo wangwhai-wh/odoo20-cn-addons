@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="paperformat_cn_landscape" model="report.paperformat">
+            <field name="name">CN Accounting A4 Landscape</field>
+            <field name="default" eval="False"/>
+            <field name="format">A4</field>
+            <field name="orientation">Landscape</field>
+            <field name="margin_top">8</field>
+            <field name="margin_bottom">8</field>
+            <field name="margin_left">8</field>
+            <field name="margin_right">8</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">0</field>
+        </record>
+
+        <template id="report_cn_ledger">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="web.basic_layout">
+                        <t t-set="data" t-value="o._cn_all_ledger_data()"/>
+                        <div style="font-size:10px;">
+                            <div style="text-align:center;font-size:18px;font-weight:bold;">
+                                <t t-out="{'trial': '科目余额表', 'general': '总账', 'detail': '明细账', 'cash': '现金日记账', 'bank': '银行存款日记账'}[o.report_type]"/>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;margin:4px 0 6px 0;">
+                                <span>单位：<t t-out="o.company_id.name"/></span>
+                                <span>期间：<t t-out="o.date_from"/> 至 <t t-out="o.date_to"/></span>
+                            </div>
+
+                            <!-- 科目余额表 -->
+                            <t t-if="data['type'] == 'trial'">
+                                <table style="width:100%;border-collapse:collapse;">
+                                    <thead>
+                                        <tr style="background:#eee;">
+                                            <th style="border:1px solid #000;padding:2px;">科目编码</th>
+                                            <th style="border:1px solid #000;padding:2px;">科目名称</th>
+                                            <th style="border:1px solid #000;padding:2px;">期初借方</th>
+                                            <th style="border:1px solid #000;padding:2px;">期初贷方</th>
+                                            <th style="border:1px solid #000;padding:2px;">本期借方</th>
+                                            <th style="border:1px solid #000;padding:2px;">本期贷方</th>
+                                            <th style="border:1px solid #000;padding:2px;">本年累计借方</th>
+                                            <th style="border:1px solid #000;padding:2px;">本年累计贷方</th>
+                                            <th style="border:1px solid #000;padding:2px;">期末借方</th>
+                                            <th style="border:1px solid #000;padding:2px;">期末贷方</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="data['rows']" t-as="row">
+                                            <td style="border:1px solid #000;padding:2px;"><t t-out="row['code']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;"><t t-out="row['name']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['open_debit']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['open_credit']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['period_debit']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['period_credit']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['year_debit']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['year_credit']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['close_debit']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['close_credit']"/></td>
+                                        </tr>
+                                        <tr style="font-weight:bold;background:#f6f6f6;">
+                                            <td style="border:1px solid #000;padding:2px;" colspan="2">合计</td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['total']['open_debit']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['total']['open_credit']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['total']['period_debit']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['total']['period_credit']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['total']['year_debit']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['total']['year_credit']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['total']['close_debit']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['total']['close_credit']"/></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </t>
+
+                            <!-- 总账 / 明细账 / 日记账 -->
+                            <t t-else="">
+                                <t t-foreach="data['blocks']" t-as="block">
+                                    <div style="margin-top:8px;">
+                                        <div style="font-weight:bold;margin-bottom:2px;">
+                                            科目：<t t-out="block['account']"/>
+                                            <span style="margin-left:20px;">期初余额：借 <t t-out="block['open_debit']"/> &#160; 贷 <t t-out="block['open_credit']"/></span>
+                                        </div>
+                                        <table style="width:100%;border-collapse:collapse;">
+                                            <thead>
+                                                <tr style="background:#eee;">
+                                                    <th style="border:1px solid #000;padding:2px;width:12%;">日期</th>
+                                                    <th style="border:1px solid #000;padding:2px;width:12%;">凭证字号</th>
+                                                    <th style="border:1px solid #000;padding:2px;">摘要</th>
+                                                    <th style="border:1px solid #000;padding:2px;width:14%;">借方</th>
+                                                    <th style="border:1px solid #000;padding:2px;width:14%;">贷方</th>
+                                                    <th style="border:1px solid #000;padding:2px;width:14%;">余额</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr t-foreach="block['rows']" t-as="row">
+                                                    <td style="border:1px solid #000;padding:2px;"><t t-out="row['date']"/></td>
+                                                    <td style="border:1px solid #000;padding:2px;"><t t-out="row['voucher']"/></td>
+                                                    <td style="border:1px solid #000;padding:2px;"><t t-out="row['summary']"/></td>
+                                                    <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['debit']"/></td>
+                                                    <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['credit']"/></td>
+                                                    <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['balance']"/></td>
+                                                </tr>
+                                                <tr style="font-weight:bold;background:#f6f6f6;">
+                                                    <td style="border:1px solid #000;padding:2px;" colspan="3">本期合计</td>
+                                                    <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="block['sum_debit']"/></td>
+                                                    <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="block['sum_credit']"/></td>
+                                                    <td style="border:1px solid #000;padding:2px;text-align:right;"></td>
+                                                </tr>
+                                                <tr style="font-weight:bold;background:#f6f6f6;">
+                                                    <td style="border:1px solid #000;padding:2px;" colspan="3">期末余额</td>
+                                                    <td style="border:1px solid #000;padding:2px;text-align:right;">借 <t t-out="block['close_debit']"/></td>
+                                                    <td style="border:1px solid #000;padding:2px;text-align:right;">贷 <t t-out="block['close_credit']"/></td>
+                                                    <td style="border:1px solid #000;padding:2px;"></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </t>
+                            </t>
+
+                            <div style="margin-top:12px;display:flex;justify-content:space-between;">
+                                <span>打印时间：<t t-out="o.create_date"/></span>
+                                <span>会计主管：__________ &#160;&#160; 复核：__________ &#160;&#160; 制表：__________</span>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+        <record id="action_report_cn_ledger" model="ir.actions.report">
+            <field name="name">中国账簿</field>
+            <field name="model">cn.report.wizard</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">l10n_cn_plus.report_cn_ledger</field>
+            <field name="paperformat_id" ref="paperformat_cn_landscape"/>
+        </record>
+    </data>
+</odoo>

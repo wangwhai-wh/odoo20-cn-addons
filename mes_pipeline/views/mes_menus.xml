@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <menuitem id="menu_mes_root" name="流水线MES" sequence="40"
+                  groups="mes_pipeline.group_mes_operator,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech"/>
+
+        <menuitem id="menu_mes_scan" name="扫码台" parent="menu_mes_root" sequence="1"
+                  action="action_mes_scan"
+                  groups="mes_pipeline.group_mes_operator,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech"/>
+
+        <menuitem id="menu_mes_order" name="生产订单" parent="menu_mes_root" sequence="2"
+                  action="action_mes_order"
+                  groups="mes_pipeline.group_mes_operator,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech"/>
+
+        <menuitem id="menu_mes_master" name="工序与岗位" parent="menu_mes_root" sequence="3"
+                  groups="mes_pipeline.group_mes_tech,mes_pipeline.group_mes_manager"/>
+        <menuitem id="menu_mes_process" name="工序（27 道）" parent="menu_mes_master" sequence="1"
+                  action="action_mes_process"
+                  groups="mes_pipeline.group_mes_tech,mes_pipeline.group_mes_manager"/>
+        <menuitem id="menu_mes_workstation" name="岗位" parent="menu_mes_master" sequence="2"
+                  action="action_mes_workstation"
+                  groups="mes_pipeline.group_mes_tech,mes_pipeline.group_mes_manager"/>
+
+        <menuitem id="menu_mes_guide" name="工艺指南" parent="menu_mes_root" sequence="4"
+                  action="action_mes_guide"
+                  groups="mes_pipeline.group_mes_tech"/>
+
+        <menuitem id="menu_mes_scanlog" name="扫描记录" parent="menu_mes_root" sequence="5"
+                  action="action_mes_scanlog"
+                  groups="mes_pipeline.group_mes_operator,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech"/>
+    </data>
+</odoo>

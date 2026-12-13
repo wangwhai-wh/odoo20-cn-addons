@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="seq_doubao_cs_ticket" model="ir.sequence">
+            <field name="name">AI 客服工单</field>
+            <field name="code">doubao.cs.ticket</field>
+            <field name="prefix">CS/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <record id="seq_doubao_reconcile_run" model="ir.sequence">
+            <field name="name">自动对账批次</field>
+            <field name="code">doubao.reconcile.run</field>
+            <field name="prefix">DZR/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="faq_delivery_time" model="doubao.faq">
+            <field name="name">发货时效</field>
+            <field name="question">什么时候发货？</field>
+            <field name="answer">订单确认付款后 1 个工作日内发出，节假日顺延。发货后您会收到含运单号的短信与邮件通知。</field>
+            <field name="keywords">发货,多久发,什么时候发,出库,物流状态,几天到</field>
+            <field name="category">物流</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="faq_invoice" model="doubao.faq">
+            <field name="name">发票开具</field>
+            <field name="question">可以开发票吗？怎么开？</field>
+            <field name="answer">可以。请提供单位名称、纳税人识别号与接收邮箱，我们在发货后 3 个工作日内开具增值税普通发票或专用发票。</field>
+            <field name="keywords">发票,开票,增值税,专票,普票,税号</field>
+            <field name="category">财务</field>
+            <field name="sequence">20</field>
+        </record>
+
+        <record id="faq_return" model="doubao.faq">
+            <field name="name">退换货政策</field>
+            <field name="question">收到的商品有问题可以退换吗？</field>
+            <field name="answer">支持签收后 7 天内无理由退换（不影响二次销售），质量问题由我方承担运费。申请时请提供订单号与问题照片。</field>
+            <field name="keywords">退货,换货,退换,退款,有质量问题,破损</field>
+            <field name="category">售后</field>
+            <field name="sequence">30</field>
+        </record>
+
+        <record id="faq_payment" model="doubao.faq">
+            <field name="name">付款方式</field>
+            <field name="question">支持哪些付款方式？</field>
+            <field name="answer">支持对公转账、支付宝、微信支付与银行汇款；月结客户可按合同账期结算，请在汇款备注中填写订单号。</field>
+            <field name="keywords">付款,支付方式,对公,转账,月结,账期</field>
+            <field name="category">财务</field>
+            <field name="sequence">40</field>
+        </record>
+
+        <record id="faq_tracking" model="doubao.faq">
+            <field name="name">物流查询</field>
+            <field name="question">怎么查物流信息？</field>
+            <field name="answer">发货通知邮件里带有运单号，可在承运商官网或小程序查询；也可以回复订单号，我们帮您查询最新轨迹。</field>
+            <field name="keywords">物流,运单,快递单号,到哪里了,查快递</field>
+            <field name="category">物流</field>
+            <field name="sequence">50</field>
+        </record>
+
+    </data>
+</odoo>
+

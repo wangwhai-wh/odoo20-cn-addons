@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============ 客服工单 ============ -->
+    <record id="view_doubao_cs_ticket_kanban" model="ir.ui.view">
+        <field name="name">doubao.cs.ticket.kanban</field>
+        <field name="model">doubao.cs.ticket</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" sample="1" class="o_kanban_small_column">
+                <field name="state"/>
+                <field name="ai_confidence"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <field name="name" class="fw-bold"/>
+                            <field name="state" widget="label_selection"
+                                   options="{'classes': {'new': 'secondary', 'drafted': 'info', 'sent': 'success', 'needs_human': 'warning', 'closed': 'muted'}}"/>
+                        </div>
+                        <div class="mt-1 text-truncate"><field name="subject"/></div>
+                        <div class="text-muted"><field name="partner_id"/></div>
+                        <div class="text-muted small" t-if="record.ai_confidence.raw_value">
+                            置信度 <field name="ai_confidence"/>
+                        </div>
+                        <footer>
+                            <field name="assigned_id" widget="many2one_avatar_user"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_doubao_cs_ticket_list" model="ir.ui.view">
+        <field name="name">doubao.cs.ticket.list</field>
+        <field name="model">doubao.cs.ticket</field>
+        <field name="arch" type="xml">
+            <list string="客服工单" sample="1"
+                  decoration-warning="state == 'needs_human'">
+                <field name="name"/>
+                <field name="subject"/>
+                <field name="partner_id"/>
+                <field name="email_from" optional="hide"/>
+                <field name="source_name" optional="show"/>
+                <field name="ai_source" optional="show"/>
+                <field name="ai_confidence" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'sent'"
+                       decoration-warning="state == 'needs_human'"
+                       decoration-info="state == 'drafted'"
+                       decoration-muted="state in ('closed', 'new')"/>
+                <field name="assigned_id" optional="show"/>
+                <field name="replied_at" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_doubao_cs_ticket_form" model="ir.ui.view">
+        <field name="name">doubao.cs.ticket.form</field>
+        <field name="model">doubao.cs.ticket</field>
+        <field name="arch" type="xml">
+            <form string="客服工单">
+                <header>
+                    <button name="action_generate_reply" type="object" string="AI 生成回复"
+                            class="btn-primary" invisible="state in ('sent', 'closed')"/>
+                    <button name="action_send_reply" type="object" string="发送回复"
+                            class="btn-primary" invisible="state in ('sent', 'closed')"/>
+                    <button name="action_take_over" type="object" string="人工接管"
+                            invisible="state == 'closed'"/>
+                    <button name="action_close" type="object" string="关闭工单"
+                            invisible="state == 'closed'"/>
+                    <button name="action_reset_new" type="object" string="重新打开"
+                            invisible="state != 'closed'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,drafted,sent,needs_human,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="客户与来源">
+                            <field name="partner_id"/>
+                            <field name="email_from"/>
+                            <field name="subject"/>
+                            <field name="source"/>
+                            <field name="source_name"/>
+                            <field name="assigned_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="AI 判定">
+                            <field name="ai_source"/>
+                            <field name="ai_confidence"/>
+                            <field name="matched_faq_id"/>
+                            <field name="replied_at"/>
+                            <field name="mail_message_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="客户问题" name="body">
+                            <field name="body" nolabel="1" readonly="1"/>
+                        </page>
+                        <page string="回复" name="reply">
+                            <group string="AI 草稿">
+                                <field name="ai_reply" nolabel="1" colspan="2" readonly="1"/>
+                            </group>
+                            <group string="最终回复（可修改后发送）">
+                                <field name="reply_body" nolabel="1" colspan="2"
+                                       placeholder="可直接编辑这段内容，点「发送回复」发给客户"/>
+                            </group>
+                        </page>
+                    </notebook>
+                    <field name="source_model" invisible="1"/>
+                    <field name="source_res_id" invisible="1"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_doubao_cs_ticket_search" model="ir.ui.view">
+        <field name="name">doubao.cs.ticket.search</field>
+        <field name="model">doubao.cs.ticket</field>
+        <field name="arch" type="xml">
+            <search string="客服工单">
+                <field name="name"/>
+                <field name="subject"/>
+                <field name="partner_id"/>
+                <field name="email_from"/>
+                <filter name="filter_open" string="未关闭" domain="[('state', 'not in', ('sent', 'closed'))]"/>
+                <filter name="filter_human" string="待人工" domain="[('state', '=', 'needs_human')]"/>
+                <filter name="filter_sent" string="已回复" domain="[('state', '=', 'sent')]"/>
+                <separator/>
+                <filter name="filter_llm" string="大模型生成" domain="[('ai_source', '=', 'llm')]"/>
+                <group>
+                    <filter name="group_state" string="状态" context="{'group_by': 'state'}"/>
+                    <filter name="group_assign" string="处理人" context="{'group_by': 'assigned_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_doubao_cs_ticket" model="ir.actions.act_window">
+        <field name="name">客服工单</field>
+        <field name="res_model">doubao.cs.ticket</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">客户来信会自动变成工单</p>
+            <p>定时任务每 5 分钟扫描一次入站邮件；也可以手动建单，让 AI 出回复。</p>
+        </field>
+    </record>
+
+    <!-- ============ 知识库 ============ -->
+    <record id="view_doubao_faq_list" model="ir.ui.view">
+        <field name="name">doubao.faq.list</field>
+        <field name="model">doubao.faq</field>
+        <field name="arch" type="xml">
+            <list string="知识库">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="question"/>
+                <field name="keywords"/>
+                <field name="category"/>
+                <field name="hit_count"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_doubao_faq_form" model="ir.ui.view">
+        <field name="name">doubao.faq.form</field>
+        <field name="model">doubao.faq</field>
+        <field name="arch" type="xml">
+            <form string="知识库条目">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="例如：发货时效"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="question"/>
+                            <field name="category"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                            <field name="hit_count"/>
+                        </group>
+                        <group>
+                            <field name="keywords" placeholder="发货,物流,几天到"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="标准答复" name="answer">
+                            <field name="answer" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_doubao_faq_search" model="ir.ui.view">
+        <field name="name">doubao.faq.search</field>
+        <field name="model">doubao.faq</field>
+        <field name="arch" type="xml">
+            <search string="知识库">
+                <field name="name"/>
+                <field name="question"/>
+                <field name="keywords"/>
+                <filter name="filter_active" string="启用中" domain="[('active', '=', True)]"/>
+                <filter name="group_category" string="分类" context="{'group_by': 'category'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_doubao_faq" model="ir.actions.act_window">
+        <field name="name">知识库</field>
+        <field name="res_model">doubao.faq</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>
+

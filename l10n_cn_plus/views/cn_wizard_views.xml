@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- 期末结转 -->
+        <record id="view_cn_period_close_form" model="ir.ui.view">
+            <field name="name">cn.period.close.form</field>
+            <field name="model">cn.period.close</field>
+            <field name="arch" type="xml">
+                <form string="期末结转">
+                    <group>
+                        <group>
+                            <field name="close_type"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                        <group>
+                            <field name="journal_id" placeholder="默认取「杂项」日记账"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="1">
+                        <list>
+                            <field name="account_id"/>
+                            <field name="label"/>
+                            <field name="debit" sum="借方合计"/>
+                            <field name="credit" sum="贷方合计"/>
+                            <field name="note"/>
+                        </list>
+                    </field>
+                    <footer>
+                        <button name="action_preview" string="预览" type="object"/>
+                        <button name="action_close" string="生成凭证并记账" type="object" class="oe_highlight"/>
+                        <button string="取消" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_cn_period_close" model="ir.actions.act_window">
+            <field name="name">结转本期损益</field>
+            <field name="res_model">cn.period.close</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="context">{'default_close_type': 'pl'}</field>
+        </record>
+
+        <record id="action_cn_year_close" model="ir.actions.act_window">
+            <field name="name">年末结转本年利润</field>
+            <field name="res_model">cn.period.close</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="context">{'default_close_type': 'year', 'default_date_from': '2026-01-01'}</field>
+        </record>
+
+        <!-- 账簿/报表向导 -->
+        <record id="view_cn_report_wizard_form" model="ir.ui.view">
+            <field name="name">cn.report.wizard.form</field>
+            <field name="model">cn.report.wizard</field>
+            <field name="arch" type="xml">
+                <form string="选择期间">
+                    <group>
+                        <group>
+                            <field name="report_type"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="account_ids" widget="many2many_tags"
+                                   invisible="report_type in ('trial', 'balance_sheet', 'income')"/>
+                            <field name="include_zero" invisible="report_type in ('balance_sheet', 'income')"/>
+                        </group>
+                    </group>
+                    <footer>
+                        <button name="action_print" string="生成 PDF" type="object" class="oe_highlight"/>
+                        <button string="关闭" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_cn_report_trial" model="ir.actions.act_window">
+            <field name="name">科目余额表</field>
+            <field name="res_model">cn.report.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="context">{'default_report_type': 'trial'}</field>
+        </record>
+        <record id="action_cn_report_general" model="ir.actions.act_window">
+            <field name="name">总账</field>
+            <field name="res_model">cn.report.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="context">{'default_report_type': 'general'}</field>
+        </record>
+        <record id="action_cn_report_detail" model="ir.actions.act_window">
+            <field name="name">明细账</field>
+            <field name="res_model">cn.report.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="context">{'default_report_type': 'detail'}</field>
+        </record>
+        <record id="action_cn_report_cash" model="ir.actions.act_window">
+            <field name="name">现金日记账</field>
+            <field name="res_model">cn.report.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="context">{'default_report_type': 'cash'}</field>
+        </record>
+        <record id="action_cn_report_bank" model="ir.actions.act_window">
+            <field name="name">银行存款日记账</field>
+            <field name="res_model">cn.report.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="context">{'default_report_type': 'bank'}</field>
+        </record>
+        <record id="action_cn_report_balance_sheet" model="ir.actions.act_window">
+            <field name="name">资产负债表</field>
+            <field name="res_model">cn.report.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="context">{'default_report_type': 'balance_sheet'}</field>
+        </record>
+        <record id="action_cn_report_income" model="ir.actions.act_window">
+            <field name="name">利润表</field>
+            <field name="res_model">cn.report.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="context">{'default_report_type': 'income'}</field>
+        </record>
+
+        <!-- 载入科目表 -->
+        <record id="view_cn_chart_load_form" model="ir.ui.view">
+            <field name="name">cn.chart.load.form</field>
+            <field name="model">cn.chart.load</field>
+            <field name="arch" type="xml">
+                <form string="载入中国科目表">
+                    <p class="text-muted">仅当本公司尚无任何凭证时可用。载入后原有科目表将被中国准则科目替换。</p>
+                    <group>
+                        <field name="template"/>
+                    </group>
+                    <footer>
+                        <button name="action_load" string="载入" type="object" class="oe_highlight"/>
+                        <button string="取消" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_cn_chart_load" model="ir.actions.act_window">
+            <field name="name">载入中国科目表</field>
+            <field name="res_model">cn.chart.load</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+    </data>
+</odoo>

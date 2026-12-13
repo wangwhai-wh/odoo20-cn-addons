@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- 凭证表单：审核按钮 + 中国会计字段 -->
+        <record id="view_move_form_cn" model="ir.ui.view">
+            <field name="name">account.move.form.cn</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_move_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//header/field[@name='state'][1]" position="before">
+                    <button name="action_cn_review" type="object" string="审核" class="oe_highlight"
+                            groups="account.group_account_user"
+                            invisible="move_type != 'entry' or state != 'draft' or cn_reviewed_by"/>
+                    <button name="action_cn_unreview" type="object" string="取消审核"
+                            groups="account.group_account_user"
+                            invisible="move_type != 'entry' or state != 'draft' or not cn_reviewed_by"/>
+                </xpath>
+                <xpath expr="//sheet" position="inside">
+                    <group string="中国会计凭证" invisible="move_type != 'entry'">
+                        <group>
+                            <field name="cn_voucher_word" readonly="state != 'draft'"/>
+                            <field name="cn_voucher_label" readonly="1"/>
+                            <field name="cn_voucher_no" invisible="1"/>
+                            <field name="cn_attachment_count" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="cn_prepared_by" readonly="1"/>
+                            <field name="cn_reviewed_by" readonly="1"/>
+                            <field name="cn_review_date" readonly="1"/>
+                            <field name="cn_posted_by" readonly="1"/>
+                            <field name="cn_review_state" readonly="1"/>
+                        </group>
+                    </group>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- 凭证列表：增加凭证字号、审核状态列 -->
+        <record id="view_move_tree_cn" model="ir.ui.view">
+            <field name="name">account.move.list.cn</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_move_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//list/field[@name='name']" position="after">
+                    <field name="cn_voucher_label" optional="show"/>
+                    <field name="cn_review_state" optional="show" widget="badge"
+                           decoration-success="cn_review_state == 'reviewed'"
+                           decoration-warning="cn_review_state == 'draft'"/>
+                    <field name="cn_attachment_count" optional="hide"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- 凭证录入窗口 -->
+        <record id="action_cn_journal_entry" model="ir.actions.act_window">
+            <field name="name">记账凭证</field>
+            <field name="res_model">account.move</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[('move_type', '=', 'entry')]</field>
+            <field name="context">{'default_move_type': 'entry'}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">录入第一张记账凭证</p>
+                <p>按「记 / 收 / 付 / 转」编号，制单后交他人审核再记账，符合中国凭证流转习惯。</p>
+            </field>
+        </record>
+    </data>
+</odoo>

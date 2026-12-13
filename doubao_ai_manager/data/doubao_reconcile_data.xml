@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="rule_sale_invoice" model="doubao.reconcile.rule">
+            <field name="name">销售订单 ↔ 已开票</field>
+            <field name="code">sale_invoice</field>
+            <field name="sequence">10</field>
+            <field name="tolerance">1.0</field>
+            <field name="days_window">7</field>
+            <field name="auto_run" eval="True"/>
+            <field name="note">比对已确认销售订单的金额与已过账发票金额；并对确认超过 7 天仍未开票的订单预警。</field>
+        </record>
+
+        <record id="rule_sale_payment" model="doubao.reconcile.rule">
+            <field name="name">销售发票 ↔ 已收款</field>
+            <field name="code">sale_payment</field>
+            <field name="sequence">20</field>
+            <field name="tolerance">1.0</field>
+            <field name="days_window">15</field>
+            <field name="auto_run" eval="True"/>
+            <field name="note">抓逾期未收（含部分收款）与已收款未核销的应收发票。</field>
+        </record>
+
+        <record id="rule_purchase_bill" model="doubao.reconcile.rule">
+            <field name="name">采购订单 ↔ 收货 ↔ 应付</field>
+            <field name="code">purchase_bill</field>
+            <field name="sequence">30</field>
+            <field name="tolerance">1.0</field>
+            <field name="qty_tolerance">0.01</field>
+            <field name="days_window">7</field>
+            <field name="auto_run" eval="True"/>
+            <field name="note">抓货到票未到、票到货未到，以及收货数量与开票数量不一致。</field>
+        </record>
+
+        <record id="rule_stock_ledger" model="doubao.reconcile.rule">
+            <field name="name">库存估值 ↔ 存货总账</field>
+            <field name="code">stock_ledger</field>
+            <field name="sequence">40</field>
+            <field name="tolerance">100.0</field>
+            <field name="days_window">0</field>
+            <field name="auto_run" eval="True"/>
+            <field name="note">按截止日取库存估值与存货科目已过账余额比对，差异超过容差即生成差异行。</field>
+        </record>
+
+    </data>
+</odoo>

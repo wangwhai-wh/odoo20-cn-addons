@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- 权限范围（Odoo 20 的 res.groups.privilege） -->
+    <record id="privilege_doubao" model="res.groups.privilege">
+        <field name="name">豆包AI管理</field>
+        <field name="sequence">30</field>
+        <field name="category_id" ref="base.module_category_hidden"/>
+    </record>
+
+    <!-- 业务专员：跑对账、处理客服工单 -->
+    <record id="group_doubao_user" model="res.groups">
+        <field name="name">豆包AI专员</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_doubao"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">可执行对账、处理差异、答复客服工单，维护知识库只读。</field>
+    </record>
+
+    <!-- 主管：额外可维护规则与知识库、配置 AI -->
+    <record id="group_doubao_manager" model="res.groups">
+        <field name="name">豆包AI主管</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_doubao"/>
+        <field name="implied_ids" eval="[(4, ref('group_doubao_user'))]"/>
+        <field name="comment">可维护对账规则、知识库与 AI 接口配置。</field>
+    </record>
+
+</odoo>

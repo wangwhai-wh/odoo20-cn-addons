@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="demo_filing_web_icp" model="filing.record">
+            <field name="name">公司官网 ICP 备案</field>
+            <field name="category_id" ref="filing_category_web_icp"/>
+            <field name="external_no">皖ICP备2026000123号</field>
+            <field name="authority">安徽省通信管理局</field>
+            <field name="subject_id" ref="base.main_partner"/>
+            <field name="owner_id" ref="base.user_admin"/>
+            <field name="handler_id" ref="base.user_admin"/>
+            <field name="org_unit">信息化部</field>
+            <field name="filing_scope">www.example.com 及二级域名，企业展示站</field>
+            <field name="date_apply">2026-03-10</field>
+            <field name="date_submitted">2026-03-12</field>
+            <field name="date_filed">2026-03-25</field>
+            <field name="date_start">2026-03-25</field>
+            <field name="date_expiry">2031-03-24</field>
+            <field name="reviewer_id" ref="base.user_admin"/>
+            <field name="review_date">2026-03-20</field>
+            <field name="approver_id" ref="base.user_root"/>
+            <field name="approve_date">2026-03-25</field>
+            <field name="state">filed</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <record id="demo_filing_project" model="filing.record">
+            <field name="name">二期厂房建设项目备案</field>
+            <field name="category_id" ref="filing_category_project"/>
+            <field name="external_no">2026-3402-001</field>
+            <field name="authority">市发展和改革委员会</field>
+            <field name="subject_id" ref="base.main_partner"/>
+            <field name="owner_id" ref="base.user_admin"/>
+            <field name="org_unit">项目管理部</field>
+            <field name="filing_scope">二期厂房及配套工程，总投资 4800 万元</field>
+            <field name="date_apply">2026-06-01</field>
+            <field name="date_submitted">2026-06-05</field>
+            <field name="date_filed">2026-06-18</field>
+            <field name="date_start">2026-06-18</field>
+            <field name="date_expiry">2026-12-18</field>
+            <field name="state">filed</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <record id="demo_filing_seal" model="filing.record">
+            <field name="name">合同专用章备案</field>
+            <field name="category_id" ref="filing_category_seal"/>
+            <field name="external_no">印章备字 2026-0871</field>
+            <field name="authority">市公安局治安管理支队</field>
+            <field name="subject_id" ref="base.main_partner"/>
+            <field name="owner_id" ref="base.user_admin"/>
+            <field name="org_unit">行政部</field>
+            <field name="filing_scope">合同专用章一枚，保管人：行政部主管</field>
+            <field name="date_apply">2026-11-10</field>
+            <field name="date_submitted">2026-11-12</field>
+            <field name="state">submitted</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <record id="demo_filing_web_change" model="filing.change">
+            <field name="record_id" ref="demo_filing_web_icp"/>
+            <field name="change_date">2026-09-01</field>
+            <field name="change_type">modify</field>
+            <field name="before_text">主办单位联系电话：0553-0000000</field>
+            <field name="after_text">主办单位联系电话：0553-0000001</field>
+            <field name="note">联系人变更，已提交变更备案并通过</field>
+        </record>
+
+    </data>
+</odoo>

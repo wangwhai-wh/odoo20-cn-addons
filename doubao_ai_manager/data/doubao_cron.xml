@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="cron_doubao_reconcile" model="ir.cron">
+            <field name="name">豆包AI：每日自动对账</field>
+            <field name="model_id" ref="model_doubao_reconcile_rule"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_run_daily()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="priority">10</field>
+            <field name="active" eval="True"/>
+            <field name="user_id" ref="base.user_root"/>
+        </record>
+
+        <record id="cron_doubao_cs_scan" model="ir.cron">
+            <field name="name">豆包AI：扫描客户来信</field>
+            <field name="model_id" ref="model_doubao_cs_ticket"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_scan_incoming()</field>
+            <field name="interval_number">5</field>
+            <field name="interval_type">minutes</field>
+            <field name="priority">20</field>
+            <field name="active" eval="True"/>
+            <field name="user_id" ref="base.user_root"/>
+        </record>
+
+    </data>
+</odoo>

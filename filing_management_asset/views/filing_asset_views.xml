@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_filing_record_form_asset" model="ir.ui.view">
+        <field name="name">filing.record.form.asset</field>
+        <field name="model">filing.record</field>
+        <field name="inherit_id" ref="filing_management.view_filing_record_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='filing_info']" position="inside">
+                <field name="asset_id" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_asset_form_filing" model="ir.ui.view">
+        <field name="name">account.asset.form.filing</field>
+        <field name="model">account.asset</field>
+        <field name="inherit_id" ref="account_asset.view_account_asset_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <div class="mt-3" invisible="not filing_record_ids">
+                    <h4>关联备案</h4>
+                    <field name="filing_record_ids" readonly="1">
+                        <list>
+                            <field name="reference"/>
+                            <field name="name"/>
+                            <field name="category_id"/>
+                            <field name="state" widget="badge"/>
+                            <field name="date_expiry"/>
+                            <field name="days_to_expiry"/>
+                            <field name="owner_id"/>
+                        </list>
+                    </field>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

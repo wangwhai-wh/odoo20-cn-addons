@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="action_mes_order" model="ir.actions.act_window">
+            <field name="name">生产订单</field>
+            <field name="res_model">mes.order</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <record id="view_mes_order_list" model="ir.ui.view">
+            <field name="name">mes.order.list</field>
+            <field name="model">mes.order</field>
+            <field name="arch" type="xml">
+                <list string="生产订单" decoration-info="state == 'in_progress'" decoration-success="state == 'done'"
+                      decoration-muted="state == 'cancelled'">
+                    <field name="name"/>
+                    <field name="product_id"/>
+                    <field name="product_barcode"/>
+                    <field name="qty"/>
+                    <field name="state" widget="badge" decoration-info="state == 'in_progress'"
+                           decoration-success="state == 'done'" decoration-muted="state == 'cancelled'"/>
+                    <field name="current_process_id"/>
+                    <field name="done_count"/>
+                    <field name="total_count"/>
+                    <field name="progress" widget="progressbar"/>
+                    <field name="start_date"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_mes_order_form" model="ir.ui.view">
+            <field name="name">mes.order.form</field>
+            <field name="model">mes.order</field>
+            <field name="arch" type="xml">
+                <form string="生产订单">
+                    <header>
+                        <button name="action_start" string="开工（生成 27 道工序）" type="object" class="btn-primary"
+                                invisible="state != 'draft'"/>
+                        <button name="action_cancel" string="取消" type="object" invisible="state in ('done', 'cancelled')"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,done"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="product_id"/>
+                                <field name="product_barcode"/>
+                                <field name="qty"/>
+                            </group>
+                            <group>
+                                <field name="current_process_id"/>
+                                <field name="progress" widget="progressbar"/>
+                                <field name="start_date"/>
+                                <field name="finish_date"/>
+                            </group>
+                        </group>
+                        <field name="note" placeholder="工艺备注、特殊要求…"/>
+                        <notebook>
+                            <page string="工序流转（扫码记录）" name="lines">
+                                <field name="line_ids" readonly="1">
+                                    <list string="工序流转">
+                                        <field name="sequence"/>
+                                        <field name="process_name"/>
+                                        <field name="state" widget="badge" decoration-success="state == 'done'"
+                                               decoration-warning="state == 'pending'"/>
+                                        <field name="scan_user_id"/>
+                                        <field name="scan_date"/>
+                                        <field name="qty_ok"/>
+                                        <field name="qty_ng"/>
+                                        <field name="remark"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_mes_order_search" model="ir.ui.view">
+            <field name="name">mes.order.search</field>
+            <field name="model">mes.order</field>
+            <field name="arch" type="xml">
+                <search string="生产订单">
+                    <field name="name"/>
+                    <field name="product_id"/>
+                    <field name="product_barcode"/>
+                    <filter name="filter_in_progress" string="生产中" domain="[('state', '=', 'in_progress')]"/>
+                    <filter name="filter_done" string="已完工" domain="[('state', '=', 'done')]"/>
+                </search>
+            </field>
+        </record>
+    </data>
+</odoo>

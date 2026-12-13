@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cn_payment_receipt_list" model="ir.ui.view">
+        <field name="name">cn.payment.receipt.list</field>
+        <field name="model">cn.payment.receipt</field>
+        <field name="arch" type="xml">
+            <list string="收款单" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="pay_date"/>
+                <field name="partner_id"/>
+                <field name="channel_id"/>
+                <field name="amount" sum="合计"/>
+                <field name="fee_amount" sum="手续费"/>
+                <field name="net_amount" sum="实际到账"/>
+                <field name="trade_no" optional="hide"/>
+                <field name="is_online" optional="hide" widget="boolean_toggle"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'confirmed'"
+                       decoration-info="state == 'draft'"/>
+                <field name="reconciled" optional="show"/>
+                <field name="is_refund" optional="hide"/>
+                <field name="user_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cn_payment_receipt_form" model="ir.ui.view">
+        <field name="name">cn.payment.receipt.form</field>
+        <field name="model">cn.payment.receipt</field>
+        <field name="arch" type="xml">
+            <form string="收款单">
+                <header>
+                    <button name="action_confirm" string="确认收款" type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_refund" string="退款" type="object"
+                            invisible="state != 'confirmed' or is_refund"
+                            confirm="将按原收款单生成一张退款单并生成红字分录，确定吗？"/>
+                    <button name="action_cancel" string="取消" type="object"
+                            invisible="state != 'draft'"/>
+                    <button name="action_view_move" string="查看凭证" type="object"
+                            invisible="not move_id"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="退款单" bg_color="text-bg-warning"
+                            invisible="not is_refund"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="partner_id"/>
+                            <field name="channel_id"/>
+                            <field name="pay_date"/>
+                            <field name="order_ref"/>
+                            <field name="trade_no"/>
+                            <field name="is_online"/>
+                            <field name="gateway_txn_id" invisible="not is_online"/>
+                            <field name="user_id" groups="cn_payment_collection.group_cn_pay_manager"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="amount"/>
+                            <field name="fee_rate"/>
+                            <field name="fee_amount"/>
+                            <field name="net_amount"/>
+                            <field name="is_refund" invisible="1"/>
+                            <field name="refund_of_id"
+                                   invisible="not is_refund"/>
+                            <field name="reconciled"/>
+                        </group>
+                    </group>
+                    <group string="关联发票" invisible="is_refund">
+                        <field name="invoice_id"/>
+                        <field name="invoice_payment_state"/>
+                    </group>
+                    <group string="凭证">
+                        <field name="move_id"/>
+
+                    </group>
+                    <group>
+                        <field name="note" nolabel="1" placeholder="备注"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cn_payment_receipt_search" model="ir.ui.view">
+        <field name="name">cn.payment.receipt.search</field>
+        <field name="model">cn.payment.receipt</field>
+        <field name="arch" type="xml">
+            <search string="搜索收款单">
+                <field name="name" string="收款单号"/>
+                <field name="partner_id"/>
+                <field name="trade_no"/>
+                <field name="order_ref"/>
+                <filter name="filter_draft" string="待确认" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_confirmed" string="已确认" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="filter_refund" string="退款单" domain="[('is_refund', '=', True)]"/>
+                <filter name="filter_online" string="在线支付" domain="[('is_online', '=', True)]"/>
+                <filter name="filter_unreconciled" string="未对账"
+                        domain="[('state', '=', 'confirmed'), ('reconciled', '=', False)]"/>
+                <group>
+                    <filter name="group_channel" string="按渠道" context="{'group_by': 'channel_id'}"/>
+                    <filter name="group_user" string="按经办人" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_date" string="按日期" context="{'group_by': 'pay_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_cn_payment_receipt_graph" model="ir.ui.view">
+        <field name="name">cn.payment.receipt.graph</field>
+        <field name="model">cn.payment.receipt</field>
+        <field name="arch" type="xml">
+            <graph string="收款统计" type="bar">
+                <field name="channel_id"/>
+                <field name="pay_date" interval="day"/>
+                <field name="net_amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_cn_payment_receipt_pivot" model="ir.ui.view">
+        <field name="name">cn.payment.receipt.pivot</field>
+        <field name="model">cn.payment.receipt</field>
+        <field name="arch" type="xml">
+            <pivot string="收款汇总">
+                <field name="channel_id" type="row"/>
+                <field name="pay_date" interval="month" type="col"/>
+                <field name="amount" type="measure"/>
+                <field name="fee_amount" type="measure"/>
+                <field name="net_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_cn_payment_receipt" model="ir.actions.act_window">
+        <field name="name">收款单</field>
+        <field name="res_model">cn.payment.receipt</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_cn_payment_receipt_search"/>
+    </record>
+
+    <record id="action_cn_payment_stats" model="ir.actions.act_window">
+        <field name="name">收款统计</field>
+        <field name="res_model">cn.payment.receipt</field>
+        <field name="view_mode">graph,pivot,list,form</field>
+        <field name="domain">[('state', '=', 'confirmed')]</field>
+    </record>
+</odoo>
+

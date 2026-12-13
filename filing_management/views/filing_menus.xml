@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_filing_root" name="备案管理" sequence="25"
+              groups="group_filing_user"/>
+
+    <menuitem id="menu_filing_record" name="备案台账"
+              parent="menu_filing_root" action="action_filing_record" sequence="1"
+              groups="group_filing_user"/>
+
+    <menuitem id="menu_filing_configuration" name="配置"
+              parent="menu_filing_root" sequence="20"
+              groups="group_filing_manager"/>
+
+    <menuitem id="menu_filing_category" name="备案类型"
+              parent="menu_filing_configuration" action="action_filing_category" sequence="1"/>
+
+</odoo>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cn_payment_config_import_form" model="ir.ui.view">
+        <field name="name">cn.payment.config.import.form</field>
+        <field name="model">cn.payment.config.import</field>
+        <field name="arch" type="xml">
+            <form string="支付参数配置">
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        下载模板 → 用管理员账号填好支付宝/微信的 AppID、私钥、平台公钥、商户号、APIv3 密钥、证书序列号、回调地址 →
+                        保存为 UTF-8 JSON → 在这里上传导入。导入只会更新配置文件里出现的字段。
+                    </div>
+                    <group>
+                        <field name="config_file" filename="filename"/>
+                        <field name="filename" invisible="not filename"/>
+                    </group>
+                    <field name="result" nolabel="1" invisible="not result"
+                           class="text-monospace bg-light p-2"/>
+                </sheet>
+                <footer>
+                    <button name="action_import" string="导入配置" type="object" class="btn-primary"/>
+                    <button name="action_download_template" string="下载配置模板" type="object" class="btn-secondary"/>
+                    <button string="关闭" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cn_payment_config_import" model="ir.actions.act_window">
+        <field name="name">支付参数配置</field>
+        <field name="res_model">cn.payment.config.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_filing_record_kanban" model="ir.ui.view">
+        <field name="name">filing.record.kanban</field>
+        <field name="model">filing.record</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" sample="1" class="o_kanban_small_column">
+                <field name="state"/>
+                <field name="expiry_state"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <field name="reference" class="fw-bold"/>
+                            <field name="state" widget="label_selection"
+                                   options="{'classes': {'draft': 'secondary', 'submitted': 'info', 'first_approved': 'warning', 'filed': 'success', 'change': 'info', 'expired': 'danger', 'cancelled': 'dark'}}"/>
+                        </div>
+                        <div class="mt-1"><field name="name"/></div>
+                        <div class="text-muted"><field name="category_id"/></div>
+                        <div t-if="record.date_expiry.raw_value" class="text-muted">
+                            有效期至 <field name="date_expiry"/>
+                        </div>
+                        <footer>
+                            <field name="owner_id" widget="many2one_avatar_user"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_filing_record_list" model="ir.ui.view">
+        <field name="name">filing.record.list</field>
+        <field name="model">filing.record</field>
+        <field name="arch" type="xml">
+            <list string="备案台账" multi_edit="1" sample="1"
+                  decoration-danger="expiry_state == 'expired'"
+                  decoration-warning="expiry_state == 'expiring'">
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="external_no" optional="show"/>
+                <field name="subject_id" optional="show"/>
+                <field name="authority" optional="hide"/>
+                <field name="date_filed" optional="show"/>
+                <field name="date_expiry" optional="show"/>
+                <field name="days_to_expiry" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'filed'"
+                       decoration-warning="state == 'first_approved'"
+                       decoration-info="state in ('submitted', 'change')"
+                       decoration-muted="state == 'draft'"
+                       decoration-danger="state in ('expired', 'cancelled')"/>
+                <field name="owner_id" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="expiry_state" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_filing_record_form" model="ir.ui.view">
+        <field name="name">filing.record.form</field>
+        <field name="model">filing.record</field>
+        <field name="arch" type="xml">
+            <form string="备案登记">
+                <header>
+                    <button name="action_submit" type="object" string="提交初审"
+                            class="btn-primary" invisible="state not in ('draft', 'change')"/>
+                    <button name="action_review_approve" type="object" string="初审通过"
+                            class="btn-primary" invisible="state != 'submitted'"/>
+                    <button name="action_review_reject" type="object" string="初审驳回"
+                            invisible="state != 'submitted'"/>
+                    <button name="action_approve" type="object" string="终审通过"
+                            class="btn-primary" invisible="state != 'first_approved'"
+                            groups="filing_management.group_filing_manager"/>
+                    <button name="action_approve_reject" type="object" string="终审驳回"
+                            invisible="state != 'first_approved'"
+                            groups="filing_management.group_filing_manager"/>
+                    <button name="action_mark_change" type="object" string="登记变更"
+                            invisible="state != 'filed'"/>
+                    <button name="action_cancel" type="object" string="注销备案"
+                            invisible="state in ('cancelled', 'expired')"/>
+                    <button name="action_reopen" type="object" string="重新打开"
+                            invisible="state not in ('cancelled', 'expired')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,submitted,first_approved,filed,expired"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="已注销" bg_color="text-bg-danger"
+                            invisible="state != 'cancelled'"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="例如：公司官网 ICP 备案"/></h1>
+                    </div>
+                    <group>
+                        <group string="备案信息" name="filing_info">
+                            <field name="category_id" options="{'no_create': True}"/>
+                            <field name="reference"/>
+                            <field name="external_no"/>
+                            <field name="authority"/>
+                        </group>
+                        <group string="主体与责任">
+                            <field name="subject_id"/>
+                            <field name="credit_code"/>
+                            <field name="owner_id"/>
+                            <field name="handler_id"/>
+                            <field name="org_unit"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="时间节点">
+                            <field name="date_apply"/>
+                            <field name="date_submitted"/>
+                            <field name="date_filed"/>
+                            <field name="date_start"/>
+                        </group>
+                        <group string="有效期">
+                            <field name="date_expiry" required="category_id.requires_expiry"/>
+                            <field name="days_to_expiry" readonly="1"/>
+                            <field name="reminder_days" readonly="1"/>
+                            <field name="expiry_state" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="审批信息" name="filing_approval"
+                           invisible="state in ('draft', 'cancelled')">
+                        <group>
+                            <field name="reviewer_id"/>
+                            <field name="review_date"/>
+                            <field name="review_note"/>
+                        </group>
+                        <group>
+                            <field name="approver_id"/>
+                            <field name="approve_date"/>
+                            <field name="approve_note"/>
+                            <field name="reject_reason"
+                                   invisible="state not in ('submitted', 'first_approved')"/>
+                        </group>
+                    </group>
+                    <group string="备案范围/事项说明" name="filing_scope_group">
+                        <field name="filing_scope" nolabel="1" colspan="2"
+                               placeholder="涉及域名、项目、印章、设备清单等"/>
+                    </group>
+                    <notebook>
+                        <page string="变更记录" name="changes">
+                            <field name="change_ids" context="{'default_record_id': id}">
+                                <list editable="bottom">
+                                    <field name="change_date"/>
+                                    <field name="change_type"/>
+                                    <field name="before_text"/>
+                                    <field name="after_text"/>
+                                    <field name="note"/>
+                                    <field name="user_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="备注" name="notes">
+                            <field name="note" placeholder="补充说明、办理经过等"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_filing_record_search" model="ir.ui.view">
+        <field name="name">filing.record.search</field>
+        <field name="model">filing.record</field>
+        <field name="arch" type="xml">
+            <search string="备案台账">
+                <field name="name" string="事项名称"/>
+                <field name="reference"/>
+                <field name="external_no"/>
+                <field name="subject_id"/>
+                <field name="category_id"/>
+                <field name="owner_id"/>
+                <filter string="我的备案" name="my" domain="[('owner_id', '=', uid)]"/>
+                <separator/>
+                <filter string="待办" name="todo" domain="[('state', 'in', ('draft', 'submitted', 'first_approved', 'change'))]"/>
+                <filter string="待审批" name="to_approve" domain="[('state', 'in', ('submitted', 'first_approved'))]"/>
+                <filter string="我初审的" name="my_review" domain="[('reviewer_id', '=', uid)]"/>
+                <filter string="我终审的" name="my_approve" domain="[('approver_id', '=', uid)]"/>
+                <filter string="已备案" name="filed" domain="[('state', '=', 'filed')]"/>
+                <filter string="30 天内到期" name="expiring"
+                        domain="[('date_expiry', '!=', False), ('state', 'in', ('filed', 'change')), ('date_expiry', '&lt;=', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <filter string="已超期" name="overdue"
+                        domain="[('date_expiry', '!=', False), ('date_expiry', '&lt;', context_today().strftime('%Y-%m-%d')), ('state', 'not in', ('expired', 'cancelled'))]"/>
+                <filter string="已失效/已注销" name="inactive" domain="[('state', 'in', ('expired', 'cancelled'))]"/>
+                <separator/>
+                <filter string="需处理" name="attention"
+                        domain="[('date_expiry', '!=', False), ('state', 'in', ('filed', 'change')), ('date_expiry', '&lt;=', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter string="状态" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="备案类型" name="group_category" context="{'group_by': 'category_id'}"/>
+                    <filter string="负责人" name="group_owner" context="{'group_by': 'owner_id'}"/>
+                    <filter string="公司" name="group_company" context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_filing_record" model="ir.actions.act_window">
+        <field name="name">备案台账</field>
+        <field name="res_model">filing.record</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_id" ref="view_filing_record_kanban"/>
+        <field name="search_view_id" ref="view_filing_record_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">建立第一条备案记录</p>
+            <p>按备案类型登记事项、主体、有效期与负责人，系统自动编号并对到期做预警。</p>
+        </field>
+    </record>
+
+</odoo>

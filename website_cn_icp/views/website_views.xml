@@ -1,0 +1,46 @@
+<odoo>
+
+    <record id="view_website_form_cn_icp" model="ir.ui.view">
+        <field name="name">website.form.cn.icp</field>
+        <field name="model">website</field>
+        <field name="inherit_id" ref="website.view_website_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="备案信息" name="page_cn_icp">
+                    <group>
+                        <group string="ICP 备案">
+                            <field name="cn_icp_no" placeholder="例如：皖ICP备2026000123号-1"/>
+                            <field name="cn_icp_url" widget="url"/>
+                            <field name="cn_filing_record_id" options="{'no_create': True}"/>
+                        </group>
+                        <group string="公安备案">
+                            <field name="cn_police_no" placeholder="例如：皖公网安备 34020202000123号"/>
+                            <field name="cn_police_url" widget="url"/>
+                            <field name="cn_icp_text" readonly="1" invisible="1"/>
+                        </group>
+                    </group>
+                    <div class="text-muted mt-2">
+                        填写后自动显示在网站页脚版权行下方；未填写则不显示。关联备案记录时，未手填备案号会取该记录的外部备案号。
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_website_cn_icp" model="ir.actions.act_window">
+        <field name="name">备案信息</field>
+        <field name="res_model">website</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">还没有网站</p>
+            <p>先在「网站」应用中创建网站，再回到这里填写页脚备案号。</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_website_cn_icp"
+              name="备案信息"
+              parent="website.menu_website_global_configuration"
+              action="action_website_cn_icp"
+              sequence="60"/>
+
+</odoo>

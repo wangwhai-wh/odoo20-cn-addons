@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cn_payment_scan_wizard_form" model="ir.ui.view">
+        <field name="name">cn.payment.scan.wizard.form</field>
+        <field name="model">cn.payment.scan.wizard</field>
+        <field name="arch" type="xml">
+            <form string="扫码收款台">
+                <sheet>
+                    <field name="online_ready" invisible="1"/>
+                    <div class="row">
+                        <div class="col-6">
+                            <group>
+                                <field name="channel_id"/>
+                                <field name="pay_mode"/>
+                                <field name="amount" widget="monetary"/>
+                                <field name="fee_hint" nolabel="1" class="text-muted"/>
+                                <field name="partner_id"/>
+                                <field name="invoice_id"/>
+                                <field name="order_ref"/>
+                                <field name="trade_no" invisible="pay_mode != 'static'"/>
+                            </group>
+                            <group>
+                                <field name="remark" nolabel="1" placeholder="备注（可留空）"/>
+                            </group>
+                        </div>
+                        <div class="col-6 text-center">
+                            <field name="logo" widget="image" nolabel="1" options="{'size': [72, 72]}"/>
+                            <field name="qr_image" widget="image" nolabel="1"
+                                   options="{'size': [320, 320]}"
+                                   invisible="pay_mode != 'static'"/>
+                            <field name="gateway_qr" widget="image" nolabel="1"
+                                   options="{'size': [320, 320]}"
+                                   invisible="pay_mode == 'static' or not gateway_qr"/>
+                            <div class="fs-3 fw-bold mt-2">
+                                应收：<field name="amount" nolabel="1" class="d-inline"/>
+                            </div>
+                            <div class="text-muted" invisible="pay_mode != 'static'">请客户用支付宝 / 微信扫码支付</div>
+                            <div class="text-muted" invisible="pay_mode == 'static'">
+                                输入金额后会自动生成支付二维码，无需点按钮
+                            </div>
+                            <div class="text-danger" invisible="pay_mode == 'static' or online_ready">
+                                该渠道未配置在线支付参数，输入金额不会自动出码
+                            </div>
+                            <field name="online_state" invisible="pay_mode == 'static'"/>
+                        </div>
+                    </div>
+                    <group invisible="not message">
+                        <field name="message" nolabel="1"/>
+                    </group>
+                    <group invisible="not receipt_id">
+                        <field name="receipt_id"/>
+                    </group>
+                    <group invisible="pay_mode == 'static'">
+                        <field name="notify_url"/>
+                        <field name="gateway_payload"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_confirm_scan" string="确认收款" type="object" class="btn-primary"
+                            invisible="bool(receipt_id) or pay_mode != 'static'"/>
+                    <button name="action_start_online" string="重新生成支付二维码" type="object" class="btn-primary"
+                            invisible="pay_mode == 'static' or online_state == 'paid'"/>
+                    <button name="action_check_online" string="刷新支付状态" type="object"
+                            invisible="pay_mode == 'static' or not receipt_id or online_state == 'paid'"/>
+                    <button name="action_view_receipt" string="查看收款单" type="object"
+                            invisible="not receipt_id"/>
+                    <button string="关闭" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cn_payment_scan" model="ir.actions.act_window">
+        <field name="name">扫码收款</field>
+        <field name="res_model">cn.payment.scan.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

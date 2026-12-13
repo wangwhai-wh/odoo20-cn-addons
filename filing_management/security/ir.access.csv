@@ -1,0 +1,8 @@
+id,name,model_id,group_id/id,operation,domain
+access_filing_record_user,备案专员-备案台账,filing.record,filing_management.group_filing_user,crud,
+access_filing_record_manager,备案主管-备案台账,filing.record,filing_management.group_filing_manager,crud,
+access_filing_category_user,备案专员-备案类型,filing.category,filing_management.group_filing_user,r,
+access_filing_category_manager,备案主管-备案类型,filing.category,filing_management.group_filing_manager,crud,
+access_filing_change_user,备案专员-变更记录,filing.change,filing_management.group_filing_user,crud,
+access_filing_change_manager,备案主管-变更记录,filing.change,filing_management.group_filing_manager,crud,
+restriction_filing_record_company,备案台账多公司限制,filing.record,,crud,"[('company_id', 'in', company_ids + [False])]"

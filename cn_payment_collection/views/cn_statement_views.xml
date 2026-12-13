@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cn_payment_statement_list" model="ir.ui.view">
+        <field name="name">cn.payment.statement.list</field>
+        <field name="model">cn.payment.statement</field>
+        <field name="arch" type="xml">
+            <list string="对账单">
+                <field name="name"/>
+                <field name="channel_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="line_count"/>
+                <field name="total_amount" sum="合计"/>
+                <field name="matched_amount" sum="已匹配"/>
+                <field name="diff_amount" sum="未匹配"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'matched'"
+                       decoration-warning="state == 'imported'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cn_payment_statement_form" model="ir.ui.view">
+        <field name="name">cn.payment.statement.form</field>
+        <field name="model">cn.payment.statement</field>
+        <field name="arch" type="xml">
+            <form string="对账单">
+                <header>
+                    <button name="action_auto_match" string="自动匹配" type="object" class="btn-primary"
+                            invisible="not line_ids"/>
+                    <button name="action_mark_matched" string="标记已对账" type="object"
+                            invisible="state == 'matched'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="imported,matched"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="channel_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="file_name"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="line_count"/>
+                        </group>
+                        <group>
+                            <field name="total_amount"/>
+                            <field name="matched_amount"/>
+                            <field name="diff_amount"/>
+                        </group>
+                    </group>
+                    <separator string="账单明细"/>
+                    <field name="line_ids" nolabel="1">
+                        <list editable="bottom">
+                            <field name="trade_no"/>
+                            <field name="pay_time"/>
+                            <field name="amount" sum="合计"/>
+                            <field name="fee" sum="手续费"/>
+                            <field name="counterparty"/>
+                            <field name="description"/>
+                            <field name="matched_receipt_id"/>
+                            <field name="state" widget="badge"
+                                   decoration-success="state == 'matched'"
+                                   decoration-danger="state == 'unmatched'"/>
+                            <button name="action_create_receipt" string="生成收款单" type="object"
+                                    icon="fa-plus" invisible="state != 'unmatched'"/>
+                            <button name="action_ignore" string="忽略" type="object"
+                                    icon="fa-times" invisible="state == 'ignored'"/>
+                        </list>
+                    </field>
+                    <group>
+                        <field name="note" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cn_payment_statement_search" model="ir.ui.view">
+        <field name="name">cn.payment.statement.search</field>
+        <field name="model">cn.payment.statement</field>
+        <field name="arch" type="xml">
+            <search string="搜索对账单">
+                <field name="name"/>
+                <field name="channel_id"/>
+                <filter name="filter_unmatched" string="有未匹配" domain="[('line_ids.state', '=', 'unmatched')]"/>
+                <group>
+                    <filter name="group_channel" string="按渠道" context="{'group_by': 'channel_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cn_payment_statement" model="ir.actions.act_window">
+        <field name="name">对账单</field>
+        <field name="res_model">cn.payment.statement</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_cn_payment_statement_search"/>
+    </record>
+
+    <record id="view_cn_payment_import_wizard_form" model="ir.ui.view">
+        <field name="name">cn.payment.import.wizard.form</field>
+        <field name="model">cn.payment.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="导入对账单">
+                <group>
+                    <field name="channel_id"/>
+                    <field name="file" filename="file_name"/>
+                    <field name="file_name" invisible="1"/>
+                    <field name="encoding"/>
+                </group>
+                <div class="text-muted">
+                    支持支付宝、微信支付导出的账单明细 CSV：支付宝默认 GBK 编码，微信默认 UTF-8。
+                    导入后会自动按「交易号 → 金额+日期」匹配已登记的收款单。
+                </div>
+                <group invisible="not message">
+                    <field name="message" nolabel="1"/>
+                </group>
+                <footer>
+                    <button name="action_import" string="开始导入" type="object" class="btn-primary"/>
+                    <button string="取消" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cn_payment_import" model="ir.actions.act_window">
+        <field name="name">导入对账单</field>
+        <field name="res_model">cn.payment.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

@@ -1,0 +1,12 @@
+id,name,model_id,group_id/id,operation,domain
+access_cn_pay_channel_op,cn.pay.channel,cn.pay.channel,cn_payment_collection.group_cn_pay_operator,r,
+access_cn_pay_channel_mgr,cn.pay.channel,cn.pay.channel,cn_payment_collection.group_cn_pay_manager,crud,
+access_cn_receipt_op,cn.payment.receipt,cn.payment.receipt,cn_payment_collection.group_cn_pay_operator,cru,
+access_cn_receipt_mgr,cn.payment.receipt,cn.payment.receipt,cn_payment_collection.group_cn_pay_manager,crud,
+access_cn_statement_op,cn.payment.statement,cn.payment.statement,cn_payment_collection.group_cn_pay_operator,cru,
+access_cn_statement_mgr,cn.payment.statement,cn.payment.statement,cn_payment_collection.group_cn_pay_manager,crud,
+access_cn_statement_line_op,cn.payment.statement.line,cn.payment.statement.line,cn_payment_collection.group_cn_pay_operator,cru,
+access_cn_statement_line_mgr,cn.payment.statement.line,cn.payment.statement.line,cn_payment_collection.group_cn_pay_manager,crud,
+access_cn_import_wizard_op,cn.payment.import.wizard,cn.payment.import.wizard,cn_payment_collection.group_cn_pay_operator,crud,
+access_cn_scan_wizard_op,cn.payment.scan.wizard,cn.payment.scan.wizard,cn_payment_collection.group_cn_pay_operator,crud,
+access_cn_config_wizard_mgr,cn.payment.config.import,cn.payment.config.import,cn_payment_collection.group_cn_pay_manager,crud,

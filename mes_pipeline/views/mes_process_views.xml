@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="action_mes_process" model="ir.actions.act_window">
+            <field name="name">工序</field>
+            <field name="res_model">mes.process</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <record id="view_mes_process_list" model="ir.ui.view">
+            <field name="name">mes.process.list</field>
+            <field name="model">mes.process</field>
+            <field name="arch" type="xml">
+                <list string="工序" editable="bottom">
+                    <field name="sequence" widget="handle"/>
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="workstation_ids" widget="many2many_tags"/>
+                    <field name="guide_count"/>
+                    <field name="active"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_mes_process_form" model="ir.ui.view">
+            <field name="name">mes.process.form</field>
+            <field name="model">mes.process</field>
+            <field name="arch" type="xml">
+                <form string="工序">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="code"/>
+                                <field name="name"/>
+                                <field name="sequence"/>
+                            </group>
+                            <group>
+                                <field name="workstation_ids" widget="many2many_tags"/>
+                                <field name="guide_count"/>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="工艺要求" name="requirement">
+                                <field name="description" placeholder="填写本工序的工艺要求、关键控制点、常见不良…"/>
+                            </page>
+                            <page string="工艺指南" name="guides">
+                                <field name="guide_ids">
+                                    <list>
+                                        <field name="name"/>
+                                        <field name="version"/>
+                                        <field name="state"/>
+                                        <field name="published_by"/>
+                                        <field name="published_date"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_mes_workstation" model="ir.actions.act_window">
+            <field name="name">岗位</field>
+            <field name="res_model">mes.workstation</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <record id="view_mes_workstation_list" model="ir.ui.view">
+            <field name="name">mes.workstation.list</field>
+            <field name="model">mes.workstation</field>
+            <field name="arch" type="xml">
+                <list string="岗位">
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="process_ids" widget="many2many_tags"/>
+                    <field name="user_ids" widget="many2many_tags"/>
+                    <field name="active"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_mes_workstation_form" model="ir.ui.view">
+            <field name="name">mes.workstation.form</field>
+            <field name="model">mes.workstation</field>
+            <field name="arch" type="xml">
+                <form string="岗位">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="code"/>
+                                <field name="name"/>
+                                <field name="active"/>
+                            </group>
+                            <group>
+                                <field name="process_ids" widget="many2many_tags"/>
+                                <field name="user_ids" widget="many2many_tags"/>
+                            </group>
+                        </group>
+                        <field name="note" placeholder="岗位职责、设备、注意事项…"/>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

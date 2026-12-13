@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_filing_record">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="text-center mb-4">备案登记表</h2>
+
+                        <table class="table table-sm table-bordered">
+                            <tbody>
+                                <tr>
+                                    <td style="width: 16%;">备案编号</td>
+                                    <td style="width: 34%;"><span t-field="o.reference"/></td>
+                                    <td style="width: 16%;">备案类型</td>
+                                    <td style="width: 34%;"><span t-field="o.category_id"/></td>
+                                </tr>
+                                <tr>
+                                    <td>备案事项名称</td>
+                                    <td><span t-field="o.name"/></td>
+                                    <td>外部备案号</td>
+                                    <td><span t-field="o.external_no"/></td>
+                                </tr>
+                                <tr>
+                                    <td>备案机关</td>
+                                    <td><span t-field="o.authority"/></td>
+                                    <td>当前状态</td>
+                                    <td><span t-field="o.state"/></td>
+                                </tr>
+                                <tr>
+                                    <td>申报主体</td>
+                                    <td><span t-field="o.subject_id"/></td>
+                                    <td>统一社会信用代码</td>
+                                    <td><span t-field="o.credit_code"/></td>
+                                </tr>
+                                <tr>
+                                    <td>负责人</td>
+                                    <td><span t-field="o.owner_id"/></td>
+                                    <td>经办人</td>
+                                    <td><span t-field="o.handler_id"/></td>
+                                </tr>
+                                <tr>
+                                    <td>承办部门</td>
+                                    <td><span t-field="o.org_unit"/></td>
+                                    <td>申请日期</td>
+                                    <td><span t-field="o.date_apply"/></td>
+                                </tr>
+                                <tr>
+                                    <td>备案完成日期</td>
+                                    <td><span t-field="o.date_filed"/></td>
+                                    <td>生效日期</td>
+                                    <td><span t-field="o.date_start"/></td>
+                                </tr>
+                                <tr>
+                                    <td>有效期至</td>
+                                    <td><span t-field="o.date_expiry"/></td>
+                                    <td>剩余天数</td>
+                                    <td><span t-field="o.days_to_expiry"/></td>
+                                </tr>
+                                <tr>
+                                    <td>初审人</td>
+                                    <td><span t-field="o.reviewer_id"/></td>
+                                    <td>初审日期</td>
+                                    <td><span t-field="o.review_date"/></td>
+                                </tr>
+                                <tr>
+                                    <td>终审人</td>
+                                    <td><span t-field="o.approver_id"/></td>
+                                    <td>终审日期</td>
+                                    <td><span t-field="o.approve_date"/></td>
+                                </tr>
+                                <tr>
+                                    <td>备案范围/事项</td>
+                                    <td colspan="3"><span t-field="o.filing_scope"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4 t-if="o.change_ids" class="mt-4">变更记录</h4>
+                        <table t-if="o.change_ids" class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>变更日期</th>
+                                    <th>变更类型</th>
+                                    <th>变更前</th>
+                                    <th>变更后</th>
+                                    <th>说明</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.change_ids" t-as="change">
+                                    <td><span t-field="change.change_date"/></td>
+                                    <td><span t-field="change.change_type"/></td>
+                                    <td><span t-field="change.before_text"/></td>
+                                    <td><span t-field="change.after_text"/></td>
+                                    <td><span t-field="change.note"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="row mt-5">
+                            <div class="col-6">经办人签字：</div>
+                            <div class="col-6">负责人签字：</div>
+                        </div>
+                        <div class="row mt-4">
+                            <div class="col-6">日期：</div>
+                            <div class="col-6">（单位盖章）</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

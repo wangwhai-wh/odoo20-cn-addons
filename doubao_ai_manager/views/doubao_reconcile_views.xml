@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============ 对账规则 ============ -->
+    <record id="view_doubao_reconcile_rule_list" model="ir.ui.view">
+        <field name="name">doubao.reconcile.rule.list</field>
+        <field name="model">doubao.reconcile.rule</field>
+        <field name="arch" type="xml">
+            <list string="对账规则" sample="1">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="tolerance"/>
+                <field name="days_window"/>
+                <field name="auto_run"/>
+                <field name="last_run_date"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_doubao_reconcile_rule_form" model="ir.ui.view">
+        <field name="name">doubao.reconcile.rule.form</field>
+        <field name="model">doubao.reconcile.rule</field>
+        <field name="arch" type="xml">
+            <form string="对账规则">
+                <header>
+                    <button name="action_run_now" type="object" string="立即对账" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="例如：销售订单 ↔ 已开票"/></h1>
+                    </div>
+                    <group>
+                        <group string="基本信息">
+                            <field name="code"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                            <field name="auto_run"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="对账口径">
+                            <field name="tolerance"/>
+                            <field name="qty_tolerance"/>
+                            <field name="days_window"/>
+                            <field name="last_run_date"/>
+                        </group>
+                    </group>
+                    <group string="说明">
+                        <field name="note" nolabel="1" placeholder="这条规则抓什么问题、差异怎么判定"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_doubao_reconcile_rule_search" model="ir.ui.view">
+        <field name="name">doubao.reconcile.rule.search</field>
+        <field name="model">doubao.reconcile.rule</field>
+        <field name="arch" type="xml">
+            <search string="对账规则">
+                <field name="name"/>
+                <field name="code"/>
+                <filter name="filter_auto" string="自动执行" domain="[('auto_run', '=', True)]"/>
+                <filter name="filter_archived" string="已归档" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_code" string="对账类型" context="{'group_by': 'code'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_doubao_reconcile_rule" model="ir.actions.act_window">
+        <field name="name">对账规则</field>
+        <field name="res_model">doubao.reconcile.rule</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">先建一条对账规则</p>
+            <p>规则决定比什么、容差多大、超过几天算异常，以及是否每日自动跑。</p>
+        </field>
+    </record>
+
+    <!-- ============ 对账批次 ============ -->
+    <record id="view_doubao_reconcile_run_kanban" model="ir.ui.view">
+        <field name="name">doubao.reconcile.run.kanban</field>
+        <field name="model">doubao.reconcile.run</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" sample="1">
+                <field name="state"/>
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <field name="name" class="fw-bold"/>
+                            <field name="state" widget="label_selection"
+                                   options="{'classes': {'draft': 'secondary', 'done': 'success', 'failed': 'danger'}}"/>
+                        </div>
+                        <div class="text-muted"><field name="rule_id"/></div>
+                        <div class="text-muted">
+                            <field name="date_from"/> ~ <field name="date_to"/>
+                        </div>
+                        <div class="mt-1">
+                            差异 <field name="issue_count"/> 条 /
+                            <field name="diff_amount_total" widget="monetary"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_doubao_reconcile_run_list" model="ir.ui.view">
+        <field name="name">doubao.reconcile.run.list</field>
+        <field name="model">doubao.reconcile.run</field>
+        <field name="arch" type="xml">
+            <list string="对账批次" sample="1"
+                  decoration-warning="critical_count &gt; 0">
+                <field name="name"/>
+                <field name="rule_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="checked_count"/>
+                <field name="issue_count"/>
+                <field name="critical_count"/>
+                <field name="diff_amount_total" widget="monetary"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-danger="state == 'failed'"
+                       decoration-muted="state == 'draft'"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_doubao_reconcile_run_form" model="ir.ui.view">
+        <field name="name">doubao.reconcile.run.form</field>
+        <field name="model">doubao.reconcile.run</field>
+        <field name="arch" type="xml">
+            <form string="对账批次">
+                <header>
+                    <button name="action_run" type="object" string="执行对账"
+                            class="btn-primary" invisible="state == 'done'"/>
+                    <button name="action_generate_summary" type="object" string="AI 生成结论"/>
+                    <button name="action_view_lines" type="object" string="查看差异明细"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done,failed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="批次信息">
+                            <field name="rule_id" readonly="1"/>
+                            <field name="code"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group string="结果概览">
+                            <field name="checked_count"/>
+                            <field name="issue_count"/>
+                            <field name="critical_count"/>
+                            <field name="diff_amount_total" widget="monetary"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="差异明细" name="lines">
+                            <field name="line_ids" readonly="1">
+                                <list string="差异明细" decoration-danger="severity == 'critical'"
+                                      decoration-warning="severity == 'warning'">
+                                    <field name="issue_type"/>
+                                    <field name="severity" widget="badge"
+                                           decoration-danger="severity == 'critical'"
+                                           decoration-warning="severity == 'warning'"
+                                           decoration-muted="severity == 'info'"/>
+                                    <field name="reference"/>
+                                    <field name="partner_id"/>
+                                    <field name="amount_expected" widget="monetary"/>
+                                    <field name="amount_actual" widget="monetary"/>
+                                    <field name="diff_amount" widget="monetary"/>
+                                    <field name="message"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="AI 对账结论" name="summary">
+                            <field name="summary" nolabel="1" readonly="1"
+                                   placeholder="执行对账后自动生成，也可以点「AI 生成结论」重新生成"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_doubao_reconcile_run_search" model="ir.ui.view">
+        <field name="name">doubao.reconcile.run.search</field>
+        <field name="model">doubao.reconcile.run</field>
+        <field name="arch" type="xml">
+            <search string="对账批次">
+                <field name="name"/>
+                <field name="rule_id"/>
+                <filter name="filter_done" string="已完成" domain="[('state', '=', 'done')]"/>
+                <filter name="filter_issue" string="有差异" domain="[('issue_count', '&gt;', 0)]"/>
+                <filter name="filter_critical" string="有严重差异" domain="[('critical_count', '&gt;', 0)]"/>
+                <separator/>
+                <filter name="filter_today" string="今天" domain="[('create_date', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_code" string="对账类型" context="{'group_by': 'code'}"/>
+                    <filter name="group_rule" string="规则" context="{'group_by': 'rule_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_doubao_reconcile_run" model="ir.actions.act_window">
+        <field name="name">对账批次</field>
+        <field name="res_model">doubao.reconcile.run</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">点「新建」选一条规则，或等每日定时任务自动跑</p>
+        </field>
+    </record>
+
+    <!-- ============ 差异明细 ============ -->
+    <record id="view_doubao_reconcile_line_list" model="ir.ui.view">
+        <field name="name">doubao.reconcile.line.list</field>
+        <field name="model">doubao.reconcile.line</field>
+        <field name="arch" type="xml">
+            <list string="差异明细" sample="1"
+                  decoration-danger="severity == 'critical'"
+                  decoration-warning="severity == 'warning'"
+                  decoration-muted="state in ('ignored', 'resolved')">
+                <field name="run_id"/>
+                <field name="code"/>
+                <field name="issue_type"/>
+                <field name="severity" widget="badge"
+                       decoration-danger="severity == 'critical'"
+                       decoration-warning="severity == 'warning'"
+                       decoration-muted="severity == 'info'"/>
+                <field name="reference"/>
+                <field name="partner_id"/>
+                <field name="diff_amount" widget="monetary" sum="差异合计"/>
+                <field name="message"/>
+                <field name="state"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_doubao_reconcile_line_form" model="ir.ui.view">
+        <field name="name">doubao.reconcile.line.form</field>
+        <field name="model">doubao.reconcile.line</field>
+        <field name="arch" type="xml">
+            <form string="差异明细">
+                <header>
+                    <button name="action_open_record" type="object" string="打开源单据"
+                            class="btn-primary" invisible="not res_model"/>
+                    <button name="action_ignore" type="object" string="忽略"
+                            invisible="state != 'open'"/>
+                    <button name="action_resolve" type="object" string="标记已处理"
+                            invisible="state != 'open'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="open,ignored,resolved"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="差异信息">
+                            <field name="run_id"/>
+                            <field name="code"/>
+                            <field name="issue_type"/>
+                            <field name="severity"/>
+                            <field name="reference"/>
+                            <field name="partner_id"/>
+                        </group>
+                        <group string="金额与数量">
+                            <field name="amount_expected" widget="monetary"/>
+                            <field name="amount_actual" widget="monetary"/>
+                            <field name="diff_amount" widget="monetary"/>
+                            <field name="qty_expected"/>
+                            <field name="qty_actual"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="说明">
+                        <field name="message" nolabel="1"/>
+                        <field name="suggestion" nolabel="1"/>
+                        <field name="resolution_note" placeholder="处理结论、对接人、凭证号等"/>
+                    </group>
+                    <field name="res_model" invisible="1"/>
+                    <field name="res_id" invisible="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_doubao_reconcile_line_search" model="ir.ui.view">
+        <field name="name">doubao.reconcile.line.search</field>
+        <field name="model">doubao.reconcile.line</field>
+        <field name="arch" type="xml">
+            <search string="差异明细">
+                <field name="reference"/>
+                <field name="partner_id"/>
+                <field name="run_id"/>
+                <filter name="filter_open" string="待处理" domain="[('state', '=', 'open')]"/>
+                <filter name="filter_critical" string="严重" domain="[('severity', '=', 'critical')]"/>
+                <filter name="filter_mine" string="我的客户" domain="[('partner_id.user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="group_code" string="对账类型" context="{'group_by': 'code'}"/>
+                <filter name="group_type" string="差异类型" context="{'group_by': 'issue_type'}"/>
+                <filter name="group_partner" string="业务伙伴" context="{'group_by': 'partner_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_doubao_reconcile_line" model="ir.actions.act_window">
+        <field name="name">差异明细</field>
+        <field name="res_model">doubao.reconcile.line</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>
+

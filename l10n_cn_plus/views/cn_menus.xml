@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <menuitem id="menu_cn_root" name="中国会计" parent="account.menu_finance"
+                  sequence="5" groups="l10n_cn_plus.group_cn_accountant"/>
+
+        <menuitem id="menu_cn_voucher" name="记账凭证" parent="menu_cn_root" sequence="1"
+                  action="action_cn_journal_entry"/>
+
+        <menuitem id="menu_cn_books" name="账簿" parent="menu_cn_root" sequence="2"/>
+        <menuitem id="menu_cn_trial" name="科目余额表" parent="menu_cn_books" sequence="1"
+                  action="action_cn_report_trial"/>
+        <menuitem id="menu_cn_general" name="总账" parent="menu_cn_books" sequence="2"
+                  action="action_cn_report_general"/>
+        <menuitem id="menu_cn_detail" name="明细账" parent="menu_cn_books" sequence="3"
+                  action="action_cn_report_detail"/>
+        <menuitem id="menu_cn_cash" name="现金日记账" parent="menu_cn_books" sequence="4"
+                  action="action_cn_report_cash"/>
+        <menuitem id="menu_cn_bank" name="银行存款日记账" parent="menu_cn_books" sequence="5"
+                  action="action_cn_report_bank"/>
+
+        <menuitem id="menu_cn_reports" name="财务报表" parent="menu_cn_root" sequence="3"/>
+        <menuitem id="menu_cn_bs" name="资产负债表" parent="menu_cn_reports" sequence="1"
+                  action="action_cn_report_balance_sheet"/>
+        <menuitem id="menu_cn_is" name="利润表" parent="menu_cn_reports" sequence="2"
+                  action="action_cn_report_income"/>
+
+        <menuitem id="menu_cn_close" name="期末处理" parent="menu_cn_root" sequence="4"/>
+        <menuitem id="menu_cn_close_pl" name="结转本期损益" parent="menu_cn_close" sequence="1"
+                  action="action_cn_period_close"/>
+        <menuitem id="menu_cn_close_year" name="年末结转本年利润" parent="menu_cn_close" sequence="2"
+                  action="action_cn_year_close"/>
+
+        <menuitem id="menu_cn_config" name="设置" parent="menu_cn_root" sequence="5"/>
+        <menuitem id="menu_cn_chart" name="载入中国科目表" parent="menu_cn_config" sequence="1"
+                  action="action_cn_chart_load"/>
+
+        <!-- 企业版下自动挂到 Accounting 应用根菜单 -->
+        <function model="ir.ui.menu" name="_cn_reparent_menus"/>
+
+    </data>
+</odoo>

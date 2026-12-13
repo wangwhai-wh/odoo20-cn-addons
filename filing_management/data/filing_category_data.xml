@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="filing_category_web_icp" model="filing.category">
+            <field name="name">网站/域名 ICP 备案</field>
+            <field name="code">WEB_ICP</field>
+            <field name="sequence">10</field>
+            <field name="requires_expiry" eval="True"/>
+            <field name="default_validity_days">3650</field>
+            <field name="reminder_days">60</field>
+            <field name="description">按站点办理：主办单位证件、域名证书、接入商核验单、负责人身份证。
+备案号需在网站底部悬挂，信息变更后需办理变更备案。</field>
+        </record>
+
+        <record id="filing_category_project" model="filing.category">
+            <field name="name">项目投资备案</field>
+            <field name="code">PROJECT</field>
+            <field name="sequence">20</field>
+            <field name="requires_expiry" eval="True"/>
+            <field name="default_validity_days">730</field>
+            <field name="reminder_days">30</field>
+            <field name="description">发改委/工信部门项目备案：项目名称、建设内容、总投资、备案编号。
+建设内容或投资额变化需办理变更，项目终止需办理注销。</field>
+        </record>
+
+        <record id="filing_category_seal" model="filing.category">
+            <field name="name">印章/证照备案</field>
+            <field name="code">SEAL</field>
+            <field name="sequence">30</field>
+            <field name="requires_expiry" eval="False"/>
+            <field name="reminder_days">30</field>
+            <field name="description">公安备案的印章、营业执照等证照：名称、编号、保管人、启用日期。
+停用或更换需登记注销并留存旧件影像。</field>
+        </record>
+
+        <record id="filing_category_asset" model="filing.category">
+            <field name="name">资产/设备备案</field>
+            <field name="code">ASSET</field>
+            <field name="sequence">40</field>
+            <field name="requires_expiry" eval="True"/>
+            <field name="default_validity_days">365</field>
+            <field name="reminder_days">30</field>
+            <field name="description">特种设备、计量器具等需向监管部门备案：设备编号、厂商、安装位置、检验有效期。</field>
+        </record>
+
+    </data>
+</odoo>

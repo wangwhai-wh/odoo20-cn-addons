@@ -1,0 +1,16 @@
+id,name,model_id,group_id/id,operation,domain
+access_doubao_rule_user,豆包AI专员-对账规则,doubao.reconcile.rule,doubao_ai_manager.group_doubao_user,r,
+access_doubao_rule_manager,豆包AI主管-对账规则,doubao.reconcile.rule,doubao_ai_manager.group_doubao_manager,crud,
+access_doubao_run_user,豆包AI专员-对账批次,doubao.reconcile.run,doubao_ai_manager.group_doubao_user,crud,
+access_doubao_run_manager,豆包AI主管-对账批次,doubao.reconcile.run,doubao_ai_manager.group_doubao_manager,crud,
+access_doubao_line_user,豆包AI专员-差异明细,doubao.reconcile.line,doubao_ai_manager.group_doubao_user,crud,
+access_doubao_line_manager,豆包AI主管-差异明细,doubao.reconcile.line,doubao_ai_manager.group_doubao_manager,crud,
+access_doubao_ticket_user,豆包AI专员-客服工单,doubao.cs.ticket,doubao_ai_manager.group_doubao_user,crud,
+access_doubao_ticket_manager,豆包AI主管-客服工单,doubao.cs.ticket,doubao_ai_manager.group_doubao_manager,crud,
+access_doubao_faq_user,豆包AI专员-知识库,doubao.faq,doubao_ai_manager.group_doubao_user,r,
+access_doubao_faq_manager,豆包AI主管-知识库,doubao.faq,doubao_ai_manager.group_doubao_manager,crud,
+access_doubao_settings_manager,豆包AI主管-AI设置,doubao.ai.settings,doubao_ai_manager.group_doubao_manager,crud,
+restriction_doubao_rule_company,对账规则多公司限制,doubao.reconcile.rule,,crud,"[('company_id', 'in', company_ids + [False])]"
+restriction_doubao_run_company,对账批次多公司限制,doubao.reconcile.run,,crud,"[('company_id', 'in', company_ids + [False])]"
+restriction_doubao_faq_company,知识库多公司限制,doubao.faq,,crud,"[('company_id', 'in', company_ids + [False])]"
+restriction_doubao_ticket_company,客服工单多公司限制,doubao.cs.ticket,,crud,"[('company_id', 'in', company_ids + [False])]"

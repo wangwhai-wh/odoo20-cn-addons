@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- 权限范围（Odoo 20 的 res.groups.privilege） -->
+    <record id="privilege_filing" model="res.groups.privilege">
+        <field name="name">备案管理</field>
+        <field name="sequence">10</field>
+        <field name="category_id" ref="base.module_category_hidden"/>
+    </record>
+
+    <!-- 备案专员：日常登记与维护 -->
+    <record id="group_filing_user" model="res.groups">
+        <field name="name">备案专员</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_filing"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">可登记、维护备案台账与变更记录，备案类型只读。</field>
+    </record>
+
+    <!-- 备案主管：额外可维护备案类型 -->
+    <record id="group_filing_manager" model="res.groups">
+        <field name="name">备案主管</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_filing"/>
+        <field name="implied_ids" eval="[(4, ref('group_filing_user'))]"/>
+        <field name="comment">可维护备案类型、删除记录，并对台账做最终确认。</field>
+    </record>
+
+</odoo>

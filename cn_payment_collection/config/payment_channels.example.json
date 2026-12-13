@@ -1,0 +1,20 @@
+{
+  "_comment": "复制本文件为 cn_payment_config.json，把 REPLACE_ME 全部换成真实值；私钥保留 PEM 换行，也可用 \\n 转义；保存为 UTF-8 JSON，在 Odoo「收款管理 → 支付参数配置」上传导入。",
+  "alipay": {
+    "pay_mode": "alipay_api",
+    "app_id": "REPLACE_ME_支付宝开放平台AppID",
+    "private_key": "REPLACE_ME_应用私钥PEM",
+    "platform_public_key": "REPLACE_ME_支付宝公钥PEM",
+    "notify_base_url": "REPLACE_ME_https://erp.example.com"
+  },
+  "wechat": {
+    "pay_mode": "wechat_api",
+    "app_id": "REPLACE_ME_微信应用AppID",
+    "merchant_no": "REPLACE_ME_微信支付商户号",
+    "private_key": "REPLACE_ME_商户API证书私钥PEM",
+    "platform_public_key": "REPLACE_ME_微信支付平台证书公钥PEM",
+    "api_v3_key": "REPLACE_ME_32位APIv3密钥",
+    "cert_serial_no": "REPLACE_ME_商户证书序列号",
+    "notify_base_url": "REPLACE_ME_https://erp.example.com"
+  }
+}

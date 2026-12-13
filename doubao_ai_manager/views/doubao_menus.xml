@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_doubao_root"
+              name="豆包AI管理"
+              sequence="26"
+              web_icon="doubao_ai_manager,static/description/icon.png"
+              groups="group_doubao_user"/>
+
+    <menuitem id="menu_doubao_reconcile"
+              name="自动对账"
+              parent="menu_doubao_root"
+              sequence="10"/>
+
+    <menuitem id="menu_doubao_reconcile_run"
+              name="对账批次"
+              parent="menu_doubao_reconcile"
+              action="action_doubao_reconcile_run"
+              sequence="5"/>
+
+    <menuitem id="menu_doubao_reconcile_line"
+              name="差异明细"
+              parent="menu_doubao_reconcile"
+              action="action_doubao_reconcile_line"
+              sequence="10"/>
+
+    <menuitem id="menu_doubao_reconcile_rule"
+              name="对账规则"
+              parent="menu_doubao_reconcile"
+              action="action_doubao_reconcile_rule"
+              sequence="15"
+              groups="group_doubao_manager"/>
+
+    <menuitem id="menu_doubao_cs"
+              name="AI 客服"
+              parent="menu_doubao_root"
+              sequence="20"/>
+
+    <menuitem id="menu_doubao_cs_ticket"
+              name="客服工单"
+              parent="menu_doubao_cs"
+              action="action_doubao_cs_ticket"
+              sequence="5"/>
+
+    <menuitem id="menu_doubao_faq"
+              name="知识库"
+              parent="menu_doubao_cs"
+              action="action_doubao_faq"
+              sequence="10"
+              groups="group_doubao_manager"/>
+
+    <menuitem id="menu_doubao_config"
+              name="配置"
+              parent="menu_doubao_root"
+              sequence="30"/>
+
+    <menuitem id="menu_doubao_ai_settings"
+              name="AI 设置"
+              parent="menu_doubao_config"
+              action="action_doubao_ai_settings"
+              sequence="5"
+              groups="group_doubao_manager"/>
+
+</odoo>
