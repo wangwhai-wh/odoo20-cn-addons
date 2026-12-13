@@ -50,6 +50,9 @@ python3 -m odoo -c /etc/odoo/odoo.conf -d cn_test -u website_cn_icp --stop-after
 | [docs/用户指南.md](docs/用户指南.md) | 业务用户 | 按角色写的操作步骤：备案、收款、会计、生产、客服、网站 |
 | 各模块 `README.md` | 开发 | 该模块的功能细节、字段、分录规则、实现说明 |
 
+三份文档同时提供 A4 排版的 PDF（可直接打印或分发给客户）：
+[docs/技术文档.pdf](docs/技术文档.pdf) ・ [docs/使用指南.pdf](docs/使用指南.pdf) ・ [docs/用户指南.pdf](docs/用户指南.pdf)
+
 ## 目录结构
 
 ```
