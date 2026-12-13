@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="action_mes_scanner_profile" model="ir.actions.act_window">
+            <field name="name">扫码枪配置</field>
+            <field name="res_model">mes.scanner.profile</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">建一套扫码枪配置</p>
+                <p>不同品牌扫码枪的回车前缀、静默时间不一样，在这里配一次，扫码台按人自动套用。</p>
+            </field>
+        </record>
+
+        <record id="view_mes_scanner_profile_list" model="ir.ui.view">
+            <field name="name">mes.scanner.profile.list</field>
+            <field name="model">mes.scanner.profile</field>
+            <field name="arch" type="xml">
+                <list string="扫码枪配置">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="user_ids" widget="many2many_tags"/>
+                    <field name="auto_submit"/>
+                    <field name="settle_ms"/>
+                    <field name="dedup_seconds"/>
+                    <field name="auto_process"/>
+                    <field name="sound"/>
+                    <field name="active" widget="boolean_toggle"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_mes_scanner_profile_form" model="ir.ui.view">
+            <field name="name">mes.scanner.profile.form</field>
+            <field name="model">mes.scanner.profile</field>
+            <field name="arch" type="xml">
+                <form string="扫码枪配置">
+                    <sheet>
+                        <widget name="web_ribbon" title="已归档" bg_color="text-bg-danger"
+                                invisible="active"/>
+                        <div class="oe_title">
+                            <label for="name"/>
+                            <h1><field name="name" placeholder="例如：车间 Zebra DS2208"/></h1>
+                        </div>
+                        <group>
+                            <group string="适用范围">
+                                <field name="user_ids" widget="many2many_tags"
+                                       placeholder="留空 = 全员默认"/>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                                <field name="sequence"/>
+                                <field name="active"/>
+                            </group>
+                            <group string="条码清洗">
+                                <field name="strip_whitespace"/>
+                                <field name="strip_gs1"/>
+                                <field name="prefix"/>
+                                <field name="suffix"/>
+                                <field name="uppercase"/>
+                                <field name="min_length"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group string="扫完自动提交">
+                                <field name="auto_submit"/>
+                                <field name="settle_ms"/>
+                                <field name="dedup_seconds"/>
+                            </group>
+                            <group string="自动适配与反馈">
+                                <field name="auto_process"/>
+                                <field name="default_workstation_id"/>
+                                <field name="default_process_id"/>
+                                <field name="sound"/>
+                            </group>
+                        </group>
+                        <div class="text-muted small" colspan="2">
+                            提示：带回车/制表符的扫码枪（绝大多数 USB HID 枪）只要保持「扫完自动提交」勾选即可；
+                            没有收尾符的枪把「静默判定」调到 120–200 毫秒；手动输码为主的岗位建议调到 600 毫秒以上，
+                            避免输一半就被提交。
+                        </div>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_mes_scanner_profile_search" model="ir.ui.view">
+            <field name="name">mes.scanner.profile.search</field>
+            <field name="model">mes.scanner.profile</field>
+            <field name="arch" type="xml">
+                <search string="扫码枪配置">
+                    <field name="name"/>
+                    <field name="user_ids"/>
+                    <filter name="filter_archived" string="含已归档"
+                            domain="[('active', 'in', (True, False))]"/>
+                    <filter name="filter_auto_process" string="自动匹配工序"
+                            domain="[('auto_process', '=', True)]"/>
+                </search>
+            </field>
+        </record>
+    </data>
+</odoo>

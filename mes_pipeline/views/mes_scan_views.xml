@@ -33,13 +33,30 @@
                             <group>
                                 <field name="workstation_id"/>
                                 <field name="process_id"/>
-                                <field name="barcode" autofocus="1" placeholder="扫描产品二维码 / 输入订单号后回车"/>
+                                <field name="barcode" widget="mes_scanner" autofocus="1"
+                                       placeholder="扫描产品二维码 / 订单号，扫完自动过站"/>
+                                <field name="auto_process"/>
                             </group>
                             <group>
                                 <field name="qty_ok" invisible="qty_ng &gt; 0"/>
                                 <field name="qty_ng"/>
                                 <field name="remark"/>
                                 <field name="order_id"/>
+                            </group>
+                        </group>
+
+                        <group string="扫码枪状态">
+                            <group>
+                                <field name="profile_id"/>
+                                <field name="last_barcode"/>
+                                <field name="last_scan_date"/>
+                            </group>
+                            <group>
+                                <field name="today_ok"/>
+                                <field name="today_blocked"/>
+                                <field name="scanner_auto_submit" invisible="1"/>
+                                <field name="scanner_settle_ms" invisible="1"/>
+                                <field name="scanner_sound" invisible="1"/>
                             </group>
                         </group>
 

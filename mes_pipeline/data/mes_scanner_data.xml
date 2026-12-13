@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="scanner_profile_default" model="mes.scanner.profile">
+            <field name="name">默认扫码枪（USB HID，带回车）</field>
+            <field name="sequence">10</field>
+            <field name="strip_whitespace" eval="True"/>
+            <field name="strip_gs1" eval="True"/>
+            <field name="uppercase" eval="False"/>
+            <field name="min_length">4</field>
+            <field name="auto_submit" eval="True"/>
+            <field name="settle_ms">150</field>
+            <field name="dedup_seconds">3</field>
+            <field name="auto_process" eval="True"/>
+            <field name="sound" eval="True"/>
+        </record>
+
+        <record id="scanner_profile_manual" model="mes.scanner.profile">
+            <field name="name">手动输入 / 无回车扫码枪</field>
+            <field name="sequence">20</field>
+            <field name="strip_whitespace" eval="True"/>
+            <field name="strip_gs1" eval="True"/>
+            <field name="min_length">4</field>
+            <field name="auto_submit" eval="True"/>
+            <field name="settle_ms">700</field>
+            <field name="dedup_seconds">5</field>
+            <field name="auto_process" eval="True"/>
+            <field name="sound" eval="True"/>
+        </record>
+    </data>
+</odoo>

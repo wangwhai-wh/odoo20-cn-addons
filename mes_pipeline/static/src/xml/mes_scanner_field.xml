@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mes_pipeline.MesScannerField">
+        <div class="o_mes_scanner" t-att-class="this.state.flash ? 'o_mes_scanner_' + this.state.flash : ''"
+             t-on-click="this.focusInput">
+            <div class="input-group">
+                <span class="input-group-text o_mes_scanner_icon">
+                    <i class="fa fa-barcode" t-if="!this.state.busy" title="扫码枪"/>
+                    <i class="fa fa-circle-o-notch fa-spin" t-if="this.state.busy" title="提交中"/>
+                </span>
+                <input t-ref="this.input"
+                       type="text"
+                       class="form-control o_mes_scanner_input"
+                       autocomplete="off"
+                       autocapitalize="off"
+                       spellcheck="false"
+                       t-att-placeholder="this.placeholder"
+                       t-att-value="this.value"
+                       t-att-disabled="this.state.busy"
+                       t-on-input="this.onInput"
+                       t-on-keydown="this.onKeydown"/>
+            </div>
+            <div class="o_mes_scanner_hint small">
+                <t t-if="this.state.busy">正在过站…</t>
+                <t t-elif="this.state.hint" t-out="this.state.hint"/>
+                <t t-else="">扫码枪就绪：扫完自动提交，不用点按钮</t>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -28,5 +28,11 @@
         <menuitem id="menu_mes_scanlog" name="扫描记录" parent="menu_mes_root" sequence="5"
                   action="action_mes_scanlog"
                   groups="mes_pipeline.group_mes_operator,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech"/>
+
+        <menuitem id="menu_mes_config" name="配置" parent="menu_mes_root" sequence="9"
+                  groups="mes_pipeline.group_mes_tech,mes_pipeline.group_mes_manager"/>
+        <menuitem id="menu_mes_scanner_profile" name="扫码枪配置" parent="menu_mes_config" sequence="1"
+                  action="action_mes_scanner_profile"
+                  groups="mes_pipeline.group_mes_tech,mes_pipeline.group_mes_manager"/>
     </data>
 </odoo>

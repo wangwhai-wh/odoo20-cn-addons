@@ -1,0 +1,44 @@
+.o_mes_scanner {
+    .o_mes_scanner_icon {
+        background: #f3f4f6;
+        color: #6b7280;
+        min-width: 38px;
+        justify-content: center;
+    }
+
+    .o_mes_scanner_input {
+        font-size: 1.05rem;
+        font-family: Consolas, "Courier New", monospace;
+        letter-spacing: 0.02em;
+        height: 42px;
+    }
+
+    .o_mes_scanner_hint {
+        margin-top: 4px;
+        color: #6b7280;
+        min-height: 16px;
+        line-height: 1.3;
+        word-break: break-word;
+    }
+
+    &.o_mes_scanner_ok .o_mes_scanner_input {
+        border-color: #28a745;
+        box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25) !important;
+        transition: all 0.15s ease-in;
+    }
+
+    &.o_mes_scanner_ok .o_mes_scanner_hint {
+        color: #1a7f37;
+    }
+
+    &.o_mes_scanner_error .o_mes_scanner_input {
+        border-color: #dc3545;
+        background-color: #fff5f5;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+        transition: all 0.15s ease-in;
+    }
+
+    &.o_mes_scanner_error .o_mes_scanner_hint {
+        color: #b42318;
+    }
+}
