@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============ AI 调用日志 ============ -->
+    <record id="view_doubao_ai_log_list" model="ir.ui.view">
+        <field name="name">doubao.ai.log.list</field>
+        <field name="model">doubao.ai.log</field>
+        <field name="arch" type="xml">
+            <list string="AI 调用日志" sample="1" decoration-danger="not success" create="0">
+                <field name="create_date" string="时间"/>
+                <field name="purpose" widget="badge"
+                       decoration-success="purpose == 'cs_reply'"
+                       decoration-info="purpose == 'reconcile_summary'"
+                       decoration-warning="purpose == 'test'"/>
+                <field name="model"/>
+                <field name="success" widget="boolean_toggle" readonly="1"/>
+                <field name="duration_ms" sum="总耗时(ms)"/>
+                <field name="attempt" optional="show"/>
+                <field name="http_status" optional="show"/>
+                <field name="total_tokens" sum="总 tokens" optional="show"/>
+                <field name="user_id" optional="hide"/>
+                <field name="error" optional="show" string="错误"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_doubao_ai_log_form" model="ir.ui.view">
+        <field name="name">doubao.ai.log.form</field>
+        <field name="model">doubao.ai.log</field>
+        <field name="arch" type="xml">
+            <form string="AI 调用日志" create="0" edit="0">
+                <sheet>
+                    <group>
+                        <group string="调用">
+                            <field name="create_date" string="时间"/>
+                            <field name="purpose"/>
+                            <field name="model"/>
+                            <field name="user_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="结果">
+                            <field name="success"/>
+                            <field name="duration_ms"/>
+                            <field name="attempt"/>
+                            <field name="http_status"/>
+                            <field name="prompt_tokens"/>
+                            <field name="completion_tokens"/>
+                            <field name="total_tokens"/>
+                        </group>
+                    </group>
+                    <group string="错误信息" invisible="not error">
+                        <field name="error" nolabel="1" colspan="2"/>
+                    </group>
+                    <notebook>
+                        <page string="请求摘要" name="request">
+                            <field name="request_excerpt" nolabel="1" readonly="1"/>
+                        </page>
+                        <page string="返回摘要" name="response">
+                            <field name="response_excerpt" nolabel="1" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_doubao_ai_log_search" model="ir.ui.view">
+        <field name="name">doubao.ai.log.search</field>
+        <field name="model">doubao.ai.log</field>
+        <field name="arch" type="xml">
+            <search string="AI 调用日志">
+                <field name="model"/>
+                <field name="error"/>
+                <filter name="filter_failed" string="仅失败" domain="[('success', '=', False)]"/>
+                <filter name="filter_real_failed" string="真实外呼失败"
+                        domain="[('success', '=', False), ('http_status', '>', 0)]"/>
+                <separator/>
+                <filter name="filter_cs" string="客服答复" domain="[('purpose', '=', 'cs_reply')]"/>
+                <filter name="filter_reconcile" string="对账结论" domain="[('purpose', '=', 'reconcile_summary')]"/>
+                <filter name="filter_test" string="连接测试" domain="[('purpose', '=', 'test')]"/>
+                <separator/>
+                <filter name="filter_today" string="今天" domain="[('create_date', '>=', datetime.datetime.combine(datetime.date.today(), datetime.time.min))]"/>
+                <group>
+                    <filter name="group_purpose" string="用途" context="{'group_by': 'purpose'}"/>
+                    <filter name="group_success" string="成功/失败" context="{'group_by': 'success'}"/>
+                    <filter name="group_model" string="模型" context="{'group_by': 'model'}"/>
+                    <filter name="group_day" string="日期" context="{'group_by': 'create_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_doubao_ai_log_graph" model="ir.ui.view">
+        <field name="name">doubao.ai.log.graph</field>
+        <field name="model">doubao.ai.log</field>
+        <field name="arch" type="xml">
+            <graph string="调用趋势" type="bar">
+                <field name="purpose"/>
+                <field name="duration_ms" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_doubao_ai_log_pivot" model="ir.ui.view">
+        <field name="name">doubao.ai.log.pivot</field>
+        <field name="model">doubao.ai.log</field>
+        <field name="arch" type="xml">
+            <pivot string="调用透视">
+                <field name="purpose" type="row"/>
+                <field name="model" type="col"/>
+                <field name="duration_ms" type="measure"/>
+                <field name="total_tokens" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_doubao_ai_log" model="ir.actions.act_window">
+        <field name="name">AI 调用日志</field>
+        <field name="res_model">doubao.ai.log</field>
+        <field name="view_mode">list,form,graph,pivot</field>
+    </record>
+
+    <!-- ============ 提示词模板 ============ -->
+    <record id="view_doubao_prompt_template_list" model="ir.ui.view">
+        <field name="name">doubao.prompt.template.list</field>
+        <field name="model">doubao.prompt.template</field>
+        <field name="arch" type="xml">
+            <list string="提示词模板">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="purpose"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_doubao_prompt_template_form" model="ir.ui.view">
+        <field name="name">doubao.prompt.template.form</field>
+        <field name="model">doubao.prompt.template</field>
+        <field name="arch" type="xml">
+            <form string="提示词模板">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="例如：客服答复提示词"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code" placeholder="cs_reply"/>
+                            <field name="purpose"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="系统提示词" name="system_prompt">
+                            <field name="system_prompt" nolabel="1"
+                                   placeholder="告诉模型扮演什么角色、必须遵守什么口径、输出什么格式"/>
+                        </page>
+                        <page string="维护说明" name="note">
+                            <field name="note" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_doubao_prompt_template_search" model="ir.ui.view">
+        <field name="name">doubao.prompt.template.search</field>
+        <field name="model">doubao.prompt.template</field>
+        <field name="arch" type="xml">
+            <search string="提示词模板">
+                <field name="name"/>
+                <field name="code"/>
+                <filter name="filter_active" string="启用中" domain="[('active', '=', True)]"/>
+                <filter name="group_purpose" string="用途" context="{'group_by': 'purpose'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_doubao_prompt_template" model="ir.actions.act_window">
+        <field name="name">提示词模板</field>
+        <field name="res_model">doubao.prompt.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

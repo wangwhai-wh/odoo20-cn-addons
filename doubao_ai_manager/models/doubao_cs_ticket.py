@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import logging
+import re
 from datetime import timedelta
 
 from markupsafe import Markup, escape
@@ -50,6 +51,13 @@ class DoubaoTicket(models.Model):
     replied_at = fields.Datetime('回复时间', readonly=True, copy=False)
     assigned_id = fields.Many2one('res.users', '处理人', tracking=True, copy=False)
     company_id = fields.Many2one('res.company', '公司', default=lambda self: self.env.company)
+    confidence_level = fields.Selection([
+        ('high', '高'),
+        ('mid', '中'),
+        ('low', '低'),
+    ], string='置信档', compute='_compute_confidence_level')
+    age_hours = fields.Float('等待时长（小时）', compute='_compute_age', digits=(16, 1))
+    is_stale = fields.Boolean('超时未回复', compute='_compute_age', search='_search_is_stale')
 
     _mail_message_unique = models.Constraint(
         'unique(mail_message_id)',
@@ -65,6 +73,48 @@ class DoubaoTicket(models.Model):
             record = self.env[ticket.source_model].browse(ticket.source_res_id).exists()
             if record:
                 ticket.source_name = record.display_name
+
+    @api.depends('ai_confidence')
+    def _compute_confidence_level(self):
+        threshold = self.env['doubao.ai.service']._get_config()['auto_reply_threshold']
+        for ticket in self:
+            conf = ticket.ai_confidence or 0.0
+            if conf >= max(threshold, 0.01):
+                ticket.confidence_level = 'high'
+            elif conf >= 0.5:
+                ticket.confidence_level = 'mid'
+            else:
+                ticket.confidence_level = 'low'
+
+    @api.model
+    def _sla_hours(self):
+        raw = self.env['ir.config_parameter'].sudo().get_str('doubao_ai.sla_hours') or '24'
+        try:
+            return max(int(float(raw)), 1)
+        except ValueError:
+            return 24
+
+    @api.depends('create_date', 'state')
+    def _compute_age(self):
+        now = fields.Datetime.now()
+        sla = self._sla_hours()
+        for ticket in self:
+            hours = 0.0
+            if ticket.create_date and ticket.state in ('new', 'drafted', 'needs_human'):
+                hours = max((now - ticket.create_date).total_seconds() / 3600.0, 0.0)
+            ticket.age_hours = hours
+            ticket.is_stale = hours >= sla
+
+    @api.model
+    def _search_is_stale(self, operator, value):
+        sla = self._sla_hours()
+        limit = fields.Datetime.now() - timedelta(hours=sla)
+        # 「超时未回复」= 仍在等待处理且创建时间早于时限
+        stale_domain = ['&', ('create_date', '<=', limit),
+                        ('state', 'in', ('new', 'drafted', 'needs_human'))]
+        if (operator == '=' and value) or (operator == '!=' and not value):
+            return stale_domain
+        return ['!'] + stale_domain
 
     # ------------------------------------------------------------------
     # 自动扫描客户来信
@@ -190,6 +240,53 @@ class DoubaoTicket(models.Model):
         for ticket in self:
             ticket.write({'assigned_id': self.env.user.id, 'state': 'needs_human'})
         return True
+
+    def action_regenerate_replies(self):
+        """批量重出草稿：列表勾选多张工单后一次重算（已回复/已关闭的跳过）。"""
+        todo = self.filtered(lambda t: t.state not in ('sent', 'closed'))
+        skipped = len(self) - len(todo)
+        for ticket in todo:
+            ticket.action_generate_reply()
+        message = '已重新生成 %s 张工单的答复草稿。' % len(todo)
+        if skipped:
+            message += '跳过已回复/已关闭 %s 张。' % skipped
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {'title': 'AI 重算完成', 'message': message, 'type': 'success', 'sticky': False},
+        }
+
+    def action_mark_needs_human(self):
+        self.write({'state': 'needs_human'})
+        return True
+
+    def action_save_as_faq(self):
+        """把工单的问题与最终回复沉淀成知识库条目，后续同类来信可直接命中。"""
+        self.ensure_one()
+        answer = (self.reply_body or self.ai_reply or '').strip()
+        if not answer:
+            raise UserError('工单还没有回复内容，无法沉淀为知识库。')
+        plain_question = html2plaintext(self.body or '').strip()
+        question = (self.subject or plain_question[:40] or self.name).strip()
+        keywords = [w for w in re.split(r'[\s，,。？?！!、；;：:]+', '%s %s' % (self.subject or '', plain_question[:80])) if len(w) >= 2]
+        faq = self.env['doubao.faq'].sudo().create({
+            'name': question[:60],
+            'question': question,
+            'answer': Markup('<br/>'.join(escape(line) for line in answer.splitlines())),
+            'keywords': ','.join(dict.fromkeys(keywords))[:200],
+            'category': '工单沉淀',
+            'company_id': self.company_id.id or self.env.company.id,
+        })
+        self.write({'matched_faq_id': faq.id})
+        self.message_post(body='已沉淀为知识库条目：%s' % faq.name, subtype_xmlid='mail.mt_note')
+        return {
+            'type': 'ir.actions.act_window',
+            'name': '知识库条目',
+            'res_model': 'doubao.faq',
+            'res_id': faq.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
 
     def action_close(self):
         self.write({'state': 'closed'})

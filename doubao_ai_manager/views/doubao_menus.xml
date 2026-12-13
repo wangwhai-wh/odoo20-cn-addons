@@ -61,4 +61,22 @@
               sequence="5"
               groups="group_doubao_manager"/>
 
+    <menuitem id="menu_doubao_prompt_template"
+              name="提示词模板"
+              parent="menu_doubao_config"
+              action="action_doubao_prompt_template"
+              sequence="10"
+              groups="group_doubao_manager"/>
+
+    <menuitem id="menu_doubao_monitor"
+              name="运行监控"
+              parent="menu_doubao_root"
+              sequence="40"/>
+
+    <menuitem id="menu_doubao_ai_log"
+              name="AI 调用日志"
+              parent="menu_doubao_monitor"
+              action="action_doubao_ai_log"
+              sequence="5"/>
+
 </odoo>

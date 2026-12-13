@@ -8,7 +8,8 @@
             <form string="豆包 AI 设置">
                 <header>
                     <button name="execute" type="object" string="保存配置" class="btn-primary"/>
-                    <button name="action_test_connection" type="object" string="测试连接"/>
+                    <button name="action_test_connection" type="object" string="测试连接" class="btn-secondary"/>
+                    <button name="action_open_logs" type="object" string="查看测试日志"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -26,10 +27,22 @@
                             <field name="timeout"/>
                         </group>
                     </group>
+                    <group string="稳定性与成本">
+                        <group>
+                            <field name="retries"/>
+                            <field name="fail_streak_limit"/>
+                            <field name="circuit_minutes"/>
+                        </group>
+                        <group>
+                            <field name="circuit_state"/>
+                            <field name="log_keep_days"/>
+                        </group>
+                    </group>
                     <group string="自动客服">
                         <group>
                             <field name="auto_reply_mode"/>
                             <field name="auto_reply_threshold"/>
+                            <field name="sla_hours"/>
                         </group>
                         <group>
                             <field name="cs_models" placeholder="sale.order,account.move,purchase.order"/>

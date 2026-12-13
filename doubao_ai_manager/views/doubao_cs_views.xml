@@ -35,7 +35,8 @@
         <field name="model">doubao.cs.ticket</field>
         <field name="arch" type="xml">
             <list string="客服工单" sample="1"
-                  decoration-warning="state == 'needs_human'">
+                  decoration-warning="state == 'needs_human'"
+                  decoration-danger="is_stale">
                 <field name="name"/>
                 <field name="subject"/>
                 <field name="partner_id"/>
@@ -43,11 +44,17 @@
                 <field name="source_name" optional="show"/>
                 <field name="ai_source" optional="show"/>
                 <field name="ai_confidence" optional="show"/>
+                <field name="confidence_level" optional="show" string="置信档" widget="badge"
+                       decoration-success="confidence_level == 'high'"
+                       decoration-info="confidence_level == 'mid'"
+                       decoration-warning="confidence_level == 'low'"/>
                 <field name="state" widget="badge"
                        decoration-success="state == 'sent'"
                        decoration-warning="state == 'needs_human'"
                        decoration-info="state == 'drafted'"
                        decoration-muted="state in ('closed', 'new')"/>
+                <field name="is_stale" optional="show" widget="boolean_toggle" readonly="1"/>
+                <field name="age_hours" optional="hide"/>
                 <field name="assigned_id" optional="show"/>
                 <field name="replied_at" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
@@ -67,6 +74,10 @@
                             class="btn-primary" invisible="state in ('sent', 'closed')"/>
                     <button name="action_take_over" type="object" string="人工接管"
                             invisible="state == 'closed'"/>
+                    <button name="action_mark_needs_human" type="object" string="标记待人工"
+                            invisible="state in ('sent', 'closed', 'needs_human')"/>
+                    <button name="action_save_as_faq" type="object" string="存为知识库"
+                            invisible="state in ('new', 'closed')"/>
                     <button name="action_close" type="object" string="关闭工单"
                             invisible="state == 'closed'"/>
                     <button name="action_reset_new" type="object" string="重新打开"
@@ -90,7 +101,13 @@
                         <group string="AI 判定">
                             <field name="ai_source"/>
                             <field name="ai_confidence"/>
+                            <field name="confidence_level" widget="badge"
+                                   decoration-success="confidence_level == 'high'"
+                                   decoration-info="confidence_level == 'mid'"
+                                   decoration-warning="confidence_level == 'low'"/>
                             <field name="matched_faq_id"/>
+                            <field name="is_stale"/>
+                            <field name="age_hours"/>
                             <field name="replied_at"/>
                             <field name="mail_message_id" invisible="1"/>
                         </group>
@@ -129,8 +146,10 @@
                 <filter name="filter_open" string="未关闭" domain="[('state', 'not in', ('sent', 'closed'))]"/>
                 <filter name="filter_human" string="待人工" domain="[('state', '=', 'needs_human')]"/>
                 <filter name="filter_sent" string="已回复" domain="[('state', '=', 'sent')]"/>
+                <filter name="filter_stale" string="超时未回复" domain="[('is_stale', '=', True)]"/>
                 <separator/>
                 <filter name="filter_llm" string="大模型生成" domain="[('ai_source', '=', 'llm')]"/>
+                <filter name="filter_low_conf" string="低置信度" domain="[('ai_confidence', '&lt;', 0.5)]"/>
                 <group>
                     <filter name="group_state" string="状态" context="{'group_by': 'state'}"/>
                     <filter name="group_assign" string="处理人" context="{'group_by': 'assigned_id'}"/>

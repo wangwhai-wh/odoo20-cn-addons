@@ -1,0 +1,1306 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* doubao_ai_manager
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_form
+msgid "AI 判定"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.ui.menu,name:doubao_ai_manager.menu_doubao_cs
+msgid "AI 客服"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model,name:doubao_ai_manager.model_doubao_cs_ticket
+msgid "AI 客服工单"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model,name:doubao_ai_manager.model_doubao_faq
+msgid "AI 客服知识库"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__summary
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_run_form
+msgid "AI 对账结论"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_form
+msgid "AI 生成回复"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_run_form
+msgid "AI 生成结论"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__ai_reply
+msgid "AI 答复草稿"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_form
+msgid "AI 草稿"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.actions.act_window,name:doubao_ai_manager.action_doubao_ai_settings
+#: model:ir.ui.menu,name:doubao_ai_manager.menu_doubao_ai_settings
+msgid "AI 设置"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_ai_settings__api_key
+msgid "API Key"
+msgstr "API 密钥"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__message_needaction
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__message_needaction
+msgid "Action Needed"
+msgstr "需要处理"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__activity_ids
+msgid "Activities"
+msgstr "活动"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "活动异常图标"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__activity_plans_ids
+msgid "Activity Plans"
+msgstr "活动计划"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__activity_state
+msgid "Activity State"
+msgstr "活动状态"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "活动类型图标"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__message_attachment_count
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__message_attachment_count
+msgid "Attachment Count"
+msgstr "附件数量"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_ai_settings__create_uid
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__create_uid
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_faq__create_uid
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__create_uid
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_rule__create_uid
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__create_uid
+msgid "Created by"
+msgstr "创建人"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_ai_settings__create_date
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__create_date
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_faq__create_date
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__create_date
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_rule__create_date
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__create_date
+msgid "Created on"
+msgstr "创建时间"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__currency_id
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__currency_id
+msgid "Currency"
+msgstr "币种"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_ai_service__display_name
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_ai_settings__display_name
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__display_name
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_faq__display_name
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__display_name
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_rule__display_name
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__message_follower_ids
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__message_follower_ids
+msgid "Followers"
+msgstr "关注者"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__message_partner_ids
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "关注者（联系人）"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__has_message
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__has_message
+msgid "Has Message"
+msgstr "有消息"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_ai_service__id
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_ai_settings__id
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__id
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_faq__id
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__id
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_rule__id
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__id
+msgid "ID"
+msgstr "ID"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__activity_exception_icon
+msgid "Icon"
+msgstr "图标"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,help:doubao_ai_manager.field_doubao_cs_ticket__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "用于标记异常活动的图标。"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,help:doubao_ai_manager.field_doubao_cs_ticket__message_needaction
+#: model:ir.model.fields,help:doubao_ai_manager.field_doubao_reconcile_run__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "勾选后，新消息需要你关注。"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,help:doubao_ai_manager.field_doubao_cs_ticket__message_has_error
+#: model:ir.model.fields,help:doubao_ai_manager.field_doubao_cs_ticket__message_has_sms_error
+#: model:ir.model.fields,help:doubao_ai_manager.field_doubao_reconcile_run__message_has_error
+#: model:ir.model.fields,help:doubao_ai_manager.field_doubao_reconcile_run__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "勾选后，部分消息发送失败。"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__message_is_follower
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__message_is_follower
+msgid "Is Follower"
+msgstr "是关注者"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_ai_settings__write_uid
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__write_uid
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_faq__write_uid
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__write_uid
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_rule__write_uid
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__write_uid
+msgid "Last Updated by"
+msgstr "最后更新人"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_ai_settings__write_date
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__write_date
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_faq__write_date
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__write_date
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_rule__write_date
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__write_date
+msgid "Last Updated on"
+msgstr "最后更新时间"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,help:doubao_ai_manager.field_doubao_cs_ticket__activity_type_icon
+msgid "Material Symbols icon e.g. checklist"
+msgstr "Material Symbols 图标，例如 checklist"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__message_has_error
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__message_has_error
+msgid "Message Delivery error"
+msgstr "消息发送失败"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__message_ids
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__message_ids
+msgid "Messages"
+msgstr "消息"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "我的活动截止时间"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "下一活动截止时间"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__activity_summary
+msgid "Next Activity Summary"
+msgstr "下一活动摘要"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__activity_type_id
+msgid "Next Activity Type"
+msgstr "下一活动类型"
+
+#. module: doubao_ai_manager
+#: model:res.groups.privilege,placeholder:doubao_ai_manager.privilege_doubao
+msgid "No"
+msgstr "否"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__message_needaction_counter
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__message_needaction_counter
+msgid "Number of Actions"
+msgstr "操作数量"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__message_has_error_counter
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__message_has_error_counter
+msgid "Number of errors"
+msgstr "错误数量"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,help:doubao_ai_manager.field_doubao_cs_ticket__message_needaction_counter
+#: model:ir.model.fields,help:doubao_ai_manager.field_doubao_reconcile_run__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "需要处理的消息数量"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,help:doubao_ai_manager.field_doubao_cs_ticket__message_has_error_counter
+#: model:ir.model.fields,help:doubao_ai_manager.field_doubao_reconcile_run__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "发送失败的消息数量"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__rating_ids
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__rating_ids
+msgid "Ratings"
+msgstr "评分"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__activity_user_id
+msgid "Responsible User"
+msgstr "负责人"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__message_has_sms_error
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "短信发送失败"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__severity_sequence
+msgid "Severity Sequence"
+msgstr "严重级别顺序"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,help:doubao_ai_manager.field_doubao_cs_ticket__activity_state
+msgid "Status based on activities\\nOverdue: Due date is already passed\\nToday: Activity date is today\\nPlanned: Future activities."
+msgstr "基于活动的状态\n已逾期：截止日期已过\n今日：活动日期为今天\n已计划：未来活动。"
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,help:doubao_ai_manager.field_doubao_cs_ticket__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "记录上异常活动的类型。"
+
+#. module: doubao_ai_manager
+#: model:ir.module.module,description:base.module_doubao_ai_manager
+msgid "\\n豆包AI管理\\n===========\\n\\n一个把「财务-销售-仓库」三账对齐与「客户来信自动应答」放在一起的运营中台：\\n\\n* 自动对账\\n    - 销售订单 ↔ 已开票 ↔ 已收款\\n    - 采购订单 ↔ 已收货 ↔ 供应商账单\\n    - 库存估值 ↔ 存货科目总账余额\\n    - 按规则生成差异明细，支持忽略/标记已处理，可定时每日自动执行\\n\\n* 自动客服\\n    - 监听客户来信（mail.message 入站邮件），自动生成客服工单\\n    - FAQ 知识库 + 大模型生成答复，按置信度选择「直接发送」或「仅出草稿」\\n    - 人工可一键接管、改写、发送\\n\\n* AI 能力\\n    接入火山方舟（豆包）OpenAI 兼容接口，填写 base_url / api_key / model 即可启用；\\n    未配置密钥时自动降级为 FAQ 关键字匹配 + 模板回复，不影响业务流转。\\n"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_ai_settings_form
+msgid "https://ark.cn-beijing.volces.com/api/v3"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_ai_settings_form
+msgid "sale.order,account.move,purchase.order"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_rule__last_run_date
+msgid "上次执行时间"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__partner_id
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_line_search
+msgid "业务伙伴"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_line__severity__critical
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_line_search
+msgid "严重"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__critical_count
+msgid "严重差异"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__severity
+msgid "严重度"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__subject
+msgid "主题"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_form
+msgid "人工接管"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_ai_settings__auto_reply_mode__draft
+msgid "仅生成草稿"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_run_search
+msgid "今天"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_faq_form
+msgid "例如：发货时效"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_rule_form
+msgid "例如：销售订单 ↔ 已开票"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_ai_settings_form
+msgid "保存配置"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.actions.act_window,help:doubao_ai_manager.action_doubao_reconcile_rule
+msgid "先建一条对账规则"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__company_id
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_faq__company_id
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__company_id
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_rule__company_id
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__company_id
+msgid "公司"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_line__severity__warning
+msgid "关注"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__res_model
+msgid "关联模型"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__res_id
+msgid "关联记录 ID"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_form
+msgid "关闭工单"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_ai_settings__auto_reply_mode__off
+msgid "关闭自动客服"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_line__issue_type__other
+msgid "其他"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_faq__category
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_faq_search
+msgid "分类"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__reference
+msgid "单据/对象"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__mail_message_id
+msgid "原始邮件"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_faq_form
+msgid "发货,物流,几天到"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_form
+msgid "发送回复"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:res.groups,comment:doubao_ai_manager.group_doubao_user
+msgid "可执行对账、处理差异、答复客服工单，维护知识库只读。"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_form
+msgid "可直接编辑这段内容，点「发送回复」发给客户"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:res.groups,comment:doubao_ai_manager.group_doubao_manager
+msgid "可维护对账规则、知识库与 AI 接口配置。"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.constraint,message:doubao_ai_manager.constraint_doubao_reconcile_rule_code_unique
+msgid "同一公司下同一种对账类型只能有一条规则。"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.constraint,message:doubao_ai_manager.constraint_doubao_cs_ticket_mail_message_unique
+msgid "同一封客户来信只能生成一张工单。"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_faq__active
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_rule__active
+msgid "启用"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_faq_search
+msgid "启用中"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_ai_settings__enabled
+msgid "启用大模型"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_faq__hit_count
+msgid "命中次数"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__matched_faq_id
+msgid "命中知识库"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_form
+msgid "回复"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__replied_at
+msgid "回复时间"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_rule_form
+msgid "基本信息"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__assigned_id
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_search
+msgid "处理人"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__resolution_note
+msgid "处理备注"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__suggestion
+msgid "处理建议"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__state
+msgid "处理状态"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_line_form
+msgid "处理结论、对接人、凭证号等"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_cs_ticket__ai_source__llm
+msgid "大模型"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_ai_settings_form
+msgid "大模型接入（火山方舟 / OpenAI 兼容）"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_search
+msgid "大模型生成"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.actions.act_window,help:doubao_ai_manager.action_doubao_cs_ticket
+msgid "定时任务每 5 分钟扫描一次入站邮件；也可以手动建单，让 AI 出回复。"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__qty_actual
+msgid "实际数量"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__amount_actual
+msgid "实际金额"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__partner_id
+msgid "客户"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_form
+msgid "客户与来源"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,help:doubao_ai_manager.field_doubao_faq__question
+msgid "客户常见问法的标准表述"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_cs_ticket__source__mail
+msgid "客户来信"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.actions.act_window,help:doubao_ai_manager.action_doubao_cs_ticket
+msgid "客户来信会自动变成工单"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__body
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_form
+msgid "客户问题"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.actions.act_window,name:doubao_ai_manager.action_doubao_cs_ticket
+#: model:ir.ui.menu,name:doubao_ai_manager.menu_doubao_cs_ticket
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_form
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_list
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_search
+msgid "客服工单"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_rule_form
+msgid "对账口径"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model,name:doubao_ai_manager.model_doubao_reconcile_line
+msgid "对账差异明细"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.actions.act_window,name:doubao_ai_manager.action_doubao_reconcile_run
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__run_id
+#: model:ir.ui.menu,name:doubao_ai_manager.menu_doubao_reconcile_run
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_run_form
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_run_list
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_run_search
+msgid "对账批次"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__code
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_rule__code
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__code
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_line_search
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_rule_search
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_run_search
+msgid "对账类型"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.actions.act_window,name:doubao_ai_manager.action_doubao_reconcile_rule
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__rule_id
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__rule_id
+#: model:ir.ui.menu,name:doubao_ai_manager.menu_doubao_reconcile_rule
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_rule_form
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_rule_list
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_rule_search
+msgid "对账规则"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_ai_settings_form
+msgid "对账默认值"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__name
+msgid "工单号"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_run_kanban
+msgid "差异"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_line_form
+msgid "差异信息"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_line_list
+msgid "差异合计"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.actions.act_window,name:doubao_ai_manager.action_doubao_reconcile_line
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__line_ids
+#: model:ir.ui.menu,name:doubao_ai_manager.menu_doubao_reconcile_line
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_line_form
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_line_list
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_line_search
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_run_form
+msgid "差异明细"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__issue_count
+msgid "差异条数"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__issue_type
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_line_search
+msgid "差异类型"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__issue_type_name
+msgid "差异类型名称"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,help:doubao_ai_manager.field_doubao_reconcile_rule__tolerance
+msgid "差异绝对值超过该金额才生成差异行"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__message
+msgid "差异说明"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__diff_amount
+msgid "差异金额"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__diff_amount_total
+msgid "差异金额合计"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_cs_ticket__state__closed
+msgid "已关闭"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_cs_ticket__state__drafted
+msgid "已出草稿"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_cs_ticket__state__sent
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_search
+msgid "已回复"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_line__state__resolved
+msgid "已处理"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_run__state__done
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_run_search
+msgid "已完成"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_rule_search
+msgid "已归档"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_line__state__ignored
+msgid "已忽略"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_line__issue_type__stock_value_diff
+msgid "库存与总账差异"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_rule__code__stock_ledger
+msgid "库存估值 ↔ 存货总账"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__qty_expected
+msgid "应有数量"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_line__amount_expected
+msgid "应有金额"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_line__issue_type__invoice_diff
+msgid "开票金额差异"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_cs_ticket__state__needs_human
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_search
+msgid "待人工"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_line__state__open
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_line_search
+msgid "待处理"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_run__state__draft
+msgid "待执行"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_line_form
+msgid "忽略"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_line_search
+msgid "我的客户"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__date_to
+msgid "截止日期"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_cs_ticket__source__manual
+msgid "手动创建"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_line_form
+msgid "打开源单据"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__user_id
+msgid "执行人"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_run__state__failed
+msgid "执行失败"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_run_form
+msgid "执行对账"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_run_form
+msgid "执行对账后自动生成，也可以点「AI 生成结论」重新生成"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_run_form
+msgid "批次信息"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__name
+msgid "批次号"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_faq__sequence
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_rule__sequence
+msgid "排序"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_ai_settings__base_url
+msgid "接口地址"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_ai_settings_form
+msgid "推理接入点 ID 或模型名"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_line__severity__info
+msgid "提示"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_line__issue_type__payment_unmatched
+msgid "收款未核销"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_rule__qty_tolerance
+msgid "数量容差"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_line__issue_type__qty_diff
+msgid "数量差异"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,help:doubao_ai_manager.field_doubao_reconcile_rule__qty_tolerance
+msgid "数量差异超过该值才生成差异行"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_cs_ticket__state__new
+msgid "新工单"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_rule__days_window
+msgid "时间窗口（天）"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__reply_body
+msgid "最终回复内容"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_form
+msgid "最终回复（可修改后发送）"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_run_search
+msgid "有严重差异"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_run_search
+msgid "有差异"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_search
+msgid "未关闭"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_line__issue_type__no_stock_account
+msgid "未配置存货科目"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_run_kanban
+msgid "条 /"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__email_from
+msgid "来信邮箱"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__source
+msgid "来源"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__source_name
+msgid "来源单据"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__source_res_id
+msgid "来源单据 ID"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__source_model
+msgid "来源单据模型"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_run_form
+msgid "查看差异明细"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_faq__answer
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_faq_form
+msgid "标准答复"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_faq__question
+msgid "标准问法"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_line_form
+msgid "标记已处理"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_faq__name
+msgid "标题"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__checked_count
+msgid "检查单据数"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_ai_settings__model
+msgid "模型/推理接入点"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_cs_ticket__ai_source__template
+msgid "模板"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_rule__auto_run
+msgid "每日自动执行"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_ai_settings__test_result
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_ai_settings_form
+msgid "测试结果"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_ai_settings_form
+msgid "测试连接"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_ai_settings__temperature
+msgid "温度"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.actions.act_window,help:doubao_ai_manager.action_doubao_reconcile_run
+msgid "点「新建」选一条规则，或等每日定时任务自动跑"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__state
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__state
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_search
+msgid "状态"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_ai_settings__cs_models
+msgid "监听来信的模型"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.actions.act_window,name:doubao_ai_manager.action_doubao_faq
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_cs_ticket__ai_source__faq
+#: model:ir.ui.menu,name:doubao_ai_manager.menu_doubao_faq
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_faq_list
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_faq_search
+msgid "知识库"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_faq_form
+msgid "知识库条目"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_line__issue_type__bill_no_goods
+msgid "票到货未到"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_rule_form
+msgid "立即对账"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__ai_source
+msgid "答复来源"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_run_form
+msgid "结果概览"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_cs_ticket__ai_confidence
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_kanban
+msgid "置信度"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_ai_settings__auto_reply_threshold
+msgid "自动发送置信度阈值"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_ai_settings_form
+msgid "自动客服"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_ai_settings__auto_reply_mode
+msgid "自动客服模式"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.ui.menu,name:doubao_ai_manager.menu_doubao_reconcile
+msgid "自动对账"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model,name:doubao_ai_manager.model_doubao_reconcile_run
+msgid "自动对账批次"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model,name:doubao_ai_manager.model_doubao_reconcile_rule
+msgid "自动对账规则"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_rule_search
+msgid "自动执行"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,help:doubao_ai_manager.field_doubao_ai_settings__cs_models
+msgid "英文逗号分隔的技术模型名"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,help:doubao_ai_manager.field_doubao_faq__keywords
+msgid "英文逗号分隔，命中任一即视为相关"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_run_search
+msgid "规则"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.actions.act_window,help:doubao_ai_manager.action_doubao_reconcile_rule
+msgid "规则决定比什么、容差多大、超过几天算异常，以及是否每日自动跑。"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_rule__name
+msgid "规则名称"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_faq__keywords
+msgid "触发关键词"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_rule__note
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_line_form
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_rule_form
+msgid "说明"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model,name:doubao_ai_manager.model_doubao_ai_service
+msgid "豆包 AI 服务（火山方舟 / OpenAI 兼容）"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model,name:doubao_ai_manager.model_doubao_ai_settings
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_ai_settings_form
+msgid "豆包 AI 设置"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:res.groups,name:doubao_ai_manager.group_doubao_user
+msgid "豆包AI专员"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:res.groups,name:doubao_ai_manager.group_doubao_manager
+msgid "豆包AI主管"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.module.module,shortdesc:base.module_doubao_ai_manager
+#: model:ir.ui.menu,name:doubao_ai_manager.menu_doubao_root
+#: model:res.groups.privilege,name:doubao_ai_manager.privilege_doubao
+msgid "豆包AI管理"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.actions.server,name:doubao_ai_manager.cron_doubao_cs_scan_ir_actions_server
+msgid "豆包AI：扫描客户来信"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.actions.server,name:doubao_ai_manager.cron_doubao_reconcile_ir_actions_server
+msgid "豆包AI：每日自动对账"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_line__issue_type__goods_no_bill
+msgid "货到票未到"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_run__date_from
+msgid "起始日期"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_ai_settings__timeout
+msgid "超时（秒）"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,help:doubao_ai_manager.field_doubao_reconcile_rule__days_window
+msgid "超过多少天未开票/未收款/未开票收货才算异常"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_ai_settings__auto_reply_mode__auto
+msgid "达到置信度自动发送"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_rule_form
+msgid "这条规则抓什么问题、差异怎么判定"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_line__issue_type__overdue_receivable
+msgid "逾期应收"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_line__issue_type__to_invoice
+msgid "逾期未开票"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.ui.menu,name:doubao_ai_manager.menu_doubao_config
+msgid "配置"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_rule__code__purchase_bill
+msgid "采购订单 ↔ 收货 ↔ 应付"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_cs_ticket_form
+msgid "重新打开"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model_terms:ir.ui.view,arch_db:doubao_ai_manager.view_doubao_reconcile_line_form
+msgid "金额与数量"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_reconcile_rule__tolerance
+msgid "金额容差"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.module.module,summary:base.module_doubao_ai_manager
+msgid "销售/采购/库存自动对账 + 客户来信 AI 自动客服"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_rule__code__sale_payment
+msgid "销售发票 ↔ 已收款"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields.selection,name:doubao_ai_manager.selection__doubao_reconcile_rule__code__sale_invoice
+msgid "销售订单 ↔ 已开票"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_ai_settings__default_days_window
+msgid "默认时间窗口（天）"
+msgstr ""
+
+#. module: doubao_ai_manager
+#: model:ir.model.fields,field_description:doubao_ai_manager.field_doubao_ai_settings__default_tolerance
+msgid "默认金额容差"
+msgstr ""

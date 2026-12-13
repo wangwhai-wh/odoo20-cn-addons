@@ -14,3 +14,9 @@ restriction_doubao_rule_company,对账规则多公司限制,doubao.reconcile.rul
 restriction_doubao_run_company,对账批次多公司限制,doubao.reconcile.run,,crud,"[('company_id', 'in', company_ids + [False])]"
 restriction_doubao_faq_company,知识库多公司限制,doubao.faq,,crud,"[('company_id', 'in', company_ids + [False])]"
 restriction_doubao_ticket_company,客服工单多公司限制,doubao.cs.ticket,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_doubao_log_user,豆包AI专员-调用日志,doubao.ai.log,doubao_ai_manager.group_doubao_user,r,
+access_doubao_log_manager,豆包AI主管-调用日志,doubao.ai.log,doubao_ai_manager.group_doubao_manager,crud,
+access_doubao_template_user,豆包AI专员-提示词模板,doubao.prompt.template,doubao_ai_manager.group_doubao_user,r,
+access_doubao_template_manager,豆包AI主管-提示词模板,doubao.prompt.template,doubao_ai_manager.group_doubao_manager,crud,
+restriction_doubao_log_company,调用日志多公司限制,doubao.ai.log,,crud,"[('company_id', 'in', company_ids + [False])]"
+restriction_doubao_template_company,提示词模板多公司限制,doubao.prompt.template,,crud,"[('company_id', 'in', company_ids + [False])]"

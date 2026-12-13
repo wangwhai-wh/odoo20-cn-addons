@@ -2,8 +2,10 @@
 import json
 import logging
 import re
+import time
+from datetime import timedelta
 
-from odoo import api, models
+from odoo import api, fields, models
 from odoo.tools import html2plaintext
 
 _logger = logging.getLogger(__name__)
@@ -15,8 +17,12 @@ CFG_KEYS = {
     'model': 'doubao_ai.model',
     'temperature': 'doubao_ai.temperature',
     'timeout': 'doubao_ai.timeout',
+    'retries': 'doubao_ai.retries',
+    'fail_streak_limit': 'doubao_ai.fail_streak_limit',
+    'circuit_minutes': 'doubao_ai.circuit_minutes',
     'auto_reply_mode': 'doubao_ai.auto_reply_mode',
     'auto_reply_threshold': 'doubao_ai.auto_reply_threshold',
+    'sla_hours': 'doubao_ai.sla_hours',
     'cs_models': 'doubao_ai.cs_models',
     'default_tolerance': 'doubao_ai.default_tolerance',
     'default_days_window': 'doubao_ai.default_days_window',
@@ -24,6 +30,7 @@ CFG_KEYS = {
 
 DEFAULT_BASE_URL = 'https://ark.cn-beijing.volces.com/api/v3'
 DEFAULT_MODEL = 'doubao-seed-1-6-250615'
+RETRYABLE_STATUS = (408, 409, 425, 429, 500, 502, 503, 504)
 
 SYSTEM_PROMPT = """你是一家企业的中文客服助手，负责根据知识库回答客户来信。
 要求：
@@ -55,18 +62,18 @@ class DoubaoAiService(models.AbstractModel):
         cfg['enabled'] = cfg['enabled'] in ('1', 'True', 'true')
         cfg['base_url'] = (cfg['base_url'] or DEFAULT_BASE_URL).strip()
         cfg['model'] = (cfg['model'] or DEFAULT_MODEL).strip()
-        try:
-            cfg['temperature'] = float(cfg['temperature'] or 0.3)
-        except ValueError:
-            cfg['temperature'] = 0.3
-        try:
-            cfg['timeout'] = int(float(cfg['timeout'] or 30))
-        except ValueError:
-            cfg['timeout'] = 30
-        try:
-            cfg['auto_reply_threshold'] = float(cfg['auto_reply_threshold'] or 0.7)
-        except ValueError:
-            cfg['auto_reply_threshold'] = 0.7
+        for key, default in (('temperature', 0.3), ('auto_reply_threshold', 0.7)):
+            try:
+                cfg[key] = float(cfg[key] or default)
+            except ValueError:
+                cfg[key] = default
+        for key, default in (('timeout', 30), ('retries', 2), ('fail_streak_limit', 5),
+                             ('circuit_minutes', 10), ('sla_hours', 24),
+                             ('default_days_window', 7)):
+            try:
+                cfg[key] = int(float(cfg[key] or default))
+            except ValueError:
+                cfg[key] = default
         cfg['auto_reply_mode'] = cfg['auto_reply_mode'] or 'draft'
         cfg['cs_models'] = cfg['cs_models'] or 'sale.order,account.move,purchase.order,project.task'
         return cfg
@@ -76,20 +83,94 @@ class DoubaoAiService(models.AbstractModel):
         cfg = self._get_config()
         return bool(cfg['enabled'] and cfg['api_key'] and cfg['base_url'])
 
+    @api.model
+    def _system_prompt(self, code, default):
+        """取可维护的提示词模板；模板缺失或被停用时回落到代码内置默认值。"""
+        if 'doubao.prompt.template' not in self.env:
+            return default
+        tpl = self.env['doubao.prompt.template'].sudo().search(
+            [('code', '=', code), ('active', '=', True)], limit=1)
+        return (tpl.system_prompt or '').strip() or default
+
+    # ------------------------------------------------------------------
+    # 调用日志与熔断
+    # ------------------------------------------------------------------
+    @api.model
+    def _log_call(self, purpose, cfg=None, success=False, duration_ms=0, http_status=0, attempt=1,
+                  request_excerpt='', response_excerpt='', error='', usage=None):
+        usage = usage or {}
+        vals = {
+            'purpose': purpose,
+            'model': (cfg or {}).get('model'),
+            'user_id': self.env.user.id,
+            'duration_ms': duration_ms,
+            'success': success,
+            'http_status': http_status,
+            'attempt': attempt,
+            'prompt_tokens': int(usage.get('prompt_tokens') or 0),
+            'completion_tokens': int(usage.get('completion_tokens') or 0),
+            'total_tokens': int(usage.get('total_tokens') or 0),
+            'error': (error or '')[:2000],
+            'request_excerpt': (request_excerpt or '')[:1000],
+            'response_excerpt': (response_excerpt or '')[:1000],
+            'company_id': self.env.company.id,
+        }
+        try:
+            return self.env['doubao.ai.log'].sudo().create(vals)
+        except Exception:  # noqa: BLE001  日志失败不能影响业务
+            _logger.exception('豆包AI：写入调用日志失败')
+            return self.env['doubao.ai.log']
+
+    @api.model
+    def _circuit_open(self, cfg):
+        """近 N 分钟内真实失败次数达到阈值时短路，避免每张工单都干等超时。"""
+        limit = cfg.get('fail_streak_limit') or 0
+        if limit <= 0:
+            return False, 0
+        since = fields.Datetime.now() - timedelta(minutes=max(cfg.get('circuit_minutes') or 10, 1))
+        fails = self.env['doubao.ai.log'].sudo().search_count([
+            ('success', '=', False),
+            ('http_status', '>', 0),
+            ('create_date', '>=', since),
+        ])
+        return fails >= limit, fails
+
     # ------------------------------------------------------------------
     # 底层调用
     # ------------------------------------------------------------------
     @api.model
-    def _chat(self, messages, max_tokens=800):
+    def _chat(self, messages, max_tokens=800, purpose='other'):
         """调用 OpenAI 兼容的 /chat/completions，失败返回 None（调用方走降级分支）。"""
+        content, _log = self._chat_ex(messages, max_tokens=max_tokens, purpose=purpose)
+        return content
+
+    @api.model
+    def _chat_ex(self, messages, max_tokens=800, purpose='other'):
+        """带日志、重试与熔断的调用，返回 (content_or_None, log_record)。"""
         cfg = self._get_config()
+        excerpt = ''
+        for msg in reversed(messages):
+            if msg.get('role') == 'user':
+                excerpt = (msg.get('content') or '')[:600]
+                break
         if not (cfg['enabled'] and cfg['api_key'] and cfg['base_url']):
-            return None
+            log = self._log_call(purpose, cfg, error='未启用大模型，或未填写 API Key / 接口地址',
+                                 request_excerpt=excerpt)
+            return None, log
         try:
             import requests
         except ImportError:  # pragma: no cover
             _logger.warning('豆包AI：缺少 requests 依赖，无法调用大模型')
-            return None
+            log = self._log_call(purpose, cfg, error='服务器缺少 requests 依赖', request_excerpt=excerpt)
+            return None, log
+
+        opened, fails = self._circuit_open(cfg)
+        if opened:
+            log = self._log_call(
+                purpose, cfg, request_excerpt=excerpt,
+                error='熔断中：近 %s 分钟已失败 %s 次，暂停外呼（可在设置中调整阈值）' % (
+                    cfg['circuit_minutes'], fails))
+            return None, log
 
         url = cfg['base_url'].rstrip('/') + '/chat/completions'
         payload = {
@@ -102,16 +183,59 @@ class DoubaoAiService(models.AbstractModel):
             'Authorization': 'Bearer %s' % cfg['api_key'],
             'Content-Type': 'application/json',
         }
-        try:
-            resp = requests.post(url, json=payload, headers=headers, timeout=cfg['timeout'])
-            if resp.status_code >= 400:
-                _logger.warning('豆包AI 调用失败 HTTP %s: %s', resp.status_code, resp.text[:300])
-                return None
-            data = resp.json()
-            return (data.get('choices') or [{}])[0].get('message', {}).get('content') or None
-        except Exception as exc:  # noqa: BLE001
-            _logger.warning('豆包AI 调用异常: %s', exc)
-            return None
+        attempts = max(cfg['retries'], 0) + 1
+        log = self.env['doubao.ai.log']
+        for attempt in range(1, attempts + 1):
+            started = time.monotonic()
+            try:
+                resp = requests.post(url, json=payload, headers=headers, timeout=cfg['timeout'])
+                duration = int((time.monotonic() - started) * 1000)
+                if resp.status_code >= 400:
+                    _logger.warning('豆包AI 调用失败 HTTP %s: %s', resp.status_code, resp.text[:300])
+                    log = self._log_call(
+                        purpose, cfg, duration_ms=duration, http_status=resp.status_code,
+                        attempt=attempt, request_excerpt=excerpt,
+                        response_excerpt=resp.text[:600],
+                        error='HTTP %s：%s' % (resp.status_code, resp.text[:600]))
+                    if resp.status_code in RETRYABLE_STATUS and attempt < attempts:
+                        time.sleep(min(attempt, 3))
+                        continue
+                    return None, log
+                data = resp.json()
+                content = (data.get('choices') or [{}])[0].get('message', {}).get('content') or None
+                log = self._log_call(
+                    purpose, cfg, success=bool(content), duration_ms=duration,
+                    http_status=resp.status_code, attempt=attempt, request_excerpt=excerpt,
+                    response_excerpt=content or '', usage=data.get('usage') or {},
+                    error='' if content else '模型返回内容为空')
+                return content, log
+            except Exception as exc:  # noqa: BLE001
+                duration = int((time.monotonic() - started) * 1000)
+                _logger.warning('豆包AI 调用异常（第 %s 次）: %s', attempt, exc)
+                log = self._log_call(
+                    purpose, cfg, duration_ms=duration, attempt=attempt,
+                    request_excerpt=excerpt, error='%s: %s' % (type(exc).__name__, exc))
+                if attempt < attempts:
+                    time.sleep(min(attempt, 3))
+                    continue
+                return None, log
+        return None, log
+
+    @api.model
+    def probe(self):
+        """连接测试：返回结构化结果，供设置页展示。"""
+        _content, log = self._chat_ex(
+            [{'role': 'user', 'content': '只回复两个字：你好'}], max_tokens=20, purpose='test')
+        result = {
+            'ok': bool(log and log.success),
+            'reply': (log.response_excerpt or '').strip() if log else '',
+            'model': log.model if log else '',
+            'duration_ms': log.duration_ms if log else 0,
+            'http_status': log.http_status if log else 0,
+            'attempt': log.attempt if log else 0,
+            'error': (log.error or '').strip() if log else '',
+        }
+        return result
 
     @api.model
     def _parse_json(self, text):
@@ -186,8 +310,10 @@ class DoubaoAiService(models.AbstractModel):
         ])
 
         content = self._chat(
-            [{'role': 'system', 'content': SYSTEM_PROMPT}, {'role': 'user', 'content': user_msg}],
+            [{'role': 'system', 'content': self._system_prompt('cs_reply', SYSTEM_PROMPT)},
+             {'role': 'user', 'content': user_msg}],
             max_tokens=600,
+            purpose='cs_reply',
         )
         parsed = self._parse_json(content) if content else None
         if parsed and parsed.get('reply'):
@@ -252,8 +378,10 @@ class DoubaoAiService(models.AbstractModel):
             '\n'.join(detail) or '无差异',
         ])
         content = self._chat(
-            [{'role': 'system', 'content': SUMMARY_PROMPT}, {'role': 'user', 'content': user_msg}],
+            [{'role': 'system', 'content': self._system_prompt('reconcile_summary', SUMMARY_PROMPT)},
+             {'role': 'user', 'content': user_msg}],
             max_tokens=700,
+            purpose='reconcile_summary',
         )
         if content:
             return content.strip()
