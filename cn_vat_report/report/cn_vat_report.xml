@@ -80,6 +80,9 @@
                                     </tr>
                                 </tbody>
                             </table>
+                            <p class="text-muted" style="font-size:11px;margin-top:4px;">
+                                注：合计行销售额含简易计税与免税销售额，税额列含简易计税应纳税额。
+                            </p>
 
                             <!-- ============ 附表二 ============ -->
                             <h4 style="margin-top:18px;">三、附表二：本期进项税额明细</h4>
