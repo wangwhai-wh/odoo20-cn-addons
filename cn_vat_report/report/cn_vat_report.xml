@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="paperformat_cn_vat" model="report.paperformat">
+            <field name="name">CN VAT A4 横向</field>
+            <field name="format">A4</field>
+            <field name="orientation">Landscape</field>
+            <field name="margin_top">10</field>
+            <field name="margin_bottom">10</field>
+            <field name="margin_left">8</field>
+            <field name="margin_right">8</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">6</field>
+            <field name="dpi">90</field>
+        </record>
+
+        <record id="action_report_cn_vat" model="ir.actions.report">
+            <field name="name">增值税申报表</field>
+            <field name="model">cn.vat.report.wizard</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">cn_vat_report.report_cn_vat</field>
+            <field name="paperformat_id" ref="paperformat_cn_vat"/>
+        </record>
+
+        <template id="report_cn_vat">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="web.external_layout">
+                        <div class="page" style="font-size:12px;">
+                            <h2 class="text-center" style="margin-bottom:2px;">增值税及附加税费申报表</h2>
+                            <p class="text-center" style="margin-bottom:14px;">
+                                <span t-out="'纳税人：%s' % (o.company_id.name or '')"/>
+                                <span t-out="'  |  纳税人类型：%s' % dict(o._fields['taxpayer'].selection).get(o.taxpayer, '')"/>
+                                <span t-out="'  |  所属期：%s 至 %s' % (o.date_from, o.date_to)"/>
+                            </p>
+
+                            <!-- ============ 主表 ============ -->
+                            <h4>一、主表</h4>
+                            <table class="table table-sm table-bordered" style="font-size:12px;">
+                                <thead>
+                                    <tr>
+                                        <th style="width:6%;">栏次</th>
+                                        <th>项目</th>
+                                        <th class="text-right" style="width:18%;">本期金额</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="o.cn_vat_rows('main')" t-as="row"
+                                        t-att-style="'font-weight:bold;' if row['bold'] else ''">
+                                        <td t-out="row['column_no']"/>
+                                        <td>
+                                            <span t-out="row['name']"/>
+                                            <small t-if="row['note']" class="text-muted" t-out="'（%s）' % row['note']"/>
+                                        </td>
+                                        <td class="text-right" t-out="'%.2f' % (row['value'] or 0.0)"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <!-- ============ 附表一 ============ -->
+                            <h4 style="margin-top:18px;">二、附表一：本期销售情况明细</h4>
+                            <table class="table table-sm table-bordered" style="font-size:12px;">
+                                <thead>
+                                    <tr>
+                                        <th>项目</th>
+                                        <th class="text-right" style="width:22%;">销售额</th>
+                                        <th class="text-right" style="width:22%;">销项税额 / 应纳税额</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="o.cn_vat_rows('a1')" t-as="row"
+                                        t-att-style="'font-weight:bold;' if row['bold'] else ''">
+                                        <td>
+                                            <span t-out="row['name']"/>
+                                            <small t-if="row['note']" class="text-muted" t-out="'（%s）' % row['note']"/>
+                                        </td>
+                                        <td class="text-right" t-out="'%.2f' % (row['base'] or 0.0)"/>
+                                        <td class="text-right" t-out="'%.2f' % (row['tax'] or 0.0)"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <!-- ============ 附表二 ============ -->
+                            <h4 style="margin-top:18px;">三、附表二：本期进项税额明细</h4>
+                            <table class="table table-sm table-bordered" style="font-size:12px;">
+                                <thead>
+                                    <tr>
+                                        <th>项目</th>
+                                        <th class="text-right" style="width:22%;">金额</th>
+                                        <th class="text-right" style="width:22%;">税额</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="o.cn_vat_rows('a2')" t-as="row"
+                                        t-att-style="'font-weight:bold;' if row['bold'] else ''">
+                                        <td>
+                                            <span t-out="row['name']"/>
+                                            <small t-if="row['note']" class="text-muted" t-out="'（%s）' % row['note']"/>
+                                        </td>
+                                        <td class="text-right" t-out="'%.2f' % (row['base'] or 0.0)"/>
+                                        <td class="text-right" t-out="'%.2f' % (row['tax'] or 0.0)"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <!-- ============ 校验 ============ -->
+                            <h4 style="margin-top:18px;">四、校验</h4>
+                            <table class="table table-sm table-bordered" style="font-size:12px;">
+                                <thead>
+                                    <tr>
+                                        <th>校验项</th>
+                                        <th class="text-right" style="width:16%;">附表 / 计算值</th>
+                                        <th class="text-right" style="width:16%;">主表值</th>
+                                        <th class="text-right" style="width:16%;">差异</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="o.cn_vat_checks()" t-as="chk">
+                                        <td t-out="chk['name']"/>
+                                        <td class="text-right" t-out="'%.2f' % chk['value']"/>
+                                        <td class="text-right" t-out="'%.2f' % chk['expect']"/>
+                                        <td class="text-right" t-out="'%.2f' % chk['diff']"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <p class="text-muted" style="font-size:11px;margin-top:10px;">
+                                取数口径：已记账凭证的税额行按 account.tax 税率与销项/进项方向自动分档；
+                                简易计税（5% / 3% 征收率）的税额进「简易计税办法计算的应纳税额」，
+                                不进销项税额；进项税额转出由「税种归类」标为转出，或在上表手工补录。
+                                本表不含附加税费与出口退（免）税明细。
+                            </p>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+    </data>
+</odoo>
