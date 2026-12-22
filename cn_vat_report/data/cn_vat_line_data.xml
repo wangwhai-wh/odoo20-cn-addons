@@ -18,7 +18,7 @@
             <field name="column_no">5</field>
             <field name="sequence">20</field>
             <field name="line_type">data</field>
-            <field name="note">5% / 3% 征收率</field>
+            <field name="note">5% / 3% / 1% 征收率</field>
         </record>
         <record id="vat_line_sales_exempt" model="cn.vat.line">
             <field name="code">SALES_EXEMPT</field>
@@ -218,7 +218,6 @@
             <field name="sequence">90</field>
             <field name="line_type">total</field>
             <field name="bucket">ALL</field>
-            <field name="note">含简易计税与免税销售额，税额列含简易计税应纳税额</field>
             <field name="bold" eval="True"/>
         </record>
 
