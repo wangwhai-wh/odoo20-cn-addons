@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_cn_vat_line,cn.vat.line,cn.vat.line,account.group_account_invoice,crud,
+access_cn_vat_tax_map,cn.vat.tax.map,cn.vat.tax.map,account.group_account_invoice,crud,
+access_cn_vat_report_wizard,cn.vat.report.wizard,cn.vat.report.wizard,account.group_account_invoice,crud,
