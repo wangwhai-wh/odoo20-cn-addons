@@ -18,6 +18,8 @@
                         <group>
                             <field name="prior_credit"/>
                             <field name="manual_transfer"/>
+                            <field name="open_unpaid"/>
+                            <field name="paid"/>
                             <field name="include_unposted"/>
                             <field name="currency_id" invisible="1"/>
                         </group>
