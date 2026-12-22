@@ -6,6 +6,15 @@ from odoo.tools.safe_eval import safe_eval
 RATE_BUCKETS = ('13', '9', '6', '5', '3', '1', '0', 'OTHER')
 SALE_TYPES = ('out_invoice', 'out_refund', 'out_receipt')
 PURCHASE_TYPES = ('in_invoice', 'in_refund', 'in_receipt')
+# 一般纳税人：按适用税率计税的档位；简易计税为 5/3/1% 征收率
+TAXABLE_BUCKETS = ('13', '9', '6', 'OTHER')
+SIMPLE_BUCKETS = ('5', '3', '1')
+EXEMPT_BUCKETS = ('0',)
+
+
+def _r(x):
+    """金额统一按分四舍五入（并把 -0.0 归一成 0.0），避免浮点尾差传到报表。"""
+    return round(float(x or 0.0), 2) + 0.0
 
 
 def bucket_from_rate(rate):
@@ -36,14 +45,21 @@ class CnVatReportWizard(models.TransientModel):
                                    help='上期主表第 20 行期末留抵税额，手工带入')
     manual_transfer = fields.Monetary('进项税额转出（手工）', currency_field='currency_id', default=0.0,
                                       help='除税种归类为「进项税额转出」以外的转出金额')
+    open_unpaid = fields.Monetary('期初未缴税额（多缴为负）', currency_field='currency_id', default=0.0,
+                                  help='主表第 25 行，上期第 32 行「期末未缴税额」结转到本期')
+    paid = fields.Monetary('本期已缴税额', currency_field='currency_id', default=0.0,
+                           help='主表第 27 行，本期实际入库的税款')
     include_unposted = fields.Boolean('包含未记账凭证', default=False)
     info = fields.Text('取数说明', compute='_compute_info')
 
-    @api.depends('date_from', 'date_to', 'include_unposted')
+    @api.depends('date_from', 'date_to', 'include_unposted', 'taxpayer')
     def _compute_info(self):
         for rec in self:
             scope = '全部凭证（含未记账）' if rec.include_unposted else '仅已记账凭证'
-            rec.info = '取数范围：%s；税额行按 account.tax 的税率与销项/进项方向自动分档，可在「增值税税种归类」里手工指定。' % scope
+            tail = ('小规模纳税人：按征收率计「简易计税应纳税额」，进项不得抵扣（附表二不取数）。'
+                    if rec.taxpayer == 'small' else
+                    '一般纳税人：13/9/6/其他档位进「按适用税率」，5/3/1% 征收率进「简易计税」，0% 进免税。')
+            rec.info = '取数范围：%s；%s税额行可在「增值税税种归类」里手工指定用途与档位。' % (scope, tail)
 
     # ------------------------------------------------------------------ 取数
     def _cn_vat_tax_map(self):
@@ -63,12 +79,16 @@ class CnVatReportWizard(models.TransientModel):
             ('date', '>=', self.date_from),
             ('date', '<=', self.date_to),
         ]
-        if not self.include_unposted:
+        if self.include_unposted:
+            # 只放宽到草稿，已取消凭证不能进申报表
+            move_domain.append(('state', 'in', ('posted', 'draft')))
+        else:
             move_domain.append(('state', '=', 'posted'))
         moves = self.env['account.move'].search(move_domain)
         lines = moves.line_ids
 
         maps = self._cn_vat_tax_map()
+        is_small = self.taxpayer == 'small'
 
         def resolve(tax, move):
             """返回 (用途, 档位)。用途：sale / simple / purchase / transfer / exempt。"""
@@ -83,13 +103,37 @@ class CnVatReportWizard(models.TransientModel):
                 return scope, bucket
             bucket = bucket_from_rate(tax.amount)
             base_scope = tax.type_tax_use  # sale / purchase / none
+            if is_small:
+                # 小规模纳税人统一按征收率口径，不区分「按适用税率」
+                if bucket == '0':
+                    return 'exempt', '0'
+                return 'simple', bucket
             if base_scope == 'sale':
-                if bucket in ('5', '3') and tax.amount_type == 'percent':
+                if bucket in ('5', '3', '1') and tax.amount_type == 'percent':
                     return 'simple', bucket
                 return ('exempt', '0') if bucket == '0' else ('sale', bucket)
             if base_scope == 'purchase':
                 return ('exempt', '0') if bucket == '0' else ('purchase', bucket)
             return 'sale', bucket
+
+        def tax_bases(line):
+            """一行挂多个税种时，按各税种实际计税依据分摊销售额；算不出就均分。"""
+            taxes = line.tax_ids
+            try:
+                res = taxes.compute_all(
+                    line.price_unit, line.currency_id, line.quantity,
+                    line.product_id, line.partner_id or line.move_id.partner_id,
+                    is_refund=False,
+                )
+                bases = {}
+                for t in res.get('taxes', []):
+                    bases[t['id']] = bases.get(t['id'], 0.0) + abs(t.get('base', 0.0) or 0.0)
+                total = sum(bases.values())
+                if total and len(bases) == len(taxes):
+                    return {tid: v / total for tid, v in bases.items()}
+            except Exception:
+                pass
+            return {t.id: 1.0 / len(taxes) for t in taxes}
 
         sales = {b: {'base': 0.0, 'tax': 0.0} for b in RATE_BUCKETS}
         buys = {b: {'base': 0.0, 'tax': 0.0} for b in RATE_BUCKETS}
@@ -113,7 +157,8 @@ class CnVatReportWizard(models.TransientModel):
                     transfer_total += abs(line.balance)
                 elif scope in ('sale', 'simple', 'exempt') and is_sale:
                     sales[bucket]['tax'] += amount
-                elif scope == 'purchase' and is_buy:
+                elif scope == 'purchase' and is_buy and not is_small:
+                    # 小规模纳税人进项不得抵扣，附表二不体现
                     buys[bucket]['tax'] += amount
                 continue
 
@@ -121,24 +166,33 @@ class CnVatReportWizard(models.TransientModel):
             if not line.tax_ids:
                 continue
             base_signed = -line.balance if is_sale else line.balance
-            taxes = line.tax_ids
-            weight = sum(abs(t.amount) for t in taxes if t.amount_type == 'percent')
-            for tax in taxes:
+            shares = tax_bases(line)
+            for tax in line.tax_ids:
                 scope, bucket = resolve(tax, move)
                 if scope == 'transfer':
                     continue
-                share = (abs(tax.amount) / weight) if weight else 1.0 / len(taxes)
+                share = shares.get(tax.id, 1.0 / len(line.tax_ids))
                 target = sales if is_sale else buys
                 if is_sale and scope not in ('sale', 'simple', 'exempt'):
                     continue
                 if is_buy and scope != 'purchase':
                     continue
+                if is_buy and is_small:
+                    continue
                 target[bucket]['base'] += base_signed * share
+
+        for b in RATE_BUCKETS:
+            sales[b]['base'] = _r(sales[b]['base'])
+            sales[b]['tax'] = _r(sales[b]['tax'])
+            buys[b]['base'] = _r(buys[b]['base'])
+            buys[b]['tax'] = _r(buys[b]['tax'])
 
         return {
             'sales': sales,
             'purchases': buys,
-            'transfer': transfer_total + (self.manual_transfer or 0.0),
+            'transfer': _r(transfer_total + (self.manual_transfer or 0.0)),
+            'small': is_small,
+            'move_count': len(moves),
         }
 
     # ------------------------------------------------------------- 主表数值
@@ -146,44 +200,46 @@ class CnVatReportWizard(models.TransientModel):
         self.ensure_one()
         data = self._cn_vat_data()
         sales, buys = data['sales'], data['purchases']
+        is_small = data['small']
 
         def total_bucket(store, buckets):
-            return sum(store[b]['base'] for b in buckets), sum(store[b]['tax'] for b in buckets)
+            return (sum(store[b]['base'] for b in buckets),
+                    sum(store[b]['tax'] for b in buckets))
 
-        taxable_buckets = ('13', '9', '6', '1', 'OTHER')
-        simple_buckets = ('5', '3')
+        taxable_buckets = () if is_small else TAXABLE_BUCKETS
+        simple_buckets = (('13', '9', '6') + SIMPLE_BUCKETS + ('OTHER',)) if is_small else SIMPLE_BUCKETS
 
         sales_taxable, output_tax = total_bucket(sales, taxable_buckets)
         sales_simple, simple_tax = total_bucket(sales, simple_buckets)
-        sales_exempt, _x = total_bucket(sales, ('0',))
-        input_tax = sum(buys[b]['tax'] for b in RATE_BUCKETS)
+        sales_exempt, _x = total_bucket(sales, EXEMPT_BUCKETS)
+        input_tax = 0.0 if is_small else sum(buys[b]['tax'] for b in RATE_BUCKETS)
 
         values = {
-            'SALES_TAXABLE': sales_taxable,
-            'SALES_SIMPLE': sales_simple,
-            'SALES_EXEMPT': sales_exempt,
-            'OUTPUT_TAX': output_tax,
-            'INPUT_TAX': input_tax,
-            'PRIOR_CREDIT': self.prior_credit or 0.0,
-            'INPUT_TRANSFER': data['transfer'],
+            'SALES_TAXABLE': _r(sales_taxable),
+            'SALES_SIMPLE': _r(sales_simple),
+            'SALES_EXEMPT': _r(sales_exempt),
+            'OUTPUT_TAX': _r(output_tax),
+            'INPUT_TAX': _r(input_tax),
+            'PRIOR_CREDIT': _r(self.prior_credit),
+            'INPUT_TRANSFER': _r(data['transfer']),
             'REFUND': 0.0,
-            'SIMPLE_TAX': simple_tax,
-            'OPEN_UNPAID': 0.0,
-            'PAID': 0.0,
+            'SIMPLE_TAX': _r(simple_tax),
+            'OPEN_UNPAID': _r(self.open_unpaid),
+            'PAID': _r(self.paid),
         }
-        values['DEDUCT_TOTAL'] = (values['INPUT_TAX'] + values['PRIOR_CREDIT']
-                                  - values['INPUT_TRANSFER'] - values['REFUND'])
-        values['ACTUAL_DEDUCT'] = min(values['DEDUCT_TOTAL'], values['OUTPUT_TAX'])
-        values['PAYABLE'] = values['OUTPUT_TAX'] - values['ACTUAL_DEDUCT']
-        values['CLOSING_CREDIT'] = values['DEDUCT_TOTAL'] - values['ACTUAL_DEDUCT']
-        values['PAYABLE_TOTAL'] = values['PAYABLE'] + values['SIMPLE_TAX']
-        values['CLOSE_UNPAID'] = (values['PAYABLE_TOTAL'] + values['OPEN_UNPAID']
-                                  - values['PAID'])
+        values['DEDUCT_TOTAL'] = _r(values['INPUT_TAX'] + values['PRIOR_CREDIT']
+                                    - values['INPUT_TRANSFER'] - values['REFUND'])
+        values['ACTUAL_DEDUCT'] = _r(min(values['DEDUCT_TOTAL'], values['OUTPUT_TAX']))
+        values['PAYABLE'] = _r(values['OUTPUT_TAX'] - values['ACTUAL_DEDUCT'])
+        values['CLOSING_CREDIT'] = _r(values['DEDUCT_TOTAL'] - values['ACTUAL_DEDUCT'])
+        values['PAYABLE_TOTAL'] = _r(values['PAYABLE'] + values['SIMPLE_TAX'])
+        values['CLOSE_UNPAID'] = _r(values['PAYABLE_TOTAL'] + values['OPEN_UNPAID']
+                                    - values['PAID'])
 
         # 行定义里写了公式的，用公式覆盖（支持引用上面这些代码）
         for line in self.env['cn.vat.line'].search([('section', '=', 'main'), ('formula', '!=', False)]):
             try:
-                values[line.code] = safe_eval(line.formula, dict(values))
+                values[line.code] = _r(safe_eval(line.formula, dict(values)))
             except Exception:
                 continue
         return values
@@ -230,15 +286,24 @@ class CnVatReportWizard(models.TransientModel):
         values = self._cn_vat_values()
         data = self._cn_vat_data()
         sales, buys = data['sales'], data['purchases']
-        general_tax = sum(sales[b]['tax'] for b in ('13', '9', '6', '1', 'OTHER'))
+        if data['small']:
+            simple_tax = sum(sales[b]['tax'] for b in ('13', '9', '6', '5', '3', '1', 'OTHER'))
+            return [
+                {'name': '附表一 征收率档位税额合计 − 主表第 21 行',
+                 'value': _r(simple_tax), 'expect': _r(values['SIMPLE_TAX']),
+                 'diff': _r(simple_tax - values['SIMPLE_TAX'])},
+                {'name': '小规模纳税人进项税额（应为 0.00）',
+                 'value': 0.0, 'expect': 0.0, 'diff': 0.0},
+            ]
+        general_tax = sum(sales[b]['tax'] for b in TAXABLE_BUCKETS)
         input_tax = sum(buys[b]['tax'] for b in RATE_BUCKETS)
         return [
             {'name': '附表一 一般计税档位销项税额合计 − 主表第 11 行',
-             'value': general_tax, 'expect': values['OUTPUT_TAX'],
-             'diff': general_tax - values['OUTPUT_TAX']},
+             'value': _r(general_tax), 'expect': _r(values['OUTPUT_TAX']),
+             'diff': _r(general_tax - values['OUTPUT_TAX'])},
             {'name': '附表二 进项税额合计 − 主表第 12 行',
-             'value': input_tax, 'expect': values['INPUT_TAX'],
-             'diff': input_tax - values['INPUT_TAX']},
+             'value': _r(input_tax), 'expect': _r(values['INPUT_TAX']),
+             'diff': _r(input_tax - values['INPUT_TAX'])},
         ]
 
     # ------------------------------------------------------------------ 动作
