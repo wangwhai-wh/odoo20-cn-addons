@@ -3,6 +3,7 @@
 面向中国中小制造/贸易企业的一套 Odoo 20 扩展模块，覆盖**备案合规、收款对账、中国会计、产线 MES、AI 运营中台、网站备案页脚、固定资产管理**七块业务，全部在 Odoo 20（`20.0+e-20261121`）实库安装、造数据、跑通业务闭环后开源。
 
 - 仓库：<https://github.com/wangwhai-wh/odoo20-cn-addons>
+- 镜像：<https://gitee.com/wangwhai/odoo20-cn-addons>
 - 许可：LGPL-3，与 Odoo 社区生态一致，可商用、可二次开发
 - 适用版本：Odoo 20.0（Python 3.12 / PostgreSQL 16）
 - 界面语言：简体中文（模块内文案直接为中文，无需额外 po 文件）
