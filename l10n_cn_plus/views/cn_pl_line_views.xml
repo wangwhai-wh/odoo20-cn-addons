@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============ 利润表项目（行定义） ============ -->
+    <record id="view_cn_pl_line_tree" model="ir.ui.view">
+        <field name="name">cn.pl.line.tree</field>
+        <field name="model">cn.pl.line</field>
+        <field name="arch" type="xml">
+            <list string="利润表项目" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="category"/>
+                <field name="line_type"/>
+                <field name="sign"/>
+                <field name="balance_mode" optional="show"/>
+                <field name="formula" optional="show"/>
+                <field name="account_prefixes" optional="hide"/>
+                <field name="account_keywords" optional="hide"/>
+                <field name="legacy_bucket" optional="hide"/>
+                <field name="equity_method" optional="hide"/>
+                <field name="bold" optional="hide"/>
+                <field name="active" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cn_pl_line_form" model="ir.ui.view">
+        <field name="name">cn.pl.line.form</field>
+        <field name="model">cn.pl.line</field>
+        <field name="arch" type="xml">
+            <form string="利润表项目">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="sequence"/>
+                            <field name="category"/>
+                            <field name="line_type"/>
+                        </group>
+                        <group>
+                            <field name="sign"/>
+                            <field name="bold"/>
+                            <field name="active"/>
+                            <field name="equity_method" invisible="line_type != 'item'"/>
+                        </group>
+                    </group>
+                    <group string="取数规则（明细项）" invisible="line_type != 'item'">
+                        <field name="balance_mode"/>
+                        <field name="account_prefixes" placeholder="6001,6051"/>
+                        <field name="account_from"/>
+                        <field name="account_to"/>
+                        <field name="account_keywords" placeholder="主营业务收入,其他业务收入"/>
+                        <field name="legacy_bucket"/>
+                    </group>
+                    <group string="合计公式（合计项 / 其中项）" invisible="line_type == 'item'">
+                        <field name="formula" placeholder="CAT(op)+CAT(inv)"/>
+                    </group>
+                    <field name="note" placeholder="准则依据或使用说明"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cn_pl_line_search" model="ir.ui.view">
+        <field name="name">cn.pl.line.search</field>
+        <field name="model">cn.pl.line</field>
+        <field name="arch" type="xml">
+            <search string="利润表项目">
+                <field name="code"/>
+                <field name="name"/>
+                <filter name="filter_item" string="明细项" domain="[('line_type','=','item')]"/>
+                <filter name="filter_total" string="合计/其中项" domain="[('line_type','!=','item')]"/>
+                <group>
+                    <filter name="group_category" string="损益类别" context="{'group_by':'category'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cn_pl_line" model="ir.actions.act_window">
+        <field name="name">利润表项目（行定义）</field>
+        <field name="res_model">cn.pl.line</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">还没有行定义</p>
+            <p>模块自带准则口径的 30 行默认定义，可在「设置 → 利润表项目」中调整取数规则。</p>
+        </field>
+    </record>
+
+    <!-- ============ 损益科目归类 ============ -->
+    <record id="view_cn_pl_account_map_tree" model="ir.ui.view">
+        <field name="name">cn.pl.account.map.tree</field>
+        <field name="model">account.account</field>
+        <field name="arch" type="xml">
+            <list string="损益科目归类" editable="bottom" create="false" delete="false">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="account_type"/>
+                <field name="cn_pl_line_id" widget="many2one" options="{'no_create': True}"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cn_pl_account_map" model="ir.actions.act_window">
+        <field name="name">损益科目归类</field>
+        <field name="res_model">account.account</field>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_cn_pl_account_map_tree"/>
+        <field name="domain">[('account_type','in',['income','income_other','expense','expense_direct_cost','expense_depreciation'])]</field>
+        <field name="context">{'search_default_group_by_account_type': 0}</field>
+        <field name="help" type="html">
+            <p>给损益类科目指定默认的利润表项目。留空时报表仍会按行定义的取数规则（科目前缀 / 名称关键字）自动归类。</p>
+        </field>
+    </record>
+
+    <!-- ============ 凭证明细归类（行级覆盖） ============ -->
+    <record id="view_cn_pl_line_entry_tree" model="ir.ui.view">
+        <field name="name">cn.pl.entry.map.tree</field>
+        <field name="model">account.move.line</field>
+        <field name="arch" type="xml">
+            <list string="凭证明细归类" create="false" delete="false">
+                <field name="date"/>
+                <field name="move_id"/>
+                <field name="account_id"/>
+                <field name="name"/>
+                <field name="debit" sum="借方合计"/>
+                <field name="credit" sum="贷方合计"/>
+                <field name="cn_pl_line_id" widget="many2one" options="{'no_create': True}"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cn_pl_line_entry_search" model="ir.ui.view">
+        <field name="name">cn.pl.entry.map.search</field>
+        <field name="model">account.move.line</field>
+        <field name="arch" type="xml">
+            <search string="凭证明细归类">
+                <field name="account_id"/>
+                <field name="move_id"/>
+                <filter name="filter_unset" string="未指定行级归类" domain="[('cn_pl_line_id','=',False)]"/>
+                <filter name="filter_set" string="已指定行级归类" domain="[('cn_pl_line_id','!=',False)]"/>
+                <group>
+                    <filter name="group_account" string="科目" context="{'group_by':'account_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cn_pl_entry_map" model="ir.actions.act_window">
+        <field name="name">凭证明细归类</field>
+        <field name="res_model">account.move.line</field>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_cn_pl_line_entry_tree"/>
+        <field name="search_view_id" ref="view_cn_pl_line_entry_search"/>
+        <field name="domain">[('parent_state','=','posted'),('account_id.account_type','in',['income','income_other','expense','expense_direct_cost','expense_depreciation'])]</field>
+        <field name="context">{'search_default_filter_unset': 1}</field>
+        <field name="help" type="html">
+            <p>同一个科目下不同类别的损益（财务费用里的利息与汇兑、投资收益里的权益法与处置、终止经营拆分等），在这里按凭证行单独指定。</p>
+        </field>
+    </record>
+
+    <!-- ============ 菜单 ============ -->
+    <menuitem id="menu_cn_pl_line" name="利润表项目（行定义）" parent="menu_cn_config"
+              sequence="10" action="action_cn_pl_line"/>
+    <menuitem id="menu_cn_pl_account_map" name="损益科目归类" parent="menu_cn_config"
+              sequence="11" action="action_cn_pl_account_map"/>
+    <menuitem id="menu_cn_pl_entry_map" name="凭证明细归类" parent="menu_cn_config"
+              sequence="12" action="action_cn_pl_entry_map"/>
+
+</odoo>
