@@ -1,5 +1,15 @@
 # 变更记录
 
+## 2026-12-22 · v1.5.0 增值税申报（cn_vat_report，社区版平替）
+
+- 新增 `cn_vat_report` 20.0.1.0.0：企业版增值税申报依赖 `account_reports`（企业版专有），社区版装不上；本模块只用社区版 `account` 的税码（`account.tax`）、税额行（`move.line.tax_line_id`）与已过账凭证自行取数，输出「主表 + 附表一（本期销售情况明细）+ 附表二（本期进项税额明细）+ 校验」，仅依赖 `account`。
+- 数据模型：`cn.vat.line`（申报行定义：`code` / `section`(main/a1/a2) / `column_no` 栏次 / `line_type`(data/total/memo) / `formula` / `bucket` 取数档位 / `bold` / `note`）、`cn.vat.tax.map`（税种归类：`tax_id` 级 `scope`(sale/purchase/transfer/simple/exempt) + 档位 + 指定行）。33 行默认定义随模块安装（主表 17 行、附表一 9 行、附表二 7 行），行名、栏次、顺序、公式全部界面可维护。
+- 取数口径：销项按 `out_invoice/out_refund/out_receipt` 的带税产品行取 `-balance`，进项按 `in_invoice/in_refund/in_receipt` 取 `balance`；多税种按各税 `amount` 占比分摊销售额；税额取税额行（销售侧取负、采购侧取正）。税率自动分档 13/9/6/5/3/1/0(免税)/其他，5%、3% 销项自动进「简易计税」，免税进 0 档；`cn.vat.tax.map` 里配置的用途优先（转出取绝对值、强制简易、强制免税）。
+- 主表链式公式：17 应抵扣合计 = 11 进项 + 13 上期留抵 − 14 进项转出 − 15 免抵退；18 实际抵扣 = min(17, 11)；19 应纳税额 = 11 − 18；20 期末留抵 = 17 − 18；24 应纳税额合计 = 19 + 21 简易；28 期末未缴 = 24 + 25 − 27。
+- 报表：QWeb + A4 横向纸型，一页出主表、附表一、附表二和校验表，页脚打印取数口径说明；校验两条——附表一「一般计税档位税额合计」对主表第 11 行、附表二合计对主表第 12 行，附表一合计含简易计税，故校验只取一般计税档位汇总。
+- 实库验证（`odoo20` 库，2026-12）：7 张演示发票（销 13%/9%/6%/3%简易/免税，进 13%/6%）→ 销项 18,100.00、进项 6,980.00、应纳税额 11,120.00、简易 600.00、合计 11,720.00，校验差异 0.00；留抵 20,000.00 场景 → 应纳 0.00、期末留抵 8,880.00、合计 600.00。
+- 踩坑记录（Odoo 20 特有）：`ir.model.access` 的 CSV 改为 `id,name,model_id,group_id/id,operation,domain`（`model_id` 填模型名、`operation=crud`），沿用 `perm_read/perm_write` 旧表头报 `ValueError: Invalid field name 'perm_read'`；`ir.actions.report` 已无 `report_file` 字段，写入报 `Invalid field 'report_file'`，且 `qweb-html` 需改 `qweb-pdf`；首次安装失败后 `ir_module_module` 无记录（整体回滚），修好文件直接重跑 `-i` 即可，不必清库。
+
 ## 2026-12-22 · v1.4.1 权益法口径修正 + 五类演示数据（l10n_cn_plus 20.0.1.0.5）
 
 - 修口径：v1.4.0 把「其中：对联营企业和合营企业的投资收益」做成按关键字规则匹配的 `item` 行，权益法金额被它独占，导致上层「投资收益」行漏掉权益法部分。改为在科目上打标志——`account.account` 新增 `cn_equity_method`（布尔，科目名含「权益法」也自动认定），`INV_EQ` 行改为 `line_type=memo` + `formula=EQUITY()`，只做披露、不参与科目匹配；向导里权益法金额改按科目集合累计，`EQUITY()` 由公式引擎替换成数值。结果：「投资收益」行完整包含权益法金额，其中项不重复计入类别合计。
