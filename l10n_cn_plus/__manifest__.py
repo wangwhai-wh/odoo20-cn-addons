@@ -1,6 +1,6 @@
 {
     "name": "中国会计增强 (l10n_cn_plus)",
-    "version": "20.0.1.0.1",
+    "version": "20.0.1.0.2",
     "author": "Custom (l10n_cn_plus)",
     "category": "Accounting/Localizations",
     "summary": "记账凭证、中文账簿、资产负债表/利润表、期末结转，贴合中国财务习惯",
