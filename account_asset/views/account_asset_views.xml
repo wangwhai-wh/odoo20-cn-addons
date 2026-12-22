@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ==================== 固定资产：列表 ==================== -->
+    <record id="view_account_asset_list" model="ir.ui.view">
+        <field name="name">account.asset.list</field>
+        <field name="model">account.asset</field>
+        <field name="arch" type="xml">
+            <list string="固定资产"
+                  decoration-success="state == 'open'"
+                  decoration-muted="state == 'close'">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="category_id" optional="show"/>
+                <field name="date" optional="show"/>
+                <field name="original_value" sum="原值合计" optional="show"/>
+                <field name="value_depreciated" sum="累计折旧合计" optional="show"/>
+                <field name="value_residual" sum="折余价值合计" optional="show"/>
+                <field name="method" optional="hide"/>
+                <field name="method_number" optional="hide"/>
+                <field name="custodian_id" optional="hide"/>
+                <field name="location" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'open'"
+                       decoration-warning="state == 'paused'"
+                       decoration-info="state == 'draft'"
+                       decoration-muted="state == 'close'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ==================== 固定资产：表单 ==================== -->
+    <record id="view_account_asset_form" model="ir.ui.view">
+        <field name="name">account.asset.form</field>
+        <field name="model">account.asset</field>
+        <field name="arch" type="xml">
+            <form string="固定资产">
+                <header>
+                    <button name="action_confirm" type="object" string="确认并生成折旧计划"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_post_due_depreciation" type="object" string="计提到期折旧"
+                            class="btn-primary" invisible="state not in ('open', 'paused')"/>
+                    <button name="action_sync_vouchers" type="object" string="同步凭证状态"
+                            invisible="state == 'close'"/>
+                    <button name="action_compute_depreciation" type="object" string="重算折旧计划"
+                            invisible="state == 'close'"/>
+                    <button name="action_pause" type="object" string="暂停折旧" invisible="state != 'open'"/>
+                    <button name="action_resume" type="object" string="恢复折旧" invisible="state != 'paused'"/>
+                    <button name="action_close" type="object" string="标记已折旧完"
+                            invisible="state in ('draft', 'close')"/>
+                    <button name="action_set_draft" type="object" string="重置为草稿"
+                            invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,open,close"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_moves" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="move_count == 0">
+                            <field name="move_count" widget="statinfo" string="折旧凭证"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" string="资产名称"/>
+                        <h1><field name="name" placeholder="例如：315T 冲压机"/></h1>
+                        <group>
+                            <field name="code" placeholder="资产编号"/>
+                        </group>
+                    </div>
+                    <group>
+                        <group string="基本信息">
+                            <field name="category_id" options="{'no_create': False}"/>
+                            <field name="date"/>
+                            <field name="partner_id"/>
+                            <field name="custodian_id"/>
+                            <field name="location"/>
+                            <field name="serial_number"/>
+                        </group>
+                        <group string="价值与折旧">
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="original_value" widget="monetary"/>
+                            <field name="salvage_value" widget="monetary"/>
+                            <field name="method"/>
+                            <field name="method_number"/>
+                            <field name="method_period"/>
+                            <field name="depreciation_rate"/>
+                            <field name="value_depreciated" widget="monetary"/>
+                            <field name="value_residual" widget="monetary"/>
+                        </group>
+                    </group>
+                    <group string="会计科目">
+                        <group>
+                            <field name="account_asset_id" options="{'no_create': True}"/>
+                            <field name="account_depreciation_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="account_depreciation_expense_id" options="{'no_create': True}"/>
+                            <field name="journal_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="折旧明细" name="depreciation">
+                            <field name="depreciation_line_ids" readonly="state == 'close'">
+                                <list string="折旧明细"
+                                      decoration-success="state == 'posted'" decoration-warning="state == 'review'"
+                                      create="false" delete="true">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="date"/>
+                                    <field name="amount" sum="本期合计"/>
+                                    <field name="accumulated_amount"/>
+                                    <field name="residual_amount"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'posted'" decoration-warning="state == 'review'"
+                                           decoration-info="state == 'draft'"/>
+                                    <field name="move_id"/>
+                                    <button name="action_open_move" type="object" string="查看凭证" icon="fa-external-link" invisible="not move_id"/><button name="action_post" type="object" string="计提"
+                                            icon="fa-check" invisible="state == 'posted'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="备注" name="note">
+                            <field name="note" placeholder="资产来源、盘点情况、处置说明…"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ==================== 固定资产：搜索 ==================== -->
+    <record id="view_account_asset_search" model="ir.ui.view">
+        <field name="name">account.asset.search</field>
+        <field name="model">account.asset</field>
+        <field name="arch" type="xml">
+            <search string="固定资产">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="category_id"/>
+                <field name="custodian_id"/>
+                <filter name="filter_open" string="折旧中" domain="[('state', '=', 'open')]"/>
+                <filter name="filter_close" string="已折旧完" domain="[('state', '=', 'close')]"/>
+                <separator/>
+                <filter name="filter_my" string="我保管的" domain="[('custodian_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_category" string="资产类别" domain="[]" context="{'group_by': 'category_id'}"/>
+                    <filter name="group_state" string="状态" domain="[]" context="{'group_by': 'state'}"/>
+                    <filter name="group_custodian" string="保管人" domain="[]" context="{'group_by': 'custodian_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ==================== 折旧明细：列表 ==================== -->
+    <record id="view_account_asset_line_list" model="ir.ui.view">
+        <field name="name">account.asset.line.list</field>
+        <field name="model">account.asset.line</field>
+        <field name="arch" type="xml">
+            <list string="折旧明细" create="false"
+                  decoration-success="state == 'posted'" decoration-warning="state == 'review'">
+                <field name="date"/>
+                <field name="asset_id"/>
+                <field name="amount" sum="本期折旧合计"/>
+                <field name="accumulated_amount"/>
+                <field name="residual_amount"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'posted'" decoration-warning="state == 'review'"
+                       decoration-info="state == 'draft'"/>
+                <field name="move_id"/>
+                <button name="action_open_move" type="object" string="查看凭证" icon="fa-external-link" invisible="not move_id"/><button name="action_post" type="object" string="计提" icon="fa-check"
+                        invisible="state == 'posted'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_account_asset_line_search" model="ir.ui.view">
+        <field name="name">account.asset.line.search</field>
+        <field name="model">account.asset.line</field>
+        <field name="arch" type="xml">
+            <search string="折旧明细">
+                <field name="asset_id"/>
+                <field name="date"/>
+                <separator/>
+                <filter name="filter_draft" string="待计提" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_posted" string="已计提" domain="[('state', '=', 'posted')]"/>
+                <group>
+                    <filter name="group_asset" string="固定资产" domain="[]" context="{'group_by': 'asset_id'}"/>
+                    <filter name="group_state" string="状态" domain="[]" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ==================== 动作 ==================== -->
+    <record id="action_account_asset" model="ir.actions.act_window">
+        <field name="name">固定资产</field>
+        <field name="res_model">account.asset</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_account_asset_search"/>
+        <field name="context">{'search_default_filter_open': 1}</field>
+    </record>
+
+    <record id="action_account_asset_line" model="ir.actions.act_window">
+        <field name="name">折旧明细</field>
+        <field name="res_model">account.asset.line</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_account_asset_line_search"/>
+        <field name="context">{'search_default_filter_draft': 1}</field>
+    </record>
+
+    <!-- ==================== 菜单 ==================== -->
+    <menuitem id="menu_account_asset_root"
+              name="固定资产"
+              parent="account.menu_finance"
+              sequence="35"/>
+
+    <menuitem id="menu_account_asset"
+              name="资产台账"
+              parent="menu_account_asset_root"
+              action="action_account_asset"
+              sequence="10"/>
+
+    <menuitem id="menu_account_asset_line"
+              name="折旧明细"
+              parent="menu_account_asset_root"
+              action="action_account_asset_line"
+              sequence="20"/>
+
+</odoo>
