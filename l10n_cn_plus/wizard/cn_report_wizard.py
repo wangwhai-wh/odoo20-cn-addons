@@ -51,6 +51,54 @@ IS_ROWS = [
     ('四、净利润', [], 'sub_net'),
 ]
 
+# ---------------------------------------------------------------------------
+# 新列报准则口径：《企业会计准则第30号——财务报表列报》（财会〔2026〕11号）
+#   利润表损益按 经营 / 投资 / 筹资 / 所得税费用 / 终止经营 五类列报，
+#   并新增「经营利润」「经营及投资利润」「持续经营利润总额/净利润」等合计项。
+# 科目归类顺序：4 位准则科目编码 → 科目名称关键字 → 科目类型兜底。
+# ---------------------------------------------------------------------------
+NEW_CODE_RULES = [
+    ('6601', 'sell'), ('5601', 'sell'),
+    ('6602', 'admin'), ('5602', 'admin'),
+    ('6603', 'fin'), ('5603', 'fin'), ('6604', 'rd'),
+    ('6403', 'tax'), ('5402', 'tax'), ('5403', 'tax'),
+    ('6401', 'op_cost'), ('6402', 'op_cost'), ('5401', 'op_cost'), ('5405', 'op_cost'),
+    ('6001', 'op_rev'), ('6051', 'op_rev'), ('5001', 'op_rev'), ('5051', 'op_rev'),
+    ('6701', 'asset_impair'), ('6702', 'credit_impair'),
+    ('6101', 'fv'), ('6102', 'fv'),
+    ('6111', 'invest'), ('5101', 'invest'),
+    ('6115', 'disposal'),
+    ('6301', 'nonop_in'), ('5301', 'nonop_in'),
+    ('6711', 'nonop_out'), ('5711', 'nonop_out'),
+    ('6801', 'income_tax'), ('5801', 'income_tax'),
+    ('6901', 'oci'),
+]
+
+NEW_NAME_RULES = [
+    (('所得税', 'income tax'), 'income_tax'),
+    (('其他综合收益', 'other comprehensive'), 'oci'),
+    (('终止经营', 'discontinued'), 'discontinued'),
+    (('信用减值', 'credit loss'), 'credit_impair'),
+    (('资产减值', 'impairment'), 'asset_impair'),
+    (('投资收益', '股利收入', 'investment income'), 'invest'),
+    (('公允价值', 'fair value'), 'fv'),
+    (('处置', 'disposal'), 'disposal'),
+    (('营业外', 'non-operating'), 'nonop'),
+    (('研发', 'rd expense', 'research'), 'rd'),
+    (('销售费用', 'sales expense'), 'sell'),
+    (('税金', '营业税金', 'surcharge'), 'tax'),
+    (('汇兑', 'exchange'), 'fin_op'),
+    (('利息', 'interest'), 'interest_exp'),
+    (('财务费用', '银行费用', 'bank fee', '手续费'), 'interest_exp'),
+    (('其他收益', 'other income'), 'other_income'),
+]
+
+# 费用侧科目（金额以借方为正）；其余收益侧科目以贷方为正
+NEW_EXPENSE_BUCKETS = {
+    'op_cost', 'tax', 'sell', 'admin', 'rd', 'fin_op',
+    'asset_impair', 'credit_impair', 'nonop_out', 'interest_exp', 'income_tax',
+}
+
 
 class CnReportWizard(models.TransientModel):
     _name = 'cn.report.wizard'
@@ -65,6 +113,7 @@ class CnReportWizard(models.TransientModel):
             ('bank', '银行存款日记账'),
             ('balance_sheet', '资产负债表'),
             ('income', '利润表'),
+            ('income_new', '利润表（新准则五类·30号）'),
         ],
         string='报表类型', default='trial', required=True,
     )
@@ -343,11 +392,123 @@ class CnReportWizard(models.TransientModel):
                          'ytd': self._fmt(ytd), 'kind': kind})
         return rows
 
+    # ------------------------------------------------------------------
+    # 利润表（新列报准则五类：经营 / 投资 / 筹资 / 所得税 / 终止经营）
+    # ------------------------------------------------------------------
+    def _cn_new_bucket(self, account):
+        """把一个科目归到新准则的损益类别；无法归类返回 None。"""
+        code = (account.code or '').strip()
+        name = account.name or ''
+        low = name.lower()
+        for prefix, bucket in NEW_CODE_RULES:
+            if code.startswith(prefix):
+                if bucket == 'fin':
+                    # 财务费用：汇兑损益属经营，利息与筹资费用属筹资
+                    return 'fin_op' if ('汇兑' in name or 'exchange' in low) else 'interest_exp'
+                return bucket
+        for words, bucket in NEW_NAME_RULES:
+            if any(w in name or w in low for w in words):
+                if bucket == 'nonop':
+                    return 'nonop_in' if account.account_type in ('income', 'income_other') else 'nonop_out'
+                return bucket
+        typ = account.account_type
+        if typ in ('income', 'income_other'):
+            return 'op_rev'
+        if typ == 'expense_direct_cost':
+            return 'op_cost'
+        if typ == 'expense':
+            return 'admin'
+        return None
+
+    def _cn_new_buckets(self, data):
+        """返回 (本期, 本年累计) 两个 {bucket: 金额}，费用侧借方正、收益侧贷方正。"""
+        period, ytd = {}, {}
+        for account in self._accounts():
+            bucket = self._cn_new_bucket(account)
+            if not bucket:
+                continue
+            values = data.get(account.id, (0.0,) * 5)
+            if bucket in NEW_EXPENSE_BUCKETS:
+                p_amt, y_amt = values[1] - values[2], values[3] - values[4]
+            else:
+                p_amt, y_amt = values[2] - values[1], values[4] - values[3]
+            period[bucket] = period.get(bucket, 0.0) + p_amt
+            ytd[bucket] = ytd.get(bucket, 0.0) + y_amt
+        return period, ytd
+
+    @staticmethod
+    def _cn_new_rows(values):
+        def g(bucket):
+            return values.get(bucket, 0.0)
+
+        op_rev, op_cost = g('op_rev'), g('op_cost')
+        tax, sell, admin, rd = g('tax'), g('sell'), g('admin'), g('rd')
+        fin_op = g('fin_op')
+        other_income = g('other_income')
+        credit_impair, asset_impair = g('credit_impair'), g('asset_impair')
+        nonop_net = g('nonop_in') - g('nonop_out')
+        op_profit = (op_rev - op_cost - tax - sell - admin - rd - fin_op
+                     + other_income - credit_impair - asset_impair + nonop_net)
+        invest, fv, disposal = g('invest'), g('fv'), g('disposal')
+        oi_profit = op_profit + invest + fv + disposal
+        interest = g('interest_exp')
+        pretax = oi_profit - interest
+        income_tax = g('income_tax')
+        cont_net = pretax - income_tax
+        discontinued = g('discontinued')
+        net = cont_net + discontinued
+        oci = g('oci')
+        return [
+            ('一、经营收入', op_rev, False),
+            ('减：经营成本', op_cost, False),
+            ('税金及附加', tax, False),
+            ('销售费用', sell, False),
+            ('管理费用', admin, False),
+            ('研发费用', rd, False),
+            ('财务费用（汇兑等经营损益）', fin_op, False),
+            ('加：其他收益', other_income, False),
+            ('减：信用减值损失', credit_impair, False),
+            ('减：资产减值损失', asset_impair, False),
+            ('加：营业外收支净额', nonop_net, False),
+            ('二、经营利润', op_profit, True),
+            ('加：投资收益', invest, False),
+            ('公允价值变动损益', fv, False),
+            ('非流动资产处置损益', disposal, False),
+            ('三、经营及投资利润（即筹资和所得税前利润）', oi_profit, True),
+            ('减：利息费用（筹资类别）', interest, False),
+            ('四、持续经营利润总额', pretax, True),
+            ('减：所得税费用', income_tax, False),
+            ('五、持续经营净利润', cont_net, True),
+            ('加：终止经营净利润', discontinued, False),
+            ('六、净利润', net, True),
+            ('其他综合收益（税后）', oci, False),
+            ('七、综合收益总额', net + oci, True),
+        ]
+
+    def _cn_is_new_data(self):
+        self.ensure_one()
+        data = self._balance_map()
+        period, ytd = self._cn_new_buckets(data)
+        p_rows, y_rows = self._cn_new_rows(period), self._cn_new_rows(ytd)
+        rows = []
+        for (label, p_amt, bold), (_l2, y_amt, _b2) in zip(p_rows, y_rows):
+            rows.append({'label': label, 'period': self._fmt(p_amt), 'ytd': self._fmt(y_amt),
+                         'kind': 'new', 'bold': bold})
+        return rows
+
     def _cn_statement_data(self):
         self.ensure_one()
         if self.report_type == 'balance_sheet':
             return {'type': 'balance_sheet', **self._cn_bs_data()}
-        return {'type': 'income', 'rows': self._cn_is_data()}
+        if self.report_type == 'income_new':
+            return {
+                'type': 'income_new',
+                'title': '利润表（新列报准则五类）',
+                'basis': '《企业会计准则第30号——财务报表列报》财会〔2026〕11号 '
+                         '（自 2027 年 1 月 1 日起施行，分档执行）',
+                'rows': self._cn_is_new_data(),
+            }
+        return {'type': 'income', 'title': '利润表', 'rows': self._cn_is_data()}
 
     # ------------------------------------------------------------------
     def action_print(self):
