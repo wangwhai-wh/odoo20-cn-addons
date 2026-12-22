@@ -1,5 +1,14 @@
 # 变更记录
 
+## 2026-12-22 · v1.3.0 固定资产模块（account_asset 社区平替）
+
+- 新增 `account_asset` 20.0.1.0.0：企业版 `account_asset` 的开源平替，模块技术名保持一致，`filing_management_asset` 可直接安装，无需企业版授权。
+- 数据模型：`account.asset`（卡片，chatter + 活动，状态 `draft/open/paused/close`）、`account.asset.line`（折旧明细，`draft` 待计提 / `review` 凭证待审核 / `posted` 已计提）、`account.asset.category`（类别默认折旧政策与科目）；`account.move` 增加 `asset_id`、`asset_line_id` 反查。
+- 折旧：直线法与双倍余额递减法；按月 / 季 / 年计提；计划按「入账日 + N 期取期末」，末期吸收尾差；凭证 `move_type=entry`，借 `660200 折旧费用` / 贷 `151100 累计折旧`。
+- 中国凭证审核衔接：命中 `l10n_cn_plus` 的 `cn_require_voucher_review` 时，折旧先建草稿凭证并把折旧行置「凭证待审核」，他人审核记账后通过「同步凭证状态」或 `action_sync_state()` 转「已计提」；新增每日定时任务「固定资产：自动计提到期折旧」（先同步、再计提到期行）。
+- 安装初始化 `post_init_hook`：补齐科目 `151100` / `660200`，建默认类别「MACH 机器设备」，无资产时创建 3 张示例资产。
+- 新增文档 `docs/account_asset-实施说明.md`（折旧口径、审核链路、演示数据、Odoo 20 定制库踩坑），补全模块 README；仓库 README 模块清单、安装顺序、目录结构与已验证范围同步更新。
+
 ## 2026-12-13 · v1.2.0 豆包模块加强 + 工作模式图标
 
 - `doubao_ai_manager` 20.0.1.1.0：新增 `doubao.ai.log` 调用日志（用途/模型/耗时/HTTP/重试次数/tokens/错误原文），列表整行标红、图表与透视表按用途看调用量与耗时，每日定时按保留天数清理。
