@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ==================== 主表 ==================== -->
+        <record id="vat_line_sales_taxable" model="cn.vat.line">
+            <field name="code">SALES_TAXABLE</field>
+            <field name="name">（一）按适用税率计税销售额</field>
+            <field name="section">main</field>
+            <field name="column_no">1</field>
+            <field name="sequence">10</field>
+            <field name="line_type">data</field>
+        </record>
+        <record id="vat_line_sales_simple" model="cn.vat.line">
+            <field name="code">SALES_SIMPLE</field>
+            <field name="name">（二）按简易办法计税销售额</field>
+            <field name="section">main</field>
+            <field name="column_no">5</field>
+            <field name="sequence">20</field>
+            <field name="line_type">data</field>
+            <field name="note">5% / 3% 征收率</field>
+        </record>
+        <record id="vat_line_sales_exempt" model="cn.vat.line">
+            <field name="code">SALES_EXEMPT</field>
+            <field name="name">（四）免税销售额</field>
+            <field name="section">main</field>
+            <field name="column_no">8</field>
+            <field name="sequence">30</field>
+            <field name="line_type">data</field>
+        </record>
+        <record id="vat_line_output_tax" model="cn.vat.line">
+            <field name="code">OUTPUT_TAX</field>
+            <field name="name">销项税额</field>
+            <field name="section">main</field>
+            <field name="column_no">11</field>
+            <field name="sequence">40</field>
+            <field name="line_type">data</field>
+            <field name="note">不含简易计税</field>
+        </record>
+        <record id="vat_line_input_tax" model="cn.vat.line">
+            <field name="code">INPUT_TAX</field>
+            <field name="name">进项税额</field>
+            <field name="section">main</field>
+            <field name="column_no">12</field>
+            <field name="sequence">50</field>
+            <field name="line_type">data</field>
+        </record>
+        <record id="vat_line_prior_credit" model="cn.vat.line">
+            <field name="code">PRIOR_CREDIT</field>
+            <field name="name">上期留抵税额</field>
+            <field name="section">main</field>
+            <field name="column_no">13</field>
+            <field name="sequence">60</field>
+            <field name="line_type">data</field>
+            <field name="note">向导里手工带入</field>
+        </record>
+        <record id="vat_line_input_transfer" model="cn.vat.line">
+            <field name="code">INPUT_TRANSFER</field>
+            <field name="name">进项税额转出</field>
+            <field name="section">main</field>
+            <field name="column_no">14</field>
+            <field name="sequence">70</field>
+            <field name="line_type">data</field>
+        </record>
+        <record id="vat_line_refund" model="cn.vat.line">
+            <field name="code">REFUND</field>
+            <field name="name">免、抵、退应退税额</field>
+            <field name="section">main</field>
+            <field name="column_no">15</field>
+            <field name="sequence">80</field>
+            <field name="line_type">data</field>
+        </record>
+        <record id="vat_line_deduct_total" model="cn.vat.line">
+            <field name="code">DEDUCT_TOTAL</field>
+            <field name="name">应抵扣税额合计</field>
+            <field name="section">main</field>
+            <field name="column_no">17</field>
+            <field name="sequence">90</field>
+            <field name="line_type">total</field>
+            <field name="formula">INPUT_TAX+PRIOR_CREDIT-INPUT_TRANSFER-REFUND</field>
+            <field name="bold" eval="True"/>
+        </record>
+        <record id="vat_line_actual_deduct" model="cn.vat.line">
+            <field name="code">ACTUAL_DEDUCT</field>
+            <field name="name">实际抵扣税额</field>
+            <field name="section">main</field>
+            <field name="column_no">18</field>
+            <field name="sequence">100</field>
+            <field name="line_type">total</field>
+            <field name="note">应抵扣合计与销项税额孰低</field>
+            <field name="bold" eval="True"/>
+        </record>
+        <record id="vat_line_payable" model="cn.vat.line">
+            <field name="code">PAYABLE</field>
+            <field name="name">应纳税额</field>
+            <field name="section">main</field>
+            <field name="column_no">19</field>
+            <field name="sequence">110</field>
+            <field name="line_type">total</field>
+            <field name="formula">OUTPUT_TAX-ACTUAL_DEDUCT</field>
+            <field name="bold" eval="True"/>
+        </record>
+        <record id="vat_line_closing_credit" model="cn.vat.line">
+            <field name="code">CLOSING_CREDIT</field>
+            <field name="name">期末留抵税额</field>
+            <field name="section">main</field>
+            <field name="column_no">20</field>
+            <field name="sequence">120</field>
+            <field name="line_type">data</field>
+            <field name="formula">DEDUCT_TOTAL-ACTUAL_DEDUCT</field>
+        </record>
+        <record id="vat_line_simple_tax" model="cn.vat.line">
+            <field name="code">SIMPLE_TAX</field>
+            <field name="name">简易计税办法计算的应纳税额</field>
+            <field name="section">main</field>
+            <field name="column_no">21</field>
+            <field name="sequence">130</field>
+            <field name="line_type">data</field>
+        </record>
+        <record id="vat_line_payable_total" model="cn.vat.line">
+            <field name="code">PAYABLE_TOTAL</field>
+            <field name="name">应纳税额合计</field>
+            <field name="section">main</field>
+            <field name="column_no">24</field>
+            <field name="sequence">140</field>
+            <field name="line_type">total</field>
+            <field name="formula">PAYABLE+SIMPLE_TAX</field>
+            <field name="bold" eval="True"/>
+        </record>
+        <record id="vat_line_open_unpaid" model="cn.vat.line">
+            <field name="code">OPEN_UNPAID</field>
+            <field name="name">期初未缴税额（多缴为负数）</field>
+            <field name="section">main</field>
+            <field name="column_no">25</field>
+            <field name="sequence">150</field>
+            <field name="line_type">data</field>
+        </record>
+        <record id="vat_line_paid" model="cn.vat.line">
+            <field name="code">PAID</field>
+            <field name="name">本期已缴税额</field>
+            <field name="section">main</field>
+            <field name="column_no">27</field>
+            <field name="sequence">160</field>
+            <field name="line_type">data</field>
+        </record>
+        <record id="vat_line_close_unpaid" model="cn.vat.line">
+            <field name="code">CLOSE_UNPAID</field>
+            <field name="name">期末未缴税额</field>
+            <field name="section">main</field>
+            <field name="column_no">28</field>
+            <field name="sequence">170</field>
+            <field name="line_type">total</field>
+            <field name="formula">PAYABLE_TOTAL+OPEN_UNPAID-PAID</field>
+            <field name="bold" eval="True"/>
+        </record>
+
+        <!-- ==================== 附表一 销售 ==================== -->
+        <record id="vat_line_a1_13" model="cn.vat.line">
+            <field name="code">A1_13</field>
+            <field name="name">13% 税率：货物及加工修理修配劳务</field>
+            <field name="section">a1</field>
+            <field name="sequence">10</field>
+            <field name="bucket">13</field>
+        </record>
+        <record id="vat_line_a1_9" model="cn.vat.line">
+            <field name="code">A1_9</field>
+            <field name="name">9% 税率：交通运输、建筑、不动产租赁等</field>
+            <field name="section">a1</field>
+            <field name="sequence">20</field>
+            <field name="bucket">9</field>
+        </record>
+        <record id="vat_line_a1_6" model="cn.vat.line">
+            <field name="code">A1_6</field>
+            <field name="name">6% 税率：现代服务、金融服务、生活服务</field>
+            <field name="section">a1</field>
+            <field name="sequence">30</field>
+            <field name="bucket">6</field>
+        </record>
+        <record id="vat_line_a1_5" model="cn.vat.line">
+            <field name="code">A1_5</field>
+            <field name="name">5% 征收率（简易计税）</field>
+            <field name="section">a1</field>
+            <field name="sequence">40</field>
+            <field name="bucket">5</field>
+        </record>
+        <record id="vat_line_a1_3" model="cn.vat.line">
+            <field name="code">A1_3</field>
+            <field name="name">3% 征收率（简易计税）</field>
+            <field name="section">a1</field>
+            <field name="sequence">50</field>
+            <field name="bucket">3</field>
+        </record>
+        <record id="vat_line_a1_1" model="cn.vat.line">
+            <field name="code">A1_1</field>
+            <field name="name">1% 征收率（小规模优惠）</field>
+            <field name="section">a1</field>
+            <field name="sequence">60</field>
+            <field name="bucket">1</field>
+        </record>
+        <record id="vat_line_a1_exempt" model="cn.vat.line">
+            <field name="code">A1_EXEMPT</field>
+            <field name="name">免税销售额</field>
+            <field name="section">a1</field>
+            <field name="sequence">70</field>
+            <field name="bucket">0</field>
+        </record>
+        <record id="vat_line_a1_other" model="cn.vat.line">
+            <field name="code">A1_OTHER</field>
+            <field name="name">其他税率档位</field>
+            <field name="section">a1</field>
+            <field name="sequence">80</field>
+            <field name="bucket">OTHER</field>
+        </record>
+        <record id="vat_line_a1_total" model="cn.vat.line">
+            <field name="code">A1_TOTAL</field>
+            <field name="name">合计</field>
+            <field name="section">a1</field>
+            <field name="sequence">90</field>
+            <field name="line_type">total</field>
+            <field name="bucket">ALL</field>
+            <field name="note">含简易计税与免税销售额，税额列含简易计税应纳税额</field>
+            <field name="bold" eval="True"/>
+        </record>
+
+        <!-- ==================== 附表二 进项 ==================== -->
+        <record id="vat_line_a2_13" model="cn.vat.line">
+            <field name="code">A2_13</field>
+            <field name="name">13% 税率（专票 / 海关缴款书 / 农产品等）</field>
+            <field name="section">a2</field>
+            <field name="sequence">10</field>
+            <field name="bucket">13</field>
+        </record>
+        <record id="vat_line_a2_9" model="cn.vat.line">
+            <field name="code">A2_9</field>
+            <field name="name">9% 税率</field>
+            <field name="section">a2</field>
+            <field name="sequence">20</field>
+            <field name="bucket">9</field>
+        </record>
+        <record id="vat_line_a2_6" model="cn.vat.line">
+            <field name="code">A2_6</field>
+            <field name="name">6% 税率</field>
+            <field name="section">a2</field>
+            <field name="sequence">30</field>
+            <field name="bucket">6</field>
+        </record>
+        <record id="vat_line_a2_5" model="cn.vat.line">
+            <field name="code">A2_5</field>
+            <field name="name">5% 征收率（简易）</field>
+            <field name="section">a2</field>
+            <field name="sequence">40</field>
+            <field name="bucket">5</field>
+        </record>
+        <record id="vat_line_a2_3" model="cn.vat.line">
+            <field name="code">A2_3</field>
+            <field name="name">3% 征收率（小规模代开 / 农产品）</field>
+            <field name="section">a2</field>
+            <field name="sequence">50</field>
+            <field name="bucket">3</field>
+        </record>
+        <record id="vat_line_a2_other" model="cn.vat.line">
+            <field name="code">A2_OTHER</field>
+            <field name="name">其他税率档位</field>
+            <field name="section">a2</field>
+            <field name="sequence">60</field>
+            <field name="bucket">OTHER</field>
+        </record>
+        <record id="vat_line_a2_total" model="cn.vat.line">
+            <field name="code">A2_TOTAL</field>
+            <field name="name">合计</field>
+            <field name="section">a2</field>
+            <field name="sequence">70</field>
+            <field name="line_type">total</field>
+            <field name="bucket">ALL</field>
+            <field name="bold" eval="True"/>
+        </record>
+
+    </data>
+</odoo>
