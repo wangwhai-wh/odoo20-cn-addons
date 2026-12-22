@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
+import re
+
 from odoo import fields, models
 from odoo.exceptions import UserError
+
+from ..models.cn_pl_line import PL_ACCOUNT_TYPES
 
 # 资产负债表项目：{项目: [(科目代码前缀, 借贷方向)]}
 # 借贷方向 1 = 科目借方余额为正（资产类），-1 = 贷方余额为正（负债/权益/备抵）
@@ -113,7 +117,7 @@ class CnReportWizard(models.TransientModel):
             ('bank', '银行存款日记账'),
             ('balance_sheet', '资产负债表'),
             ('income', '利润表'),
-            ('income_new', '利润表（新准则五类·30号）'),
+            ('income_new', '利润表（新准则五类·分析填列）'),
         ],
         string='报表类型', default='trial', required=True,
     )
@@ -393,6 +397,182 @@ class CnReportWizard(models.TransientModel):
         return rows
 
     # ------------------------------------------------------------------
+    # 利润表（新列报准则五类：按行定义「分析填列」）
+    #   取数优先级：凭证行归类 → 科目归类 → 行定义取数规则 → 旧口径类别兜底
+    #   合计项按公式计算，可引用项目代码、CAT(类别)、EQUITY()
+    # ------------------------------------------------------------------
+    def _cn_pl_lines(self):
+        return self.env['cn.pl.line'].search([('active', '=', True)], order='sequence, id')
+
+    def _cn_pl_scope_accounts(self):
+        """参与利润表取数的科目：损益类。"""
+        return self._accounts().filtered(lambda a: a.account_type in PL_ACCOUNT_TYPES)
+
+    def _cn_pl_account_line_map(self, lines):
+        """科目 → 利润表项目行（不含凭证行覆盖）。"""
+        items = lines.filtered(lambda line: line.line_type == 'item')
+        # 匹配顺序：先看匹配优先级（大者优先），再按行次
+        items = items.sorted(lambda line: (-line.match_priority, line.sequence, line.id))
+        by_legacy = {}
+        for line in items.sorted('sequence'):
+            if line.legacy_bucket and line.legacy_bucket not in by_legacy:
+                by_legacy[line.legacy_bucket] = line
+        mapping = {}
+        for account in self._cn_pl_scope_accounts():
+            if account.cn_pl_line_id and account.cn_pl_line_id.line_type == 'item':
+                mapping[account.id] = account.cn_pl_line_id
+                continue
+            code = (account.code or '').strip()
+            name = account.name or ''
+            low = name.lower()
+            hit = items.filtered(lambda line: line._cn_match(code, name, low))[:1]
+            if not hit:
+                bucket = self._cn_new_bucket(account)
+                if bucket:
+                    hit = by_legacy.get(bucket, False)
+            mapping[account.id] = hit or False
+        return mapping
+
+    def _cn_pl_amounts(self):
+        """按 (科目, 凭证行级归类) 汇总本期与本年累计借贷发生额。"""
+        accounts = self._cn_pl_scope_accounts()
+        if not accounts:
+            return {}
+        self.env.cr.execute(
+            """
+            SELECT l.account_id,
+                   COALESCE(l.cn_pl_line_id, 0) AS line_id,
+                   COALESCE(SUM(CASE WHEN l.date >= %(d1)s AND l.date <= %(d2)s THEN l.debit END), 0),
+                   COALESCE(SUM(CASE WHEN l.date >= %(d1)s AND l.date <= %(d2)s THEN l.credit END), 0),
+                   COALESCE(SUM(CASE WHEN l.date >= %(fy)s AND l.date <= %(d2)s THEN l.debit END), 0),
+                   COALESCE(SUM(CASE WHEN l.date >= %(fy)s AND l.date <= %(d2)s THEN l.credit END), 0)
+              FROM account_move_line l
+              JOIN account_move m ON m.id = l.move_id
+             WHERE m.state = 'posted'
+               AND l.company_id = %(cid)s
+               AND l.date <= %(d2)s
+               AND l.account_id IN %(accs)s
+             GROUP BY l.account_id, COALESCE(l.cn_pl_line_id, 0)
+            """,
+            {'d1': self.date_from, 'd2': self.date_to,
+             'fy': self.date_to.replace(month=1, day=1),
+             'cid': self.company_id.id,
+             'accs': tuple(accounts.ids)},
+        )
+        return {tuple(row[:2]): tuple(row[2:]) for row in self.env.cr.fetchall()}
+
+    @staticmethod
+    def _cn_eval_formula(expr, by_code, cat_totals, equity):
+        """计算合计公式：支持项目代码、CAT(类别)、EQUITY() 与四则运算。"""
+        if not expr:
+            return 0.0
+        text = expr.replace(' ', '')
+        for cat in ('op', 'inv', 'fin', 'tax', 'disc', 'oci'):
+            text = text.replace('CAT(%s)' % cat, '(%.10f)' % cat_totals.get(cat, 0.0))
+        text = text.replace('EQUITY()', '(%.10f)' % equity)
+
+        def _repl(match):
+            code = match.group(0)
+            if code in by_code:
+                return '(%.10f)' % by_code[code]
+            raise KeyError(code)
+
+        text = re.sub(r'[A-Za-z_][A-Za-z0-9_]*', _repl, text)
+        if not re.match(r'^[-+*/().0-9\s]+$', text):
+            raise UserError('利润表合计公式含非法字符：%s' % expr)
+        return eval(text, {'__builtins__': {}}, {})  # noqa: S307
+
+    def _cn_pl_values(self, period=True):
+        """算一张新准则利润表的全部行值。
+
+        返回 {'display': {行id: 列示金额}, 'weighted': {行id: 带方向金额},
+              'by_code': {项目代码: 金额}, 'cat_totals': {类别: 合计}, 'unclassified': 未归类净额}
+        """
+        lines = self._cn_pl_lines()
+        account_map = self._cn_pl_account_line_map(lines)
+        amounts = self._cn_pl_amounts()
+        display, weighted = {}, {}
+        unclassified = 0.0
+        for (acc_id, line_id), vals in amounts.items():
+            dr, cr = (vals[0], vals[1]) if period else (vals[2], vals[3])
+            if not dr and not cr:
+                continue
+            line = self.env['cn.pl.line'].browse(line_id) if line_id else account_map.get(acc_id)
+            if not line or not line.exists():
+                unclassified += cr - dr
+                continue
+            raw = (dr - cr) if line.balance_mode == 'debit' else (cr - dr)
+            display[line.id] = display.get(line.id, 0.0) + raw
+            weighted[line.id] = weighted.get(line.id, 0.0) + (
+                -raw if line.sign == 'minus' else raw)
+
+        cat_totals = {}
+        for line in lines:
+            if line.line_type == 'item' and not line.skip_total:
+                cat_totals[line.category] = cat_totals.get(line.category, 0.0) \
+                    + weighted.get(line.id, 0.0)
+        equity = sum(weighted.get(line.id, 0.0)
+                     for line in lines if line.line_type == 'item' and line.equity_method)
+
+        by_code = {line.code: weighted.get(line.id, 0.0)
+                   for line in lines if line.line_type == 'item'}
+        pending = [line for line in lines if line.line_type != 'item']
+        for _pass in range(6):
+            if not pending:
+                break
+            todo = []
+            for line in pending:
+                try:
+                    by_code[line.code] = self._cn_eval_formula(
+                        line.formula, by_code, cat_totals, equity)
+                except KeyError:
+                    todo.append(line)
+            if len(todo) == len(pending):
+                raise UserError('利润表合计公式存在循环引用或引用了不存在的项目代码：%s'
+                                % '、'.join(line.code for line in todo))
+            pending = todo
+
+        return {'display': display, 'weighted': weighted, 'by_code': by_code,
+                'cat_totals': cat_totals, 'unclassified': unclassified}
+
+    def _cn_is_new_data(self):
+        """新准则利润表：按行定义逐行填列，末尾带未归类校验行。"""
+        self.ensure_one()
+        lines = self._cn_pl_lines()
+        if not lines:
+            return self._cn_is_new_data_legacy()
+        p_vals = self._cn_pl_values(True)
+        y_vals = self._cn_pl_values(False)
+        rows = []
+        for line in lines:
+            if line.line_type == 'item':
+                p_amt = p_vals['display'].get(line.id, 0.0)
+                y_amt = y_vals['display'].get(line.id, 0.0)
+            else:
+                p_amt = p_vals['by_code'].get(line.code, 0.0)
+                y_amt = y_vals['by_code'].get(line.code, 0.0)
+            rows.append({'label': line.name, 'period': self._fmt(p_amt),
+                         'ytd': self._fmt(y_amt), 'kind': 'new', 'bold': line.bold})
+        rows.append({'label': '校验：未归类损益净额（应为 0.00）',
+                     'period': self._fmt(p_vals['unclassified']),
+                     'ytd': self._fmt(y_vals['unclassified']),
+                     'kind': 'new', 'bold': False})
+        return rows
+
+    def _cn_pl_basis_note(self):
+        """报表页眉的编制口径说明，附带行定义与未归类科目数。"""
+        self.ensure_one()
+        lines = self._cn_pl_lines()
+        if not lines:
+            return ''
+        accounts = self._cn_pl_scope_accounts()
+        account_map = self._cn_pl_account_line_map(lines)
+        unset = accounts.filtered(lambda a: not account_map.get(a.id))
+        return '行定义 %d 行；未归类科目 %d 个%s' % (
+            len(lines), len(unset),
+            ('（%s）' % '、'.join(unset.mapped('code')[:8])) if unset else '')
+
+    # ------------------------------------------------------------------
     # 利润表（新列报准则五类：经营 / 投资 / 筹资 / 所得税 / 终止经营）
     # ------------------------------------------------------------------
     def _cn_new_bucket(self, account):
@@ -485,7 +665,7 @@ class CnReportWizard(models.TransientModel):
             ('七、综合收益总额', net + oci, True),
         ]
 
-    def _cn_is_new_data(self):
+    def _cn_is_new_data_legacy(self):
         self.ensure_one()
         data = self._balance_map()
         period, ytd = self._cn_new_buckets(data)
@@ -501,11 +681,14 @@ class CnReportWizard(models.TransientModel):
         if self.report_type == 'balance_sheet':
             return {'type': 'balance_sheet', **self._cn_bs_data()}
         if self.report_type == 'income_new':
+            basis = ('《企业会计准则第30号——财务报表列报》财会〔2026〕11号 '
+                     '（境内外同时上市及境外上市企业 2027-01-01、其他境内上市企业 2029-01-01、'
+                     '非上市企业 2030-01-01 起执行，允许提前执行）')
+            note = self._cn_pl_basis_note()
             return {
                 'type': 'income_new',
-                'title': '利润表（新列报准则五类）',
-                'basis': '《企业会计准则第30号——财务报表列报》财会〔2026〕11号 '
-                         '（自 2027 年 1 月 1 日起施行，分档执行）',
+                'title': '利润表（新列报准则五类·分析填列）',
+                'basis': basis + ('；' + note if note else ''),
                 'rows': self._cn_is_new_data(),
             }
         return {'type': 'income', 'title': '利润表', 'rows': self._cn_is_data()}
