@@ -1,0 +1,545 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ==================================================================
+             一般企业利润表（新列报准则 CAS30，财会〔2026〕11号）
+             按财政部《一般企业利润表的列报格式和列报方法》逐行定义：
+             经营类 10 行 → 经营利润 → 投资类 9 行 → 经营及投资利润 → 筹资类 2 行
+             → 持续经营利润总额 → 所得税费用 → 持续经营净利润 → 终止经营净利润
+             → 净利润 → 其他综合收益（两组 10 明细）→ 综合收益总额
+             未单列的项目（其他收益、营业外收支、经营类汇兑、银行手续费等）
+             统一并入「其他经营类收益」，按净额填列。
+             ================================================================== -->
+
+        <!-- ===================== 经营类别 ===================== -->
+        <record id="cn_pl_line_op_rev" model="cn.pl.line">
+            <field name="code">OP_REV</field>
+            <field name="name">一、经营收入</field>
+            <field name="sequence">10</field>
+            <field name="category">op</field>
+            <field name="line_type">item</field>
+            <field name="sign">plus</field>
+            <field name="balance_mode">credit</field>
+            <field name="account_prefixes">6001,6051,5001,5051,400000</field>
+            <field name="account_keywords">主营业务收入,其他业务收入,经营收入,商品销售收入,销售收入,Product Sales</field>
+            <field name="legacy_bucket">op_rev</field>
+        </record>
+
+        <record id="cn_pl_line_op_cost" model="cn.pl.line">
+            <field name="code">OP_COST</field>
+            <field name="name">减：经营成本</field>
+            <field name="sequence">20</field>
+            <field name="category">op</field>
+            <field name="line_type">item</field>
+            <field name="sign">minus</field>
+            <field name="balance_mode">debit</field>
+            <field name="account_prefixes">6401,5401,500000</field>
+            <field name="account_keywords">主营业务成本,其他业务成本,经营成本,销售成本,Cost of Goods Sold</field>
+            <field name="legacy_bucket">op_cost</field>
+        </record>
+
+        <record id="cn_pl_line_op_tax" model="cn.pl.line">
+            <field name="code">OP_TAX</field>
+            <field name="name">税金及附加</field>
+            <field name="sequence">30</field>
+            <field name="category">op</field>
+            <field name="line_type">item</field>
+            <field name="sign">minus</field>
+            <field name="balance_mode">debit</field>
+            <field name="account_prefixes">6403,5402,5403</field>
+            <field name="account_keywords">税金及附加,营业税金</field>
+            <field name="legacy_bucket">tax</field>
+        </record>
+
+        <record id="cn_pl_line_op_sell" model="cn.pl.line">
+            <field name="code">OP_SELL</field>
+            <field name="name">销售费用</field>
+            <field name="sequence">40</field>
+            <field name="category">op</field>
+            <field name="line_type">item</field>
+            <field name="sign">minus</field>
+            <field name="balance_mode">debit</field>
+            <field name="account_prefixes">6601,5601,962000</field>
+            <field name="account_keywords">销售费用,Sales Expenses</field>
+            <field name="legacy_bucket">sell</field>
+        </record>
+
+        <record id="cn_pl_line_op_admin" model="cn.pl.line">
+            <field name="code">OP_ADMIN</field>
+            <field name="name">管理费用</field>
+            <field name="sequence">50</field>
+            <field name="category">op</field>
+            <field name="line_type">item</field>
+            <field name="sign">minus</field>
+            <field name="balance_mode">debit</field>
+            <field name="account_prefixes">6602,5602</field>
+            <field name="account_keywords">管理费用,Administrative Expenses</field>
+            <field name="legacy_bucket">admin</field>
+        </record>
+
+        <record id="cn_pl_line_op_rd" model="cn.pl.line">
+            <field name="code">OP_RD</field>
+            <field name="name">研发费用</field>
+            <field name="sequence">60</field>
+            <field name="category">op</field>
+            <field name="line_type">item</field>
+            <field name="sign">minus</field>
+            <field name="balance_mode">debit</field>
+            <field name="account_prefixes">6604,961000</field>
+            <field name="account_keywords">研发费用,研发支出,研究开发,RD Expenses</field>
+            <field name="legacy_bucket">rd</field>
+        </record>
+
+        <record id="cn_pl_line_op_credit_imp" model="cn.pl.line">
+            <field name="code">OP_CRED_IMP</field>
+            <field name="name">经营类信用减值损失</field>
+            <field name="sequence">70</field>
+            <field name="category">op</field>
+            <field name="line_type">item</field>
+            <field name="sign">minus</field>
+            <field name="balance_mode">debit</field>
+            <field name="account_prefixes">6702</field>
+            <field name="account_keywords">信用减值,Credit Loss</field>
+            <field name="legacy_bucket">credit_impair</field>
+        </record>
+
+        <record id="cn_pl_line_op_asset_imp" model="cn.pl.line">
+            <field name="code">OP_ASSET_IMP</field>
+            <field name="name">经营类资产减值损失</field>
+            <field name="sequence">80</field>
+            <field name="category">op</field>
+            <field name="line_type">item</field>
+            <field name="sign">minus</field>
+            <field name="balance_mode">debit</field>
+            <field name="account_prefixes">6701</field>
+            <field name="account_keywords">资产减值,Impairment</field>
+            <field name="legacy_bucket">asset_impair</field>
+        </record>
+
+        <record id="cn_pl_line_op_disp" model="cn.pl.line">
+            <field name="code">OP_DISP</field>
+            <field name="name">加：资产处置收益（损失以“-”号填列）</field>
+            <field name="sequence">90</field>
+            <field name="category">op</field>
+            <field name="line_type">item</field>
+            <field name="sign">plus</field>
+            <field name="balance_mode">net</field>
+            <field name="account_prefixes">6115</field>
+            <field name="account_keywords">处置,Disposal</field>
+            <field name="legacy_bucket">disposal</field>
+            <field name="note">仅经营类：自用固定资产、无形资产、使用权资产、持有待售非流动资产等；投资性房地产等特定资产的处置归「其他投资类收益」。</field>
+        </record>
+
+        <record id="cn_pl_line_op_other_gain" model="cn.pl.line">
+            <field name="code">OP_OTHER_GAIN</field>
+            <field name="name">其他经营类收益（损失以“-”号填列）</field>
+            <field name="sequence">100</field>
+            <field name="category">op</field>
+            <field name="line_type">item</field>
+            <field name="sign">plus</field>
+            <field name="balance_mode">net</field>
+            <field name="account_prefixes">6117,6301,6711,441000,641000,620000</field>
+            <field name="account_keywords">其他收益,政府补助,营业外,手续费,银行费用,汇兑,净敞口套期,Other Income,Non-operating,Bank Fees,Exchange</field>
+            <field name="legacy_bucket">other_income</field>
+            <field name="note">兜底经营行：其他收益、营业外收支、财务费用中的经营类汇兑与银行手续费、经营类公允价值变动、套期损益等未单列的经营类损益都在这里按净额填列。</field>
+        </record>
+
+        <record id="cn_pl_line_t_op" model="cn.pl.line">
+            <field name="code">T_OP</field>
+            <field name="name">二、经营利润（亏损以“-”号填列）</field>
+            <field name="sequence">150</field>
+            <field name="category">total</field>
+            <field name="line_type">total</field>
+            <field name="formula">CAT(op)</field>
+            <field name="bold" eval="True"/>
+        </record>
+
+        <!-- ===================== 投资类别 ===================== -->
+        <record id="cn_pl_line_inv_inc" model="cn.pl.line">
+            <field name="code">INV_INC</field>
+            <field name="name">加：投资收益（损失以“-”号填列）</field>
+            <field name="sequence">200</field>
+            <field name="category">inv</field>
+            <field name="line_type">item</field>
+            <field name="sign">plus</field>
+            <field name="balance_mode">credit</field>
+            <field name="account_prefixes">6111,5101,450000</field>
+            <field name="account_keywords">股利收入,Investment Income</field>
+            <field name="legacy_bucket">invest</field>
+        </record>
+
+        <record id="cn_pl_line_inv_eq" model="cn.pl.line">
+            <field name="code">INV_EQ</field>
+            <field name="name">其中：对联营企业和合营企业的投资收益</field>
+            <field name="sequence">210</field>
+            <field name="category">inv</field>
+            <field name="line_type">item</field>
+            <field name="sign">plus</field>
+            <field name="balance_mode">credit</field>
+            <field name="account_keywords">权益法,Equity Method</field>
+            <field name="legacy_bucket">invest</field>
+            <field name="equity_method" eval="True"/>
+            <field name="skip_total" eval="True"/>
+            <field name="match_priority">10</field>
+            <field name="note">其中项：先于同前缀的「投资收益」科目命中，金额不重复计入投资类别合计。</field>
+        </record>
+
+        <record id="cn_pl_line_inv_int_inc" model="cn.pl.line">
+            <field name="code">INV_INT_INC</field>
+            <field name="name">利息收入</field>
+            <field name="sequence">220</field>
+            <field name="category">inv</field>
+            <field name="line_type">item</field>
+            <field name="sign">plus</field>
+            <field name="balance_mode">credit</field>
+            <field name="account_prefixes">6011</field>
+            <field name="account_keywords">利息收入,存款利息,Interest Income</field>
+            <field name="legacy_bucket">interest_income</field>
+            <field name="note">货币资金等现金及现金等价物产生的利息收入归投资类别。</field>
+        </record>
+
+        <record id="cn_pl_line_inv_fv" model="cn.pl.line">
+            <field name="code">INV_FV</field>
+            <field name="name">投资类公允价值变动收益（损失以“-”号填列）</field>
+            <field name="sequence">230</field>
+            <field name="category">inv</field>
+            <field name="line_type">item</field>
+            <field name="sign">plus</field>
+            <field name="balance_mode">net</field>
+            <field name="account_prefixes">6101,6102</field>
+            <field name="account_keywords">公允价值,Fair Value</field>
+            <field name="legacy_bucket">fv</field>
+        </record>
+
+        <record id="cn_pl_line_inv_rent_inc" model="cn.pl.line">
+            <field name="code">INV_RENT_INC</field>
+            <field name="name">投资类出租收入</field>
+            <field name="sequence">240</field>
+            <field name="category">inv</field>
+            <field name="line_type">item</field>
+            <field name="sign">plus</field>
+            <field name="balance_mode">credit</field>
+            <field name="account_keywords">出租收入,租金收入,Rental Income</field>
+            <field name="legacy_bucket">inv_rent_inc</field>
+            <field name="note">投资性房地产等特定资产出租取得的租金收入。</field>
+        </record>
+
+        <record id="cn_pl_line_inv_rent_cost" model="cn.pl.line">
+            <field name="code">INV_RENT_COST</field>
+            <field name="name">减：投资类出租成本</field>
+            <field name="sequence">250</field>
+            <field name="category">inv</field>
+            <field name="line_type">item</field>
+            <field name="sign">minus</field>
+            <field name="balance_mode">debit</field>
+            <field name="account_keywords">出租成本,租赁成本,Rental Cost</field>
+            <field name="legacy_bucket">inv_rent_cost</field>
+        </record>
+
+        <record id="cn_pl_line_inv_credit_imp" model="cn.pl.line">
+            <field name="code">INV_CRED_IMP</field>
+            <field name="name">投资类信用减值损失</field>
+            <field name="sequence">260</field>
+            <field name="category">inv</field>
+            <field name="line_type">item</field>
+            <field name="sign">minus</field>
+            <field name="balance_mode">debit</field>
+            <field name="account_keywords">债权投资减值,其他债权投资减值,Credit Impairment</field>
+            <field name="legacy_bucket">inv_credit_impair</field>
+            <field name="note">债券投资、应收租金等特定资产的信用减值损失。</field>
+        </record>
+
+        <record id="cn_pl_line_inv_asset_imp" model="cn.pl.line">
+            <field name="code">INV_ASSET_IMP</field>
+            <field name="name">投资类资产减值损失</field>
+            <field name="sequence">270</field>
+            <field name="category">inv</field>
+            <field name="line_type">item</field>
+            <field name="sign">minus</field>
+            <field name="balance_mode">debit</field>
+            <field name="account_keywords">长期股权投资减值,投资性房地产减值,Investment Impairment</field>
+            <field name="legacy_bucket">inv_asset_impair</field>
+        </record>
+
+        <record id="cn_pl_line_inv_other" model="cn.pl.line">
+            <field name="code">INV_OTHER</field>
+            <field name="name">加：其他投资类收益（损失以“-”号填列）</field>
+            <field name="sequence">280</field>
+            <field name="category">inv</field>
+            <field name="line_type">item</field>
+            <field name="sign">plus</field>
+            <field name="balance_mode">net</field>
+            <field name="account_keywords">投资性房地产,投资类汇兑,合并中介费用,净敞口套期,Overseas Investment</field>
+            <field name="legacy_bucket">inv_other</field>
+            <field name="note">投资类汇兑、企业合并增量中介费用、投资性房地产处置损益等未单列的投资类损益。</field>
+        </record>
+
+        <record id="cn_pl_line_t_oi" model="cn.pl.line">
+            <field name="code">T_OI</field>
+            <field name="name">三、经营及投资利润（即筹资和所得税前利润，亏损以“-”号填列）</field>
+            <field name="sequence">300</field>
+            <field name="category">total</field>
+            <field name="line_type">total</field>
+            <field name="formula">CAT(op)+CAT(inv)</field>
+            <field name="bold" eval="True"/>
+        </record>
+
+        <record id="cn_pl_line_m_eq" model="cn.pl.line">
+            <field name="code">M_EQ</field>
+            <field name="name">其中：经营利润及以权益法核算的投资产生的收益</field>
+            <field name="sequence">310</field>
+            <field name="category">total</field>
+            <field name="line_type">memo</field>
+            <field name="formula">CAT(op)+EQUITY()</field>
+            <field name="note">新列报准则第三十五条(二)的可选其中项。</field>
+        </record>
+
+        <!-- ===================== 筹资类别 ===================== -->
+        <record id="cn_pl_line_fin_int_exp" model="cn.pl.line">
+            <field name="code">FIN_INT_EXP</field>
+            <field name="name">减：利息费用</field>
+            <field name="sequence">400</field>
+            <field name="category">fin</field>
+            <field name="line_type">item</field>
+            <field name="sign">minus</field>
+            <field name="balance_mode">debit</field>
+            <field name="account_keywords">利息支出,利息费用,借款利息,租赁负债利息,Interest Expense</field>
+            <field name="legacy_bucket">interest_exp</field>
+        </record>
+
+        <record id="cn_pl_line_fin_other" model="cn.pl.line">
+            <field name="code">FIN_OTHER</field>
+            <field name="name">其他筹资类费用</field>
+            <field name="sequence">410</field>
+            <field name="category">fin</field>
+            <field name="line_type">item</field>
+            <field name="sign">minus</field>
+            <field name="balance_mode">debit</field>
+            <field name="account_keywords">筹资类汇兑,筹资费用,融资费用,纯筹资交易,Financing Costs</field>
+            <field name="legacy_bucket">fin_other</field>
+            <field name="note">纯筹资交易负债的汇兑差额、交易费用、公允价值变动等未单列的筹资类损益。</field>
+        </record>
+
+        <record id="cn_pl_line_t_cont" model="cn.pl.line">
+            <field name="code">T_CONT</field>
+            <field name="name">四、持续经营利润总额（亏损总额以“-”号填列）</field>
+            <field name="sequence">420</field>
+            <field name="category">total</field>
+            <field name="line_type">total</field>
+            <field name="formula">CAT(op)+CAT(inv)+CAT(fin)</field>
+            <field name="bold" eval="True"/>
+        </record>
+
+        <!-- ===================== 所得税费用类别 ===================== -->
+        <record id="cn_pl_line_tax" model="cn.pl.line">
+            <field name="code">TAX_EXP</field>
+            <field name="name">减：所得税费用</field>
+            <field name="sequence">430</field>
+            <field name="category">tax</field>
+            <field name="line_type">item</field>
+            <field name="sign">minus</field>
+            <field name="balance_mode">debit</field>
+            <field name="account_prefixes">6801</field>
+            <field name="account_keywords">所得税,Income Tax</field>
+            <field name="legacy_bucket">income_tax</field>
+        </record>
+
+        <record id="cn_pl_line_t_cont_net" model="cn.pl.line">
+            <field name="code">T_CONT_NET</field>
+            <field name="name">五、持续经营净利润（净亏损以“-”号填列）</field>
+            <field name="sequence">440</field>
+            <field name="category">total</field>
+            <field name="line_type">total</field>
+            <field name="formula">T_CONT-CAT(tax)</field>
+            <field name="bold" eval="True"/>
+        </record>
+
+        <!-- ===================== 终止经营类别 ===================== -->
+        <record id="cn_pl_line_disc" model="cn.pl.line">
+            <field name="code">DISC_PL</field>
+            <field name="name">加：终止经营净利润（净亏损以“-”号填列）</field>
+            <field name="sequence">450</field>
+            <field name="category">disc</field>
+            <field name="line_type">item</field>
+            <field name="sign">plus</field>
+            <field name="balance_mode">net</field>
+            <field name="account_keywords">终止经营,Discontinued</field>
+            <field name="legacy_bucket">discontinued</field>
+            <field name="note">《企业会计准则第42号》口径，已是扣除所得税影响后的净额。</field>
+        </record>
+
+        <record id="cn_pl_line_t_net" model="cn.pl.line">
+            <field name="code">T_NET</field>
+            <field name="name">六、净利润（净亏损以“-”号填列）</field>
+            <field name="sequence">460</field>
+            <field name="category">total</field>
+            <field name="line_type">total</field>
+            <field name="formula">T_CONT_NET+CAT(disc)</field>
+            <field name="bold" eval="True"/>
+        </record>
+
+        <!-- ===================== 其他综合收益 ===================== -->
+        <record id="cn_pl_line_t_oci" model="cn.pl.line">
+            <field name="code">T_OCI</field>
+            <field name="name">七、其他综合收益的税后净额</field>
+            <field name="sequence">500</field>
+            <field name="category">total</field>
+            <field name="line_type">total</field>
+            <field name="formula">OCI_A+OCI_B+OCI_OTHER</field>
+            <field name="bold" eval="True"/>
+        </record>
+
+        <record id="cn_pl_line_oci_a" model="cn.pl.line">
+            <field name="code">OCI_A</field>
+            <field name="name">（一）不能重分类进损益的其他综合收益</field>
+            <field name="sequence">510</field>
+            <field name="category">total</field>
+            <field name="line_type">total</field>
+            <field name="formula">OCI_A1+OCI_A2+OCI_A3+OCI_A4</field>
+        </record>
+
+        <record id="cn_pl_line_oci_a1" model="cn.pl.line">
+            <field name="code">OCI_A1</field>
+            <field name="name">1. 重新计量设定受益计划变动额</field>
+            <field name="sequence">520</field>
+            <field name="category">oci</field>
+            <field name="line_type">item</field>
+            <field name="sign">plus</field>
+            <field name="balance_mode">net</field>
+            <field name="account_keywords">设定受益计划,Defined Benefit</field>
+        </record>
+
+        <record id="cn_pl_line_oci_a2" model="cn.pl.line">
+            <field name="code">OCI_A2</field>
+            <field name="name">2. 权益法下不能转损益的其他综合收益</field>
+            <field name="sequence">530</field>
+            <field name="category">oci</field>
+            <field name="line_type">item</field>
+            <field name="sign">plus</field>
+            <field name="balance_mode">net</field>
+            <field name="account_keywords">权益法下不能转,权益法不能转损益</field>
+        </record>
+
+        <record id="cn_pl_line_oci_a3" model="cn.pl.line">
+            <field name="code">OCI_A3</field>
+            <field name="name">3. 其他权益工具投资公允价值变动</field>
+            <field name="sequence">540</field>
+            <field name="category">oci</field>
+            <field name="line_type">item</field>
+            <field name="sign">plus</field>
+            <field name="balance_mode">net</field>
+            <field name="account_keywords">其他权益工具投资</field>
+        </record>
+
+        <record id="cn_pl_line_oci_a4" model="cn.pl.line">
+            <field name="code">OCI_A4</field>
+            <field name="name">4. 企业自身信用风险公允价值变动</field>
+            <field name="sequence">550</field>
+            <field name="category">oci</field>
+            <field name="line_type">item</field>
+            <field name="sign">plus</field>
+            <field name="balance_mode">net</field>
+            <field name="account_keywords">自身信用风险,Own Credit Risk</field>
+        </record>
+
+        <record id="cn_pl_line_oci_b" model="cn.pl.line">
+            <field name="code">OCI_B</field>
+            <field name="name">（二）将重分类进损益的其他综合收益</field>
+            <field name="sequence">560</field>
+            <field name="category">total</field>
+            <field name="line_type">total</field>
+            <field name="formula">OCI_B1+OCI_B2+OCI_B3+OCI_B4+OCI_B5+OCI_B6</field>
+        </record>
+
+        <record id="cn_pl_line_oci_b1" model="cn.pl.line">
+            <field name="code">OCI_B1</field>
+            <field name="name">1. 权益法下可转损益的其他综合收益</field>
+            <field name="sequence">570</field>
+            <field name="category">oci</field>
+            <field name="line_type">item</field>
+            <field name="sign">plus</field>
+            <field name="balance_mode">net</field>
+            <field name="account_keywords">权益法下可转,权益法可转损益</field>
+        </record>
+
+        <record id="cn_pl_line_oci_b2" model="cn.pl.line">
+            <field name="code">OCI_B2</field>
+            <field name="name">2. 其他债权投资公允价值变动</field>
+            <field name="sequence">580</field>
+            <field name="category">oci</field>
+            <field name="line_type">item</field>
+            <field name="sign">plus</field>
+            <field name="balance_mode">net</field>
+            <field name="account_keywords">其他债权投资公允价值</field>
+        </record>
+
+        <record id="cn_pl_line_oci_b3" model="cn.pl.line">
+            <field name="code">OCI_B3</field>
+            <field name="name">3. 金融资产重分类计入其他综合收益的金额</field>
+            <field name="sequence">590</field>
+            <field name="category">oci</field>
+            <field name="line_type">item</field>
+            <field name="sign">plus</field>
+            <field name="balance_mode">net</field>
+            <field name="account_keywords">金融资产重分类</field>
+        </record>
+
+        <record id="cn_pl_line_oci_b4" model="cn.pl.line">
+            <field name="code">OCI_B4</field>
+            <field name="name">4. 其他债权投资信用减值准备</field>
+            <field name="sequence">600</field>
+            <field name="category">oci</field>
+            <field name="line_type">item</field>
+            <field name="sign">plus</field>
+            <field name="balance_mode">net</field>
+            <field name="account_keywords">其他债权投资信用减值</field>
+        </record>
+
+        <record id="cn_pl_line_oci_b5" model="cn.pl.line">
+            <field name="code">OCI_B5</field>
+            <field name="name">5. 现金流量套期储备</field>
+            <field name="sequence">610</field>
+            <field name="category">oci</field>
+            <field name="line_type">item</field>
+            <field name="sign">plus</field>
+            <field name="balance_mode">net</field>
+            <field name="account_keywords">现金流量套期,Cash Flow Hedge</field>
+        </record>
+
+        <record id="cn_pl_line_oci_b6" model="cn.pl.line">
+            <field name="code">OCI_B6</field>
+            <field name="name">6. 外币财务报表折算差额</field>
+            <field name="sequence">620</field>
+            <field name="category">oci</field>
+            <field name="line_type">item</field>
+            <field name="sign">plus</field>
+            <field name="balance_mode">net</field>
+            <field name="account_keywords">外币报表折算,外币财务报表折算,Foreign Currency Translation</field>
+        </record>
+
+        <record id="cn_pl_line_oci_other" model="cn.pl.line">
+            <field name="code">OCI_OTHER</field>
+            <field name="name">其他综合收益（未细分到上述明细）</field>
+            <field name="sequence">630</field>
+            <field name="category">oci</field>
+            <field name="line_type">item</field>
+            <field name="sign">plus</field>
+            <field name="balance_mode">net</field>
+            <field name="account_prefixes">6901</field>
+            <field name="account_keywords">其他综合收益,Other Comprehensive</field>
+            <field name="legacy_bucket">oci</field>
+        </record>
+
+        <record id="cn_pl_line_t_ci" model="cn.pl.line">
+            <field name="code">T_CI</field>
+            <field name="name">八、综合收益总额</field>
+            <field name="sequence">640</field>
+            <field name="category">total</field>
+            <field name="line_type">total</field>
+            <field name="formula">T_NET+T_OCI</field>
+            <field name="bold" eval="True"/>
+        </record>
+
+    </data>
+</odoo>
