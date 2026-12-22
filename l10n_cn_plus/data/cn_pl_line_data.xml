@@ -174,15 +174,9 @@
             <field name="name">其中：对联营企业和合营企业的投资收益</field>
             <field name="sequence">210</field>
             <field name="category">inv</field>
-            <field name="line_type">item</field>
-            <field name="sign">plus</field>
-            <field name="balance_mode">credit</field>
-            <field name="account_keywords">权益法,Equity Method</field>
-            <field name="legacy_bucket">invest</field>
-            <field name="equity_method" eval="True"/>
-            <field name="skip_total" eval="True"/>
-            <field name="match_priority">10</field>
-            <field name="note">其中项：先于同前缀的「投资收益」科目命中，金额不重复计入投资类别合计。</field>
+            <field name="line_type">memo</field>
+            <field name="formula">EQUITY()</field>
+            <field name="note">其中项：按「权益法核算投资」科目（科目名含「权益法」或勾选标志）汇总，金额已包含在上方「投资收益」里，不重复计入投资类别合计。</field>
         </record>
 
         <record id="cn_pl_line_inv_int_inc" model="cn.pl.line">
@@ -366,7 +360,8 @@
             <field name="balance_mode">net</field>
             <field name="account_keywords">终止经营,Discontinued</field>
             <field name="legacy_bucket">discontinued</field>
-            <field name="note">《企业会计准则第42号》口径，已是扣除所得税影响后的净额。</field>
+            <field name="match_priority">20</field>
+            <field name="note">《企业会计准则第42号》口径，已是扣除所得税影响后的净额。按匹配优先级先于「资产处置收益」命中，避免「已处置业务」被误归资产处置。</field>
         </record>
 
         <record id="cn_pl_line_t_net" model="cn.pl.line">
