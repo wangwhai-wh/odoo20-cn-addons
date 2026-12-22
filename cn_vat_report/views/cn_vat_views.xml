@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ========== 增值税申报表 向导 ========== -->
+        <record id="view_cn_vat_report_wizard_form" model="ir.ui.view">
+            <field name="name">cn.vat.report.wizard.form</field>
+            <field name="model">cn.vat.report.wizard</field>
+            <field name="arch" type="xml">
+                <form string="增值税申报表">
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="taxpayer"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                        <group>
+                            <field name="prior_credit"/>
+                            <field name="manual_transfer"/>
+                            <field name="include_unposted"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="info" nolabel="1" colspan="2"/>
+                    <footer>
+                        <button name="action_open_report" string="生成申报表" type="object" class="btn-primary"/>
+                        <button string="取消" special="cancel" class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_cn_vat_report_wizard" model="ir.actions.act_window">
+            <field name="name">增值税申报表</field>
+            <field name="res_model">cn.vat.report.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <!-- ========== 申报行定义 ========== -->
+        <record id="view_cn_vat_line_list" model="ir.ui.view">
+            <field name="name">cn.vat.line.list</field>
+            <field name="model">cn.vat.line</field>
+            <field name="arch" type="xml">
+                <list string="增值税申报行定义" editable="bottom">
+                    <field name="section"/>
+                    <field name="column_no"/>
+                    <field name="sequence"/>
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="line_type"/>
+                    <field name="bucket"/>
+                    <field name="formula"/>
+                    <field name="bold"/>
+                    <field name="active" widget="boolean_toggle"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_cn_vat_line_form" model="ir.ui.view">
+            <field name="name">cn.vat.line.form</field>
+            <field name="model">cn.vat.line</field>
+            <field name="arch" type="xml">
+                <form string="申报行">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="section"/>
+                                <field name="code"/>
+                                <field name="name"/>
+                                <field name="column_no"/>
+                                <field name="sequence"/>
+                            </group>
+                            <group>
+                                <field name="line_type"/>
+                                <field name="bucket"/>
+                                <field name="bold"/>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                        <group>
+                            <field name="formula"/>
+                            <field name="note"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_cn_vat_line" model="ir.actions.act_window">
+            <field name="name">增值税申报行定义</field>
+            <field name="res_model">cn.vat.line</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <!-- ========== 税种归类 ========== -->
+        <record id="view_cn_vat_tax_map_list" model="ir.ui.view">
+            <field name="name">cn.vat.tax.map.list</field>
+            <field name="model">cn.vat.tax.map</field>
+            <field name="arch" type="xml">
+                <list string="增值税税种归类" editable="bottom">
+                    <field name="tax_id"/>
+                    <field name="scope"/>
+                    <field name="bucket"/>
+                    <field name="line_code"/>
+                    <field name="note"/>
+                    <field name="active" widget="boolean_toggle"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_cn_vat_tax_map" model="ir.actions.act_window">
+            <field name="name">增值税税种归类</field>
+            <field name="res_model">cn.vat.tax.map</field>
+            <field name="view_mode">list</field>
+        </record>
+
+        <!-- ========== 菜单 ========== -->
+        <menuitem id="menu_cn_vat_root" name="增值税申报" parent="account.menu_finance" sequence="45"
+                  groups="account.group_account_invoice"/>
+        <menuitem id="menu_cn_vat_report" name="增值税申报表" parent="menu_cn_vat_root" sequence="1"
+                  action="action_cn_vat_report_wizard"/>
+        <menuitem id="menu_cn_vat_line" name="申报行定义" parent="menu_cn_vat_root" sequence="10"
+                  action="action_cn_vat_line"/>
+        <menuitem id="menu_cn_vat_tax_map" name="税种归类" parent="menu_cn_vat_root" sequence="11"
+                  action="action_cn_vat_tax_map"/>
+
+    </data>
+</odoo>
