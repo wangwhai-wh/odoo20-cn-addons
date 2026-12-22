@@ -18,7 +18,7 @@
 | `account_asset` | 20.0.1.0.0 | account, mail | 企业版 `account_asset` 的社区平替：资产卡片、折旧计划、月度折旧凭证、中国凭证审核衔接 |
 | `filing_management_asset` | 20.0.1.0.0 | filing_management, account_asset | 资产卡上关联备案 |
 | `cn_payment_collection` | 20.0.1.5.0 | base, account, mail | 扫码收款、在线支付回调、收款自动记账、账单自动对账 |
-| `l10n_cn_plus` | 20.0.1.0.1 | account, l10n_cn | 中国式记账凭证（三签）、中文账簿、资产负债表/利润表、期末结转 |
+| `l10n_cn_plus` | 20.0.1.0.2 | account, l10n_cn | 中国式记账凭证（三签）、中文账簿、资产负债表、利润表（现行 + 新列报准则五类双口径）、期末结转 |
 | `mes_pipeline` | 20.0.1.1.0 | base, product, mail | 27 道工序扫码防错 + 扫码枪自动适配 + 工艺指南按岗位上发与阅读确认 |
 | `doubao_ai_manager` | 20.0.1.1.0 | base, mail, account, sale, purchase, stock, stock_account | 销售/采购/库存三账自动对账 + 客户来信 AI 自动客服 + 调用日志/熔断/提示词模板 |
 | `website_cn_icp` | 20.0.1.0.0 | website, filing_management | 网站页脚 ICP/公安备案号，网站配置内可维护 |
