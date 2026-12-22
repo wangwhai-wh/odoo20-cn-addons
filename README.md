@@ -1,6 +1,6 @@
 # Odoo 20 中国本地化扩展集（odoo20-cn-addons）
 
-面向中国中小制造/贸易企业的一套 Odoo 20 扩展模块，覆盖**备案合规、收款对账、中国会计、产线 MES、AI 运营中台、网站备案页脚、固定资产管理**七块业务，全部在 Odoo 20（`20.0+e-20261121`）实库安装、造数据、跑通业务闭环后开源。
+面向中国中小制造/贸易企业的一套 Odoo 20 扩展模块，覆盖**备案合规、收款对账、中国会计、增值税申报、产线 MES、AI 运营中台、网站备案页脚、固定资产管理**八块业务，全部在 Odoo 20（`20.0+e-20261121`）实库安装、造数据、跑通业务闭环后开源。
 
 - 仓库：<https://github.com/wangwhai-wh/odoo20-cn-addons>
 - 镜像：<https://gitee.com/wangwhai/odoo20-cn-addons>
@@ -19,6 +19,7 @@
 | `filing_management_asset` | 20.0.1.0.0 | filing_management, account_asset | 资产卡上关联备案 |
 | `cn_payment_collection` | 20.0.1.5.0 | base, account, mail | 扫码收款、在线支付回调、收款自动记账、账单自动对账 |
 | `l10n_cn_plus` | 20.0.1.0.5 | account, l10n_cn | 中国式记账凭证（三签）、中文账簿、资产负债表、利润表（现行口径 + 新列报准则五类·分析填列，行定义表 + 科目/凭证行归类可维护）、期末结转 |
+| `cn_vat_report` | 20.0.1.0.0 | account | 社区版增值税申报：主表 + 附表一（销售）+ 附表二（进项）+ 附表校验，行定义表与税种归类可维护，不依赖企业版 `account_reports` |
 | `mes_pipeline` | 20.0.1.1.0 | base, product, mail | 27 道工序扫码防错 + 扫码枪自动适配 + 工艺指南按岗位上发与阅读确认 |
 | `doubao_ai_manager` | 20.0.1.1.0 | base, mail, account, sale, purchase, stock, stock_account | 销售/采购/库存三账自动对账 + 客户来信 AI 自动客服 + 调用日志/熔断/提示词模板 |
 | `website_cn_icp` | 20.0.1.0.0 | website, filing_management | 网站页脚 ICP/公安备案号，网站配置内可维护 |
@@ -34,7 +35,7 @@ git clone https://github.com/wangwhai-wh/odoo20-cn-addons.git /opt/odoo-addons-s
 
 # 3. 按依赖顺序安装（示例库 cn_test）
 python3 -m odoo -c /etc/odoo/odoo.conf -d cn_test \
-  -i filing_management,filing_management_contract,filing_management_project,account_asset,l10n_cn_plus,filing_management_asset,cn_payment_collection,mes_pipeline,doubao_ai_manager,website_cn_icp \
+  -i filing_management,filing_management_contract,filing_management_project,account_asset,l10n_cn_plus,filing_management_asset,cn_payment_collection,mes_pipeline,doubao_ai_manager,website_cn_icp,cn_vat_report \
   --stop-after-init
 
 # 4. 升级某个模块
@@ -43,6 +44,10 @@ python3 -m odoo -c /etc/odoo/odoo.conf -d cn_test -u website_cn_icp --stop-after
 
 > `filing_management_asset` 依赖 `account_asset`。本仓库自带社区平替 `account_asset`（LGPL-3），
 > 社区版直接安装即可，不需要企业版授权；两者模块技术名一致，已装企业版的环境不会被覆盖。
+>
+> `cn_vat_report` 同理：企业版的增值税申报挂在 `account_reports`（企业版专有）引擎上，社区版装不了；
+> 本模块只用社区版 `account` 的税码、税额行和凭证数据自行取数，不引用企业版任何模块。安装后在
+> 「会计 → 增值税申报」使用（含申报行定义、税种归类两个维护表）。
 
 ## 文档索引
 
@@ -69,6 +74,7 @@ odoo20-cn-addons/
 ├── account_asset/                # 固定资产（企业版平替）
 ├── cn_payment_collection/        # 收款与对账
 ├── l10n_cn_plus/                 # 中国会计增强
+├── cn_vat_report/                # 增值税申报（社区版平替）
 ├── mes_pipeline/                 # 产线 MES
 ├── doubao_ai_manager/            # 对账 + AI 客服
 ├── website_cn_icp/               # 网站备案页脚
@@ -84,6 +90,8 @@ odoo20-cn-addons/
 `l10n_cn_plus` 20.0.1.0.5 补验（2026-12-22，`odoo20` 库）：修「权益法其中项抢金额」（改 `cn_equity_method` 科目标志 + `EQUITY()` 公式）与「终止经营被资产处置收益抢走」（`match_priority`），并造 12 个损益科目 + 13 张 `DEMO-CAS30-*` 凭证覆盖五类：经营利润 182,000.00 → 经营及投资利润 318,000.00 → 持续经营利润总额 298,000.00 → 净利润 388,000.00，其他综合收益 7,000.00 → 综合收益总额 395,000.00，未归类 0.00；与损益类科目原始净额 395,000.00 完全勾稽。
 
 `account_asset` 在定制库上的实施验证：4 个资产类别、12 张资产（原值合计 14,871,800.00）、1,200 期折旧计划，其中 224 期已计提并生成 224 张折旧凭证（累计折旧 2,670,363.99），与 `filing_management_asset` 的备案反查联动正常。
+
+`cn_vat_report` 20.0.1.0.0 实库验证（2026-12-22，`odoo20` 库，期间 2026-12）：造 5 张销项（13% 100,000.00、9% 50,000.00、6% 10,000.00、3% 简易 20,000.00、免税 5,000.00）+ 2 张进项（13% 50,000.00、6% 8,000.00）共 7 张已过账发票，出表结果——销项税额 18,100.00、进项税额 6,980.00、应纳税额 11,120.00、简易计税 600.00、应纳税额合计 / 期末未缴 11,720.00；附表一按 13/9/6/3/免税分档 100,000/50,000/10,000/20,000/5,000，附表二按 13%/6% 分档 50,000/8,000；两条校验（附表一一般计税档税额合计 vs 主表第 11 行、附表二合计 vs 主表第 12 行）差异均为 0.00。留抵场景（上期留抵 20,000.00）：应抵扣合计 26,980.00、实际抵扣 18,100.00、应纳税额 0.00、期末留抵 8,880.00、应纳税额合计 600.00（仅简易部分）。
 
 ## 许可
 
