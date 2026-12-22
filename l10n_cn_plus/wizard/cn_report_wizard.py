@@ -491,8 +491,16 @@ class CnReportWizard(models.TransientModel):
         lines = self._cn_pl_lines()
         account_map = self._cn_pl_account_line_map(lines)
         amounts = self._cn_pl_amounts()
+        accounts = self.env['account.account'].browse(
+            list({key[0] for key in amounts}))
+        # 权益法口径：科目勾了标志，或科目名里带「权益法」
+        equity_acc_ids = {
+            account.id for account in accounts
+            if account.cn_equity_method or '权益法' in (account.name or '')
+        }
         display, weighted = {}, {}
         unclassified = 0.0
+        equity = 0.0
         for (acc_id, line_id), vals in amounts.items():
             dr, cr = (vals[0], vals[1]) if period else (vals[2], vals[3])
             if not dr and not cr:
@@ -502,17 +510,17 @@ class CnReportWizard(models.TransientModel):
                 unclassified += cr - dr
                 continue
             raw = (dr - cr) if line.balance_mode == 'debit' else (cr - dr)
+            signed = -raw if line.sign == 'minus' else raw
             display[line.id] = display.get(line.id, 0.0) + raw
-            weighted[line.id] = weighted.get(line.id, 0.0) + (
-                -raw if line.sign == 'minus' else raw)
+            weighted[line.id] = weighted.get(line.id, 0.0) + signed
+            if acc_id in equity_acc_ids:
+                equity += signed
 
         cat_totals = {}
         for line in lines:
             if line.line_type == 'item' and not line.skip_total:
                 cat_totals[line.category] = cat_totals.get(line.category, 0.0) \
                     + weighted.get(line.id, 0.0)
-        equity = sum(weighted.get(line.id, 0.0)
-                     for line in lines if line.line_type == 'item' and line.equity_method)
 
         by_code = {line.code: weighted.get(line.id, 0.0)
                    for line in lines if line.line_type == 'item'}
