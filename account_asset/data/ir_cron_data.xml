@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="ir_cron_account_asset_post_depreciation" model="ir.cron">
+        <field name="name">固定资产：自动计提到期折旧</field>
+        <field name="model_id" ref="model_account_asset_line"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_post_due_depreciation()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="priority">40</field>
+    </record>
+
+</odoo>

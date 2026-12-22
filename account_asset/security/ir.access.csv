@@ -1,0 +1,16 @@
+id,name,model_id,group_id/id,operation,domain
+account_asset_manager,固定资产：会计管理员,account.asset,account.group_account_manager,crud,
+account_asset_user,固定资产：会计,account.asset,account.group_account_user,crud,
+account_asset_invoice,固定资产：开票,account.asset,account.group_account_invoice,r,
+account_asset_readonly,固定资产：只读,account.asset,account.group_account_readonly,r,
+account_asset_line_manager,折旧明细：会计管理员,account.asset.line,account.group_account_manager,crud,
+account_asset_line_user,折旧明细：会计,account.asset.line,account.group_account_user,crud,
+account_asset_line_invoice,折旧明细：开票,account.asset.line,account.group_account_invoice,r,
+account_asset_line_readonly,折旧明细：只读,account.asset.line,account.group_account_readonly,r,
+account_asset_category_manager,资产类别：会计管理员,account.asset.category,account.group_account_manager,crud,
+account_asset_category_user,资产类别：会计,account.asset.category,account.group_account_user,crud,
+account_asset_category_invoice,资产类别：开票,account.asset.category,account.group_account_invoice,r,
+account_asset_category_readonly,资产类别：只读,account.asset.category,account.group_account_readonly,r,
+account_asset_comp_rule,固定资产：多公司隔离,account.asset,,crud,"[('company_id', 'in', company_ids)]"
+account_asset_line_comp_rule,折旧明细：多公司隔离,account.asset.line,,crud,"[('company_id', 'in', company_ids)]"
+account_asset_category_comp_rule,资产类别：多公司隔离,account.asset.category,,crud,"[('company_id', 'in', company_ids)]"
