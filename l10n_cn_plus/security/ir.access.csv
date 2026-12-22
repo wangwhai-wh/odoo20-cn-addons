@@ -3,3 +3,5 @@ access_cn_period_close,cn.period.close,cn.period.close,l10n_cn_plus.group_cn_acc
 access_cn_period_close_line,cn.period.close.line,cn.period.close.line,l10n_cn_plus.group_cn_accountant,crud,
 access_cn_report_wizard,cn.report.wizard,cn.report.wizard,l10n_cn_plus.group_cn_accountant,crud,
 access_cn_chart_load,cn.chart.load,cn.chart.load,l10n_cn_plus.group_cn_accountant,crud,
+access_cn_pl_line_user,cn.pl.line,cn.pl.line,base.group_user,r,
+access_cn_pl_line,cn.pl.line,cn.pl.line,l10n_cn_plus.group_cn_accountant,crud,
