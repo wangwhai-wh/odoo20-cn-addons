@@ -108,12 +108,22 @@
                                      style="margin:0 0 6px 0;color:#555;font-size:10px;">
                                     编制口径：<t t-out="data['basis']"/>
                                 </div>
+                                <div t-if="data.get('spans')"
+                                     style="margin:0 0 6px 0;color:#555;font-size:10px;">
+                                    比较期间：<t t-out="data['spans']"/>
+                                </div>
                                 <table style="width:100%;border-collapse:collapse;">
                                     <thead>
                                         <tr style="background:#eee;">
-                                            <th style="border:1px solid #000;padding:3px;text-align:left;">项目</th>
-                                            <th style="border:1px solid #000;padding:3px;width:22%;">本期金额</th>
-                                            <th style="border:1px solid #000;padding:3px;width:22%;">本年累计</th>
+                                            <th style="border:1px solid #000;padding:3px;text-align:left;width:24%;">项目</th>
+                                            <th style="border:1px solid #000;padding:3px;">本期金额</th>
+                                            <th t-if="data.get('compare') in ('yoy', 'both')" style="border:1px solid #000;padding:3px;">上年同期</th>
+                                            <th t-if="data.get('compare') in ('yoy', 'both')" style="border:1px solid #000;padding:3px;">同比增减</th>
+                                            <th t-if="data.get('compare') in ('yoy', 'both')" style="border:1px solid #000;padding:3px;">同比 %</th>
+                                            <th t-if="data.get('compare') == 'both'" style="border:1px solid #000;padding:3px;">上期金额</th>
+                                            <th t-if="data.get('compare') == 'both'" style="border:1px solid #000;padding:3px;">环比增减</th>
+                                            <th t-if="data.get('compare') == 'both'" style="border:1px solid #000;padding:3px;">环比 %</th>
+                                            <th style="border:1px solid #000;padding:3px;">本年累计</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -121,6 +131,12 @@
                                             t-att-style="'font-weight:bold;background:#f6f6f6;' if (row.get('bold') or row['kind'] in ('sub_operating', 'sub_pretax', 'sub_net')) else ''">
                                             <td style="border:1px solid #000;padding:3px;"><t t-out="row['label']"/></td>
                                             <td style="border:1px solid #000;padding:3px;text-align:right;"><t t-out="row['period']"/></td>
+                                            <td t-if="data.get('compare') in ('yoy', 'both')" style="border:1px solid #000;padding:3px;text-align:right;"><t t-out="row.get('yoy') or '—'"/></td>
+                                            <td t-if="data.get('compare') in ('yoy', 'both')" style="border:1px solid #000;padding:3px;text-align:right;"><t t-out="row.get('yoy_diff') or '—'"/></td>
+                                            <td t-if="data.get('compare') in ('yoy', 'both')" style="border:1px solid #000;padding:3px;text-align:right;"><t t-out="row.get('yoy_pct') or '—'"/></td>
+                                            <td t-if="data.get('compare') == 'both'" style="border:1px solid #000;padding:3px;text-align:right;"><t t-out="row.get('prev') or '—'"/></td>
+                                            <td t-if="data.get('compare') == 'both'" style="border:1px solid #000;padding:3px;text-align:right;"><t t-out="row.get('prev_diff') or '—'"/></td>
+                                            <td t-if="data.get('compare') == 'both'" style="border:1px solid #000;padding:3px;text-align:right;"><t t-out="row.get('prev_pct') or '—'"/></td>
                                             <td style="border:1px solid #000;padding:3px;text-align:right;"><t t-out="row['ytd']"/></td>
                                         </tr>
                                     </tbody>
@@ -143,6 +159,26 @@
             <field name="report_type">qweb-pdf</field>
             <field name="report_name">l10n_cn_plus.report_cn_statement</field>
             <field name="paperformat_id" ref="paperformat_cn_portrait"/>
+        </record>
+        <record id="paperformat_cn_landscape" model="report.paperformat">
+            <field name="name">CN Statement A4 Landscape</field>
+            <field name="default" eval="False"/>
+            <field name="format">A4</field>
+            <field name="orientation">Landscape</field>
+            <field name="margin_top">8</field>
+            <field name="margin_bottom">8</field>
+            <field name="margin_left">8</field>
+            <field name="margin_right">8</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">0</field>
+        </record>
+
+        <record id="action_report_cn_statement_wide" model="ir.actions.report">
+            <field name="name">中国利润表（含同比环比）</field>
+            <field name="model">cn.report.wizard</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">l10n_cn_plus.report_cn_statement</field>
+            <field name="paperformat_id" ref="paperformat_cn_landscape"/>
         </record>
     </data>
 </odoo>
