@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_cn_wms_root" name="盘点与不良品"
+              parent="stock.menu_stock_root" sequence="55"/>
+
+    <menuitem id="menu_cn_count_plan" name="盘点计划"
+              parent="menu_cn_wms_root" action="action_cn_count_plan" sequence="10"/>
+    <menuitem id="menu_cn_count_line" name="盘点差异分析"
+              parent="menu_cn_wms_root" action="action_cn_count_line" sequence="20"/>
+
+    <menuitem id="menu_cn_quality_transfer" name="不良品转库"
+              parent="menu_cn_wms_root" action="action_cn_quality_transfer" sequence="30"/>
+    <menuitem id="menu_cn_vendor_return" name="不合格品退供应商"
+              parent="menu_cn_wms_root" action="action_cn_vendor_return" sequence="40"/>
+
+    <menuitem id="menu_cn_scrap" name="报废单"
+              parent="menu_cn_wms_root" action="action_cn_scrap" sequence="50"/>
+    <menuitem id="menu_cn_scrap_pivot" name="报废追踪"
+              parent="menu_cn_wms_root" action="action_cn_scrap_pivot" sequence="60"/>
+    <menuitem id="menu_cn_scrap_graph" name="报废趋势"
+              parent="menu_cn_wms_root" action="action_cn_scrap_graph" sequence="70"/>
+</odoo>
