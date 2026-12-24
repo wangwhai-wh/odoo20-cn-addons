@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+access_session_manager,cn.wechat.login.session.manager,cn.wechat.login.session,group_wechat_login_manager,crud,
+access_log_manager,cn.wechat.binding.log.manager,cn.wechat.binding.log,group_wechat_login_manager,crud,
