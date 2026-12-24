@@ -33,6 +33,21 @@ class MesOrder(models.Model):
     production_picking_id = fields.Many2one('stock.picking', string='完工入库单',
                                              readonly=True, copy=False)
 
+    # ---------- 料：成品批次 + 投入批次（追溯的物理单位） ----------
+    lot_id = fields.Many2one('mes.material.lot', string='成品批次', tracking=True,
+                             help='这张工单产出的是哪一批，过站记录会带上该批次')
+    lot_name = fields.Char(related='lot_id.name', string='批次号', store=True)
+    material_lot_ids = fields.Many2many(
+        'mes.material.lot', 'mes_order_material_lot_rel', 'order_id', 'lot_id',
+        string='投入批次', help='本工单使用的原材料/外购件批次，用于正向追溯到成品')
+    lot_count = fields.Integer(string='投入批次数', compute='_compute_lot_count')
+
+    # ---------- 法：工艺版本快照 + 首件确认 ----------
+    guide_snapshot_ids = fields.One2many('mes.order.guide', 'order_id', string='工艺版本快照')
+    guide_snapshot_count = fields.Integer(string='快照工序数', compute='_compute_snapshot_count')
+    first_piece_ids = fields.One2many('mes.first.piece', 'order_id', string='首件确认')
+    first_piece_count = fields.Integer(string='首件确认数', compute='_compute_snapshot_count')
+
     @api.depends('line_ids.state', 'line_ids.process_id', 'line_ids.sequence')
     def _compute_progress(self):
         for order in self:
@@ -47,6 +62,15 @@ class MesOrder(models.Model):
             pending = order.line_ids.filtered(lambda l: l.state == 'pending').sorted('sequence')
             order.current_process_id = pending[0].process_id if pending else False
 
+    def _compute_lot_count(self):
+        for order in self:
+            order.lot_count = len(order.material_lot_ids)
+
+    def _compute_snapshot_count(self):
+        for order in self:
+            order.guide_snapshot_count = len(order.guide_snapshot_ids)
+            order.first_piece_count = len(order.first_piece_ids)
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
@@ -55,7 +79,7 @@ class MesOrder(models.Model):
         return super().create(vals_list)
 
     def action_start(self):
-        """开工：按已启用工序的顺序生成流转明细（27 道）。"""
+        """开工：按已启用工序的顺序生成流转明细（27 道），并快照当时的工艺版本。"""
         for order in self:
             if order.state != 'draft':
                 raise UserError('只有草稿状态的订单可以开工。')
@@ -68,7 +92,53 @@ class MesOrder(models.Model):
                     'sequence': process.sequence,
                 }) for process in processes]
             order.write({'state': 'in_progress', 'start_date': fields.Datetime.now()})
+            order._snapshot_guides()
         return True
+
+    def _snapshot_guides(self):
+        """法：把开工这一刻在用的工艺指南版本固化下来，之后改 SOP 不影响历史举证。"""
+        for order in self:
+            if order.guide_snapshot_ids:
+                continue
+            vals = []
+            for process in order.line_ids.sorted('sequence').mapped('process_id'):
+                guide = process.sudo()._published_guide()
+                if not guide:
+                    continue
+                vals.append((0, 0, {
+                    'process_id': process.id,
+                    'sequence': process.sequence,
+                    'guide_id': guide.id,
+                    'guide_name': guide.name,
+                    'version': guide.version,
+                    'published_date': guide.published_date,
+                    'require_ack': guide.require_ack,
+                }))
+            if vals:
+                order.guide_snapshot_ids = vals
+
+    def action_open_first_piece(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': '首件确认',
+            'res_model': 'mes.first.piece',
+            'view_mode': 'list,form',
+            'domain': [('order_id', '=', self.id)],
+            'context': {'default_order_id': self.id},
+        }
+
+    def action_trace(self):
+        """信：按批次正反向追溯本工单"""
+        self.ensure_one()
+        lots = self.lot_id | self.material_lot_ids
+        return {
+            'type': 'ir.actions.act_window',
+            'name': '本工单的批次追溯',
+            'res_model': 'mes.material.lot',
+            'view_mode': 'list,form',
+            'domain': [('id', 'in', lots.ids)],
+        }
 
     def action_cancel(self):
         self.write({'state': 'cancelled'})
