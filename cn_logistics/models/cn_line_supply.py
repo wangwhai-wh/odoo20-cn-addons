@@ -33,6 +33,7 @@ class CnLineSupply(models.Model):
         ('delivering', '配送中'),
         ('delivered', '已送达'),
         ('received', '已签收'),
+        ('returned', '已退回线边'),
         ('cancel', '已取消'),
     ], string='状态', default='draft', tracking=True, copy=False)
     picking_id = fields.Many2one('stock.picking', string='配送出库单', readonly=True, copy=False)
@@ -191,16 +192,64 @@ class CnLineSupply(models.Model):
         self.message_post(body='%s 已在岗位签收。' % (self.receiver_id.name or '岗位'))
         return True
 
+    def action_return(self):
+        """已送达但岗位不收：从线边库位反向调拨回发料库位，账实同步回冲"""
+        self.ensure_one()
+        if self.state != 'delivered':
+            raise UserError('只有「已送达」的配送单可以退回线边。')
+        pt = self.env.ref('cn_logistics.pt_line_issue', raise_if_not_found=False)
+        if not pt:
+            raise UserError('未找到「线边配送」作业类型，请升级 cn_logistics。')
+        moves = [(0, 0, {
+            'product_id': line.product_id.id,
+            'product_uom_qty': line.issued_qty,
+            'location_id': self.dest_location_id.id,
+            'location_dest_id': self.source_location_id.id,
+            'description_picking': '退回线边 %s' % self.name,
+        }) for line in self.line_ids if line.issued_qty > 0]
+        picking = self.env['stock.picking'].create({
+            'picking_type_id': pt.id,
+            'location_id': self.dest_location_id.id,
+            'location_dest_id': self.source_location_id.id,
+            'origin': '退回 %s' % self.name,
+            'move_ids': moves,
+        })
+        if picking.name in (False, '/', 'New') and pt.sequence_id:
+            picking.name = pt.sequence_id.next_by_id()
+        picking.action_confirm()
+        picking.action_assign()
+        for move in picking.move_ids:
+            if move.move_line_ids:
+                move.move_line_ids.write({'quantity': move.product_uom_qty, 'picked': True})
+            else:
+                self.env['stock.move.line'].create({
+                    'move_id': move.id,
+                    'product_id': move.product_id.id,
+                    'location_id': move.location_id.id,
+                    'location_dest_id': move.location_dest_id.id,
+                    'quantity': move.product_uom_qty,
+                    'picked': True,
+                    'company_id': move.company_id.id,
+                })
+            move.picked = True
+        picking.with_context(skip_backorder=True, skip_sms=True).button_validate()
+        self.write({'state': 'returned'})
+        self.message_post(body='岗位未收，已按原路退回 %s（退回单 %s），线边库存回冲。' % (
+            self.source_location_id.display_name, picking.name))
+        return True
+
     def action_cancel(self):
         for rec in self:
-            if rec.state in ('received',):
+            if rec.state == 'received':
                 raise UserError('已签收的配送单不能取消。')
+            if rec.state == 'delivered':
+                raise UserError('物料已配送到线边，取消会造成账实不符：请先点「退回线边」冲回库存，再取消。')
             rec.state = 'cancel'
 
     def action_reset_draft(self):
         for rec in self:
-            if rec.picking_id and rec.picking_id.state == 'done':
-                raise UserError('已生成出库的配送单不能重置为草稿。')
+            if rec.state in ('delivered', 'received'):
+                raise UserError('已送达或已签收的配送单不能重置为草稿。')
             rec.state = 'draft'
 
 
