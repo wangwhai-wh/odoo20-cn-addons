@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mes_workstation_form_logistics" model="ir.ui.view">
+        <field name="name">mes.workstation.form.logistics</field>
+        <field name="model">mes.workstation</field>
+        <field name="inherit_id" ref="mes_pipeline.view_mes_workstation_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="物流与线边库位">
+                    <group>
+                        <field name="location_id" options="{'no_create': True}"/>
+                        <button name="action_open_line_location" type="object"
+                                string="查看库位" class="btn-link"
+                                invisible="not location_id"/>
+                    </group>
+                    <group>
+                        <field name="default_source_location_id" options="{'no_create': True}"/>
+                        <field name="receiver_id"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_mes_workstation_list_logistics" model="ir.ui.view">
+        <field name="name">mes.workstation.list.logistics</field>
+        <field name="model">mes.workstation</field>
+        <field name="inherit_id" ref="mes_pipeline.view_mes_workstation_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="location_id"/>
+                <field name="default_source_location_id"/>
+                <field name="receiver_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
