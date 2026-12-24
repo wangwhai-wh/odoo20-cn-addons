@@ -20,6 +20,8 @@ class MesScanLog(models.Model):
     message = fields.Char(string='系统提示')
     qty_ok = fields.Float(string='合格数', default=0.0)
     qty_ng = fields.Float(string='不合格数', default=0.0)
+    lot_id = fields.Many2one('mes.material.lot', string='成品批次',
+                             related='order_id.lot_id', store=True, readonly=True)
 
     @api.model
     def _log(self, barcode, result, message, order=None, process=None, workstation=None, qty_ok=0.0, qty_ng=0.0):
