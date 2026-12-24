@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_users_form_wechat" model="ir.ui.view">
+        <field name="name">res.users.form.wechat.binding</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="微信/企业微信" name="wechat_binding">
+                    <group>
+                        <group string="微信">
+                            <field name="wechat_state" widget="badge"
+                                   decoration-success="wechat_bound"
+                                   decoration-muted="not wechat_bound"/>
+                            <div colspan="2" class="o_row" name="wechat_action_row">
+                                <button name="action_open_bind_wechat" type="object" string="扫码绑定微信"
+                                        class="btn-primary" invisible="wechat_bound"/>
+                                <button name="action_unbind_wechat" type="object" string="解除绑定"
+                                        class="btn-outline-danger" invisible="not wechat_bound"
+                                        confirm="确定解除该账号的微信绑定？解绑后不能再扫码登录。"/>
+                            </div>
+                            <field name="wechat_nickname" readonly="1" invisible="not wechat_bound"/>
+                            <field name="wechat_openid_masked" readonly="1" invisible="not wechat_bound"/>
+                            <field name="wechat_bound_at" readonly="1" invisible="not wechat_bound"/>
+                        </group>
+                        <group string="企业微信">
+                            <field name="wecom_state" widget="badge"
+                                   decoration-success="wecom_bound"
+                                   decoration-muted="not wecom_bound"/>
+                            <div colspan="2" class="o_row" name="wecom_action_row">
+                                <button name="action_open_bind_wecom" type="object" string="扫码绑定企业微信"
+                                        class="btn-primary" invisible="wecom_bound"/>
+                                <button name="action_unbind_wecom" type="object" string="解除绑定"
+                                        class="btn-outline-danger" invisible="not wecom_bound"
+                                        confirm="确定解除该账号的企业微信绑定？解绑后不能再扫码登录。"/>
+                            </div>
+                            <field name="wecom_name" readonly="1" invisible="not wecom_bound"/>
+                            <field name="wecom_userid_masked" readonly="1" invisible="not wecom_bound"/>
+                            <field name="wecom_bound_at" readonly="1" invisible="not wecom_bound"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="wechat_login_allowed"/>
+                    </group>
+                    <div class="text-muted mt8" style="max-width:720px;line-height:1.7">
+                        绑定只作用于<b>当前登录账号</b>：点「扫码绑定」，用手机扫码确认后自动回到本页，
+                        状态变为「已绑定」。之后退出登录，在登录页用<b>扫码登录</b>即可免密码进入。
+                        要换一个微信/企业微信，先点「解除绑定」，解绑后再「扫码绑定」；
+                        已绑定时不会再出「扫码绑定」按钮，避免在旧绑定没清掉的情况下叠加新身份。
+                        一种身份只能绑一个账号，绑到别人名下会被拒绝并提示具体账号。
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
