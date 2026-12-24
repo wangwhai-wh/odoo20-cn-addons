@@ -1,4 +1,15 @@
 # 变更记录
+## 2026-12-24 · v1.7.0 仓库拆分：来料仓 / 半成品仓 / 成品仓（cn_warehouse 20.0.1.0.0）
+- 新增 `cn_warehouse` 20.0.1.0.0（LGPL-3，depends base/stock/mrp）：安装即在原 WH 之外铺出三个自有仓库，各自带独立存放库位，一个 WH 混放原材料/半成品/成品的问题就此拆开。
+- 来料仓（RM）**两步收货**：供应商 → `来料仓/收货待检` →（`来料仓：来料入库` 作业）→ `来料仓/来料入库`；账上把「在检」与「可用」分成两个库位。
+- 半成品仓（SFG）一步收货，存放库位 `半成品仓/半成品存放`；成品仓（FG）一步收货，存放库位 `成品仓/成品存放`，发货从成品存放出库。
+- 三仓各保留 Odoo 原生四类作业类型并统一加中文前缀（`来料仓：收货 / 来料入库 / 内部调拨 / 发货 / 生产入库`，半成品仓、成品仓同构）；一步收发用不到的 Pick / Pack / Quality Control / Cross Dock / Pick Components / Store Finished Product 安装后自动停用，作业看板只剩 17 个活跃类型。
+- 库位通过 `ir.model.data._update_xmlids()` 固定外部标识：`cn_warehouse.loc_rm_stock`（来料入库）、`loc_rm_input`（收货待检）、`loc_sfg_stock`（半成品存放）、`loc_fg_stock`（成品存放），仓库与作业类型也各有 `wh_*` / `pt_*`；`sync_layout(env)` 幂等，可反复执行对齐名称与落位。
+- 实现坑位记一笔：改名必须 `with_context(active_test=False)` 检索库位——Odoo 建仓时会把 Quality Control / Pre-Production 等中间库位默认归档，`child_ids` 在 active_test 下直接过滤掉，导致改名静默失效。
+- `mes_pipeline` 升 20.0.3.1.0（depends 追加 cn_warehouse）：MES 完工入库优先取 `cn_warehouse.pt_fg_manuf`，成品落 `成品仓/成品存放`；按 BOM 倒扣原材料改从 `来料仓/来料入库` 扣；`env.ref(..., raise_if_not_found=False)` 取不到时回落旧逻辑（WH/Stock），不影响未装新模块的库。
+- 实库验证（`odoo20`）：铝棒 6061 收货 200kg → 待检 200kg → 来料检合格转 180kg 入来料入库（20kg 留检）→ 毛坯 FB-100 80 件入半成品仓 → MES 工单 MO2026120013 完工 60 件 FA-100（BOM 1 件耗 2kg）→ 成品入成品仓并从 来料仓/来料入库 倒扣 120kg。结存：待检 20.00、来料入库 60.00、半成品 80.00、成品 60.00；按库位汇总 320.00、预留 20.00；完工拣货单 `FG/MO/00001` 状态 done，两条移动方向正确。
+- 边界：跨仓搬运走各仓「内部调拨」，未建固定拉式路线；`mes.material.location` 仍是文本字段未关联 `stock.location`；原 WH 及其历史库存（FA-100 100 件）保留未清理。
+
 
 ## 2026-12-24 · v1.6.2 利润表比较列细化
 
