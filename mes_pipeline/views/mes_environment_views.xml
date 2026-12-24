@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_mes_environment_list" model="ir.ui.view">
+            <field name="name">mes.environment.log.list</field>
+            <field name="model">mes.environment.log</field>
+            <field name="arch" type="xml">
+                <list string="生产环境记录"
+                      decoration-danger="is_abnormal"
+                      decoration-success="not is_abnormal">
+                    <field name="log_date"/>
+                    <field name="shift"/>
+                    <field name="workshop"/>
+                    <field name="workstation_id" optional="show"/>
+                    <field name="temperature"/>
+                    <field name="humidity"/>
+                    <field name="cleanliness"/>
+                    <field name="illuminance" optional="hide"/>
+                    <field name="noise" optional="hide"/>
+                    <field name="is_abnormal" widget="boolean_toggle" optional="show"/>
+                    <field name="recorder_id" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_mes_environment_form" model="ir.ui.view">
+            <field name="name">mes.environment.log.form</field>
+            <field name="model">mes.environment.log</field>
+            <field name="arch" type="xml">
+                <form string="生产环境记录">
+                    <sheet>
+                        <div class="oe_title">
+                            <h1><field name="name" readonly="1"/></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="log_date"/>
+                                <field name="shift"/>
+                                <field name="workshop"/>
+                                <field name="workstation_id"/>
+                                <field name="recorder_id"/>
+                            </group>
+                            <group string="控制限">
+                                <field name="temp_min"/>
+                                <field name="temp_max"/>
+                                <field name="humidity_min"/>
+                                <field name="humidity_max"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group string="实测值">
+                                <field name="temperature"/>
+                                <field name="humidity"/>
+                                <field name="cleanliness"/>
+                                <field name="illuminance"/>
+                                <field name="noise"/>
+                            </group>
+                            <group>
+                                <field name="is_abnormal" widget="boolean_toggle"/>
+                                <field name="note" placeholder="超限处理措施…"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_mes_environment_search" model="ir.ui.view">
+            <field name="name">mes.environment.log.search</field>
+            <field name="model">mes.environment.log</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="workshop"/>
+                    <filter name="f_abnormal" string="超限记录" domain="[('is_abnormal','=',True)]"/>
+                    <filter name="f_today" string="今天" domain="[('log_date','=', context_today().strftime('%Y-%m-%d'))]"/>
+                    <group>
+                        <filter name="g_date" string="日期" context="{'group_by': 'log_date'}"/>
+                        <filter name="g_workshop" string="车间" context="{'group_by': 'workshop'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_mes_environment" model="ir.actions.act_window">
+            <field name="name">生产环境记录</field>
+            <field name="res_model">mes.environment.log</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">记录车间温湿度、洁净度、照度与噪声</p>
+            </field>
+        </record>
+
+    </data>
+</odoo>
