@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cn_count_plan_list" model="ir.ui.view">
+        <field name="name">cn.stock.count.plan.list</field>
+        <field name="model">cn.stock.count.plan</field>
+        <field name="arch" type="xml">
+            <list string="盘点计划" decoration-danger="diff_count &gt; 0" decoration-muted="state == 'cancel'">
+                <field name="name"/>
+                <field name="count_type"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="counter_id"/>
+                <field name="reviewer_id"/>
+                <field name="line_count"/>
+                <field name="diff_count"/>
+                <field name="diff_amount" sum="差异金额合计"/>
+                <field name="review_date" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-warning="state == 'review'" decoration-info="state == 'counting'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cn_count_plan_form" model="ir.ui.view">
+        <field name="name">cn.stock.count.plan.form</field>
+        <field name="model">cn.stock.count.plan</field>
+        <field name="arch" type="xml">
+            <form string="盘点单">
+                <header>
+                    <button name="action_generate_lines" string="生成盘点明细" type="object"
+                            class="btn-primary" invisible="state not in ('draft', 'counting')"/>
+                    <button name="action_submit_review" string="提交复核" type="object"
+                            class="btn-primary" invisible="state not in ('counting', 'recheck')"/>
+                    <button name="action_approve" string="复核通过并调账" type="object"
+                            class="btn-primary" invisible="state != 'review'"/>
+                    <button name="action_reject" string="复核退回重盘" type="object"
+                            invisible="state != 'review'"/>
+                    <button name="action_reset_draft" string="重置草稿" type="object"
+                            invisible="state in ('draft', 'done', 'cancel')"/>
+                    <button name="action_cancel" string="取消" type="object"
+                            invisible="state in ('done', 'cancel')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,counting,review,recheck,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="count_type"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="warehouse_ids" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="counter_id"/>
+                            <field name="reviewer_id"/>
+                            <field name="review_date"/>
+                            <field name="line_count"/>
+                            <field name="diff_count"/>
+                            <field name="diff_amount"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="location_ids" widget="many2many_tags"
+                               placeholder="留空 = 所选仓库下全部内部库位"/>
+                    </group>
+                    <notebook>
+                        <page string="盘点明细" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="location_id"/>
+                                    <field name="product_id"/>
+                                    <field name="lot_id" optional="show"/>
+                                    <field name="uom_id" optional="hide"/>
+                                    <field name="theoretical_qty"/>
+                                    <field name="counted_qty"/>
+                                    <field name="diff_qty"/>
+                                    <field name="diff_reason"/>
+                                    <field name="review_qty"/>
+                                    <field name="review_diff_qty" optional="show"/>
+                                    <field name="diff_amount" optional="show"/>
+                                    <field name="remark"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="说明" name="note">
+                            <field name="note" placeholder="盘点范围说明、抽盘比例、异常情况等"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cn_count_plan_search" model="ir.ui.view">
+        <field name="name">cn.stock.count.plan.search</field>
+        <field name="model">cn.stock.count.plan</field>
+        <field name="arch" type="xml">
+            <search string="盘点计划">
+                <field name="name"/>
+                <field name="counter_id"/>
+                <field name="reviewer_id"/>
+                <filter name="f_monthly" string="月度" domain="[('count_type', '=', 'monthly')]"/>
+                <filter name="f_quarterly" string="季度" domain="[('count_type', '=', 'quarterly')]"/>
+                <filter name="f_half" string="半年" domain="[('count_type', '=', 'half_year')]"/>
+                <separator/>
+                <filter name="f_todo" string="待处理" domain="[('state', 'in', ('counting', 'review', 'recheck'))]"/>
+                <filter name="f_diff" string="有差异" domain="[('diff_count', '&gt;', 0)]"/>
+                <separator/>
+                <filter name="f_my_review" string="待我复核"
+                        domain="[('state', '=', 'review'), ('reviewer_id', '=', uid)]"/>
+                <separator/>
+                <filter name="g_type" string="盘点类型" context="{'group_by': 'count_type'}"/>
+                <filter name="g_state" string="状态" context="{'group_by': 'state'}"/>
+                <filter name="g_counter" string="盘点人" context="{'group_by': 'counter_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_cn_count_line_pivot" model="ir.ui.view">
+        <field name="name">cn.stock.count.line.pivot</field>
+        <field name="model">cn.stock.count.line</field>
+        <field name="arch" type="xml">
+            <pivot string="盘点差异分析">
+                <field name="plan_id" type="row"/>
+                <field name="location_id" type="row"/>
+                <field name="product_id" type="row"/>
+                <field name="diff_reason" type="col"/>
+                <field name="theoretical_qty" type="measure"/>
+                <field name="counted_qty" type="measure"/>
+                <field name="diff_qty" type="measure"/>
+                <field name="diff_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_cn_count_line_list" model="ir.ui.view">
+        <field name="name">cn.stock.count.line.list</field>
+        <field name="model">cn.stock.count.line</field>
+        <field name="arch" type="xml">
+            <list string="盘点明细" decoration-danger="diff_qty &lt; 0" decoration-success="diff_qty &gt; 0">
+                <field name="plan_id"/>
+                <field name="location_id"/>
+                <field name="product_id"/>
+                <field name="lot_id" optional="hide"/>
+                <field name="theoretical_qty"/>
+                <field name="counted_qty"/>
+                <field name="diff_qty"/>
+                <field name="diff_reason"/>
+                <field name="review_qty"/>
+                <field name="review_diff_qty"/>
+                <field name="diff_amount"/>
+                <field name="remark"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cn_count_line_search" model="ir.ui.view">
+        <field name="name">cn.stock.count.line.search</field>
+        <field name="model">cn.stock.count.line</field>
+        <field name="arch" type="xml">
+            <search string="盘点明细">
+                <field name="plan_id"/>
+                <field name="product_id"/>
+                <field name="location_id"/>
+                <filter name="f_diff" string="仅差异行" domain="[('diff_qty', '!=', 0)]"/>
+                <separator/>
+                <filter name="g_reason" string="差异原因" context="{'group_by': 'diff_reason'}"/>
+                <filter name="g_location" string="库位" context="{'group_by': 'location_id'}"/>
+                <filter name="g_product" string="产品" context="{'group_by': 'product_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cn_count_plan" model="ir.actions.act_window">
+        <field name="name">盘点计划</field>
+        <field name="res_model">cn.stock.count.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">新建一张盘点单</p>
+            <p>选盘点类型（月/季/半年）与仓库，生成账面明细后录入实盘数，提交复核；复核通过才落库存调整。</p>
+        </field>
+    </record>
+
+    <record id="action_cn_count_line" model="ir.actions.act_window">
+        <field name="name">盘点差异分析</field>
+        <field name="res_model">cn.stock.count.line</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="domain">[('plan_id.state', '!=', 'cancel')]</field>
+        <field name="search_view_id" ref="view_cn_count_line_search"/>
+    </record>
+</odoo>
