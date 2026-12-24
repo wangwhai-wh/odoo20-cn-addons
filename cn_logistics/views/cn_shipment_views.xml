@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cn_shipment_list" model="ir.ui.view">
+        <field name="name">cn.shipment.list</field>
+        <field name="model">cn.shipment</field>
+        <field name="arch" type="xml">
+            <list string="成品发货登记" decoration-muted="state == 'cancel'"
+                  decoration-info="state == 'shipped'" decoration-success="state == 'received'">
+                <field name="name"/>
+                <field name="sale_id"/>
+                <field name="partner_id"/>
+                <field name="picking_id"/>
+                <field name="carrier_name"/>
+                <field name="tracking_no"/>
+                <field name="vehicle_no" optional="hide"/>
+                <field name="package_count" sum="件数"/>
+                <field name="gross_weight" sum="毛重"/>
+                <field name="ship_date"/>
+                <field name="receiver_name" optional="show"/>
+                <field name="sign_result" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'received'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cn_shipment_form" model="ir.ui.view">
+        <field name="name">cn.shipment.form</field>
+        <field name="model">cn.shipment</field>
+        <field name="arch" type="xml">
+            <form string="成品发货登记">
+                <header>
+                    <button name="action_create_picking" type="object" string="生成/关联出库单"
+                            class="btn-primary" invisible="state != 'draft' or picking_id"/>
+                    <button name="action_ship" type="object" string="确认发货"
+                            class="btn-primary" invisible="state != 'draft'"
+                            confirm="确认发货？将完成成品出库并登记物流留痕。"/>
+                    <button name="action_receive" type="object" string="登记签收"
+                            class="btn-primary" invisible="state != 'shipped'"/>
+                    <button name="action_cancel" type="object" string="取消"
+                            invisible="state in ('received','cancel')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,shipped,received"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="销售与出库">
+                            <field name="sale_id" options="{'no_create': True}"/>
+                            <field name="partner_id"/>
+                            <field name="warehouse_id" options="{'no_create': True}"/>
+                            <field name="picking_id"/>
+                            <field name="ship_date"/>
+                        </group>
+                        <group string="物流信息">
+                            <field name="carrier_name" placeholder="顺丰/德邦/自送…"/>
+                            <field name="tracking_no"/>
+                            <field name="vehicle_no"/>
+                            <field name="driver_name"/>
+                            <field name="driver_phone" widget="phone"/>
+                            <field name="package_count"/>
+                            <field name="gross_weight"/>
+                        </group>
+                    </group>
+                    <group string="客户签收留痕">
+                        <group>
+                            <field name="receiver_name"/>
+                            <field name="receiver_phone" widget="phone"/>
+                            <field name="receive_date"/>
+                        </group>
+                        <group>
+                            <field name="sign_result"/>
+                            <field name="sign_note"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="备注" name="note">
+                            <field name="note" placeholder="装车要求、随货单据、异常说明等"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cn_shipment_search" model="ir.ui.view">
+        <field name="name">cn.shipment.search</field>
+        <field name="model">cn.shipment</field>
+        <field name="arch" type="xml">
+            <search string="成品发货登记">
+                <field name="name"/>
+                <field name="sale_id"/>
+                <field name="partner_id"/>
+                <field name="picking_id"/>
+                <field name="tracking_no"/>
+                <field name="carrier_name"/>
+                <filter name="f_draft" string="草稿" domain="[('state','=','draft')]"/>
+                <filter name="f_shipped" string="在途（已发货未签收）" domain="[('state','=','shipped')]"/>
+                <filter name="f_received" string="已签收" domain="[('state','=','received')]"/>
+                <separator/>
+                <filter name="f_abnormal" string="签收异常" domain="[('sign_result','in',('partial','rejected'))]"/>  
+                    <filter name="g_partner" string="按客户" context="{'group_by':'partner_id'}"/>
+                    <filter name="g_carrier" string="按承运商" context="{'group_by':'carrier_name'}"/>
+                    <filter name="g_state" string="按状态" context="{'group_by':'state'}"/>
+                    <filter name="g_month" string="按发货月" context="{'group_by':'ship_date:month'}"/>
+                </search>
+        </field>
+    </record>
+
+    <record id="view_cn_shipment_pivot" model="ir.ui.view">
+        <field name="name">cn.shipment.pivot</field>
+        <field name="model">cn.shipment</field>
+        <field name="arch" type="xml">
+            <pivot string="发货留痕分析" sample="1">
+                <field name="partner_id" type="row"/>
+                <field name="carrier_name" type="col"/>
+                <field name="package_count" type="measure"/>
+                <field name="gross_weight" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_cn_shipment" model="ir.actions.act_window">
+        <field name="name">成品发货登记</field>
+        <field name="res_model">cn.shipment</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="search_view_id" ref="view_cn_shipment_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">还没有发货登记</p>
+            <p>选择销售订单，生成成品出库单，确认发货并登记承运商、运单号、车牌与签收留痕。</p>
+        </field>
+    </record>
+</odoo>
+
