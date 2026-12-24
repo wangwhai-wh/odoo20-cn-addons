@@ -1,0 +1,97 @@
+<odoo>
+
+    <record id="view_cn_seo_keyword_list" model="ir.ui.view">
+        <field name="name">cn.seo.keyword.list</field>
+        <field name="model">cn.seo.keyword</field>
+        <field name="arch" type="xml">
+            <list string="关键词库" editable="bottom">
+                <field name="priority" widget="badge"
+                       decoration-danger="priority == '1'" decoration-warning="priority == '2'"/>
+                <field name="name"/>
+                <field name="intent"/>
+                <field name="page_count"/>
+                <field name="title_hits"/>
+                <field name="coverage_rate" widget="progressbar"/>
+                <field name="exposure_level" widget="badge"
+                       decoration-success="exposure_level == 'good'"
+                       decoration-warning="exposure_level == 'partial'"
+                       decoration-danger="exposure_level == 'none'"/>
+                <field name="monthly_volume" optional="show"/>
+                <field name="ai_target" optional="show"/>
+                <field name="website_id" groups="website.group_multi_website" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cn_seo_keyword_form" model="ir.ui.view">
+        <field name="name">cn.seo.keyword.form</field>
+        <field name="model">cn.seo.keyword</field>
+        <field name="arch" type="xml">
+            <form string="关键词">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_pages" type="object" class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="page_count" widget="statinfo" string="覆盖页面"/>
+                        </button>
+                        <button name="action_bind_pages_by_name" type="object" class="oe_stat_button"
+                                icon="fa-link" string="按标题自动挂页"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="website_id" groups="website.group_multi_website"/>
+                            <field name="intent"/>
+                            <field name="priority"/>
+                        </group>
+                        <group>
+                            <field name="monthly_volume"/>
+                            <field name="ai_target"/>
+                            <field name="active"/>
+                            <field name="coverage_rate" widget="progressbar"/>
+                            <field name="exposure_level"/>
+                        </group>
+                    </group>
+                    <group string="目标页面">
+                        <field name="page_ids" nolabel="1" colspan="2"
+                               options="{'no_create': True}">
+                            <list>
+                                <field name="name"/>
+                                <field name="url"/>
+                                <field name="seo_score"/>
+                                <field name="website_meta_title"/>
+                            </list>
+                        </field>
+                    </group>
+                    <field name="note" placeholder="备注：这个词的落地思路"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+        <record id="view_cn_seo_keyword_search" model="ir.ui.view">
+        <field name="name">cn.seo.keyword.search</field>
+        <field name="model">cn.seo.keyword</field>
+        <field name="arch" type="xml">
+            <search string="关键词">
+                <field name="name"/>
+                <field name="page_ids"/>
+                <filter name="filter_high" string="高优先级" domain="[('priority','=','1')]"/>
+                <filter name="filter_ai" string="面向生成式引擎" domain="[('ai_target','=',True)]"/>
+    <filter name="group_intent" string="按意图" context="{'group_by': 'intent'}"/>
+    <filter name="group_priority" string="按优先级" context="{'group_by': 'priority'}"/>
+
+            </search>
+        </field>
+    </record>
+<record id="action_cn_seo_keyword" model="ir.actions.act_window">
+        <field name="name">关键词库</field>
+        <field name="res_model">cn.seo.keyword</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">还没有关键词</p>
+            <p>先录入要抢的词（品牌词 / 品类词 / 问答词），再挂到具体页面；覆盖率会自动算。</p>
+        </field>
+    </record>
+
+</odoo>
+
