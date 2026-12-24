@@ -40,10 +40,13 @@
                             confirm="确认按明细数量从发料库位配送到工位线边？库存将即时扣减。"/>
                     <button name="action_receive" type="object" string="岗位签收"
                             class="btn-primary" invisible="state != 'delivered'"/>
+                    <button name="action_return" type="object" string="退回线边"
+                            invisible="state != 'delivered'"
+                            confirm="岗位未收，确认按原路退回发料库位？线边库存将回冲。"/>
                     <button name="action_reset_draft" type="object" string="重置草稿"
-                            invisible="state != 'cancel'"/>
+                            invisible="state not in ('cancel','returned')"/>
                     <button name="action_cancel" type="object" string="取消"
-                            invisible="state in ('received','cancel')"/>
+                            invisible="state in ('received','cancel','delivered')"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,delivered,received"/>
                 </header>
