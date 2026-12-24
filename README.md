@@ -27,6 +27,7 @@
 | `doubao_ai_manager` | 20.0.1.1.0 | base, mail, account, sale, purchase, stock, stock_account | 销售/采购/库存三账自动对账 + 客户来信 AI 自动客服 + 调用日志/熔断/提示词模板 |
 | `website_cn_icp` | 20.0.1.0.0 | website, filing_management | 网站页脚 ICP/公安备案号，网站配置内可维护 |
 | `cn_website_seo` | 20.0.1.0.0 | website | 网站 SEO / AEO / GEO：关键词库与标题覆盖率、页面 100 分体检 + 全站批次、JSON-LD `@graph`、robots AI 爬虫策略、llms.txt、爬虫抓取日志（含 404 死链） |
+| `cn_wechat_login` | 20.0.1.1.0 | base, web | 微信/企业微信扫码登录 + 账号绑定：绑定收进用户资料页签、已绑定/未绑定按钮同一位置、解绑后才可重绑、令牌一次性 |
 
 ## 快速安装
 
@@ -63,6 +64,7 @@ python3 -m odoo -c /etc/odoo/odoo.conf -d cn_test -u website_cn_icp --stop-after
 | [docs/account_asset-实施说明.md](docs/account_asset-实施说明.md) | 实施/开发 | 固定资产：折旧口径、中国凭证审核链路、演示数据口径、Odoo 20 定制库踩坑 |
 | [docs/cn_logistics-实施说明.md](docs/cn_logistics-实施说明.md) | 实施/开发 | 线边配送与成品发货：模型与状态机、缺料/超发/退回闸门、22 项回归口径、上机步骤 |
 | [docs/cn_website_seo-实施说明.md](docs/cn_website_seo-实施说明.md) | 实施/开发 | 网站 SEO/AEO/GEO：关键词与体检口径、JSON-LD / robots / llms.txt / sitemap 四项前台实测、8 条实现坑、实库验证 |
+| [docs_cn_wechat_login_使用文档.md](docs/docs_cn_wechat_login_使用文档.md) | 实施/开发 | 扫码登录与账号绑定：配置、绑定/解绑/重绑全流程、路由与状态码、演示模式、测试项、踩坑 |
 | 各模块 `README.md` | 开发 | 该模块的功能细节、字段、分录规则、实现说明 |
 
 三份主文档同时提供 A4 排版的 PDF（可直接打印或分发给客户）：
