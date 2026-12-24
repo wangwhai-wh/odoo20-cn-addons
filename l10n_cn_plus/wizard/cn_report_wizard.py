@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+from datetime import timedelta
 
 from odoo import fields, models
 from odoo.exceptions import UserError
@@ -129,6 +130,11 @@ class CnReportWizard(models.TransientModel):
     include_zero = fields.Boolean(string='显示无发生额科目', default=False)
     company_id = fields.Many2one('res.company', string='公司',
                                  default=lambda self: self.env.company, required=True)
+    compare_mode = fields.Selection(
+        [('none', '不比较'), ('yoy', '仅同比（上年同期）'), ('both', '同比 + 环比')],
+        string='比较列', default='both', required=True,
+        help='同比：与上年同一自然期间比较；环比：与紧邻的上一个等长期间比较。'
+             '利润表打印时自动切换为横向纸张。')
 
     # ------------------------------------------------------------------
     # 基础数据
@@ -177,6 +183,71 @@ class CnReportWizard(models.TransientModel):
 
     def _fmt(self, value):
         return '{:,.2f}'.format(value or 0.0)
+
+    @staticmethod
+    def _cn_shift_year(value, years=-1):
+        """按年平移日期，2 月 29 日退化为 2 月 28 日。"""
+        try:
+            return value.replace(year=value.year + years)
+        except ValueError:
+            return value.replace(year=value.year + years, day=28)
+
+    def _cn_compare_bounds(self):
+        """返回 (本期, 上年同期, 上期) 三组日期区间。
+
+        本期 = date_from ~ date_to；
+        同比 = 同一自然期间上移一年；
+        环比 = 紧邻的、与本期间等长的上一个期间。
+        """
+        self.ensure_one()
+        d1, d2 = self.date_from, self.date_to
+        yoy = (self._cn_shift_year(d1), self._cn_shift_year(d2))
+        span = (d2 - d1).days + 1
+        prev_to = d1 - timedelta(days=1)
+        prev = (prev_to - timedelta(days=span - 1), prev_to)
+        return (d1, d2), yoy, prev
+
+    @staticmethod
+    def _cn_fmt_diff(value):
+        if abs(value) < 0.005:
+            return '—'
+        return '{:,.2f}'.format(value)
+
+    @staticmethod
+    def _cn_fmt_pct(value, base):
+        if abs(base) < 0.005:
+            return '—'
+        return '{:.2f}%'.format(value / abs(base) * 100.0)
+
+    def _cn_fill_compare(self, row, cur, yoy, prev=None):
+        """把同比 / 环比六列塞进行字典；prev 为 None 表示不比较环比。"""
+        row['yoy'] = self._fmt(yoy)
+        row['yoy_diff'] = self._cn_fmt_diff(cur - yoy)
+        row['yoy_pct'] = self._cn_fmt_pct(cur - yoy, yoy)
+        if prev is None:
+            row['prev'] = row['prev_diff'] = row['prev_pct'] = '—'
+        else:
+            row['prev'] = self._fmt(prev)
+            row['prev_diff'] = self._cn_fmt_diff(cur - prev)
+            row['prev_pct'] = self._cn_fmt_pct(cur - prev, prev)
+        return row
+
+    def _cn_flow_map(self, date_from, date_to):
+        """区间内按科目汇总借贷发生额：{科目id: (借方, 贷方)}。"""
+        self.env.cr.execute(
+            """
+            SELECT l.account_id,
+                   COALESCE(SUM(l.debit), 0),
+                   COALESCE(SUM(l.credit), 0)
+              FROM account_move_line l
+              JOIN account_move m ON m.id = l.move_id
+             WHERE m.state = 'posted'
+               AND l.company_id = %s
+               AND l.date >= %s
+               AND l.date <= %s
+             GROUP BY l.account_id
+            """, [self.company_id.id, date_from, date_to])
+        return {row[0]: (row[1], row[2]) for row in self.env.cr.fetchall()}
 
     @staticmethod
     def _split(balance):
@@ -349,58 +420,55 @@ class CnReportWizard(models.TransientModel):
     # ------------------------------------------------------------------
     # 利润表
     # ------------------------------------------------------------------
-    def _cn_is_data(self):
-        self.ensure_one()
-        data = self._balance_map()
+    IS_COST_LABELS = ('减：营业成本', '税金及附加', '销售费用', '管理费用', '财务费用')
 
-        def amount(prefixes, period=True):
-            """period=True 取本期发生额，False 取本年累计"""
-            idx = 2 if period else 4
+    def _cn_is_rows(self, flows):
+        """旧口径利润表：按科目前缀汇总，返回 [(项目, 金额, 类型)]。"""
+        def amount(prefixes):
             total = 0.0
             for account in self._accounts():
                 code = account.code or ''
                 for prefix, direction in prefixes:
                     if code.startswith(prefix):
-                        values = data.get(account.id, (0.0,) * 5)
-                        total += (values[idx] - values[idx - 1]) * direction
+                        dr, cr = flows.get(account.id, (0.0, 0.0))
+                        total += (cr - dr) * direction
                         break
             return total
 
         mapping = {label: prefixes for label, prefixes, _kind in IS_ROWS}
-        rev_p, rev_y = amount(mapping['一、营业收入']), amount(mapping['一、营业收入'], False)
-        cost_labels = ['减：营业成本', '税金及附加', '销售费用', '管理费用', '财务费用']
-        cost_p = sum(amount(mapping[label]) for label in cost_labels)
-        cost_y = sum(amount(mapping[label], False) for label in cost_labels)
-        oth_p = sum(amount(mapping[label]) for label in ('加：其他收益', '投资收益'))
-        oth_y = sum(amount(mapping[label], False) for label in ('加：其他收益', '投资收益'))
-        op_p, op_y = rev_p - cost_p + oth_p, rev_y - cost_y + oth_y
-        nonin_p, nonin_y = amount(mapping['加：营业外收入']), amount(mapping['加：营业外收入'], False)
-        nonout_p, nonout_y = amount(mapping['减：营业外支出']), amount(mapping['减：营业外支出'], False)
-        pre_p = op_p + nonin_p - nonout_p
-        pre_y = op_y + nonin_y - nonout_y
-        tax_p, tax_y = amount(mapping['减：所得税费用']), amount(mapping['减：所得税费用'], False)
-        net_p, net_y = pre_p - tax_p, pre_y - tax_y
-
-        subtotals = {
-            'sub_operating': (op_p, op_y),
-            'sub_pretax': (pre_p, pre_y),
-            'sub_net': (net_p, net_y),
-        }
+        rev = amount(mapping['一、营业收入'])
+        cost = sum(amount(mapping[label]) for label in self.IS_COST_LABELS)
+        oth = sum(amount(mapping[label]) for label in ('加：其他收益', '投资收益'))
+        op = rev - cost + oth
+        nonop = amount(mapping['加：营业外收入']) - amount(mapping['减：营业外支出'])
+        pretax = op + nonop
+        net = pretax - amount(mapping['减：所得税费用'])
+        subtotals = {'sub_operating': op, 'sub_pretax': pretax, 'sub_net': net}
         rows = []
         for label, prefixes, kind in IS_ROWS:
-            if kind in subtotals:
-                period, ytd = subtotals[kind]
-            else:
-                period, ytd = amount(prefixes), amount(prefixes, False)
-            rows.append({'label': label, 'period': self._fmt(period),
-                         'ytd': self._fmt(ytd), 'kind': kind})
+            amt = subtotals[kind] if kind in subtotals else amount(prefixes)
+            rows.append((label, amt, kind))
         return rows
 
-    # ------------------------------------------------------------------
-    # 利润表（新列报准则五类：按行定义「分析填列」）
-    #   取数优先级：凭证行归类 → 科目归类 → 行定义取数规则 → 旧口径类别兜底
-    #   合计项按公式计算，可引用项目代码、CAT(类别)、EQUITY()
-    # ------------------------------------------------------------------
+    def _cn_is_data(self):
+        self.ensure_one()
+        (c1, c2), (y1, y2), (p1, p2) = self._cn_compare_bounds()
+        cur_rows = self._cn_is_rows(self._cn_flow_map(c1, c2))
+        yoy_rows = self._cn_is_rows(self._cn_flow_map(y1, y2)) \
+            if self.compare_mode != 'none' else []
+        prev_rows = self._cn_is_rows(self._cn_flow_map(p1, p2)) \
+            if self.compare_mode == 'both' else []
+        ytd_rows = self._cn_is_rows(self._cn_flow_map(c2.replace(month=1, day=1), c2))
+        rows = []
+        for idx, (label, amount_value, kind) in enumerate(cur_rows):
+            row = {'label': label, 'period': self._fmt(amount_value),
+                   'ytd': self._fmt(ytd_rows[idx][1]), 'kind': kind}
+            if self.compare_mode != 'none':
+                self._cn_fill_compare(
+                    row, amount_value, yoy_rows[idx][1],
+                    prev_rows[idx][1] if prev_rows else None)
+            rows.append(row)
+        return rows
     def _cn_pl_lines(self):
         return self.env['cn.pl.line'].search([('active', '=', True)], order='sequence, id')
 
@@ -433,8 +501,10 @@ class CnReportWizard(models.TransientModel):
             mapping[account.id] = hit or False
         return mapping
 
-    def _cn_pl_amounts(self):
-        """按 (科目, 凭证行级归类) 汇总本期与本年累计借贷发生额。"""
+    def _cn_pl_amounts(self, date_from=None, date_to=None):
+        """按 (科目, 凭证行级归类) 汇总指定区间的借贷发生额。"""
+        date_from = date_from or self.date_from
+        date_to = date_to or self.date_to
         accounts = self._cn_pl_scope_accounts()
         if not accounts:
             return {}
@@ -442,20 +512,18 @@ class CnReportWizard(models.TransientModel):
             """
             SELECT l.account_id,
                    COALESCE(l.cn_pl_line_id, 0) AS line_id,
-                   COALESCE(SUM(CASE WHEN l.date >= %(d1)s AND l.date <= %(d2)s THEN l.debit END), 0),
-                   COALESCE(SUM(CASE WHEN l.date >= %(d1)s AND l.date <= %(d2)s THEN l.credit END), 0),
-                   COALESCE(SUM(CASE WHEN l.date >= %(fy)s AND l.date <= %(d2)s THEN l.debit END), 0),
-                   COALESCE(SUM(CASE WHEN l.date >= %(fy)s AND l.date <= %(d2)s THEN l.credit END), 0)
+                   COALESCE(SUM(l.debit), 0),
+                   COALESCE(SUM(l.credit), 0)
               FROM account_move_line l
               JOIN account_move m ON m.id = l.move_id
              WHERE m.state = 'posted'
                AND l.company_id = %(cid)s
+               AND l.date >= %(d1)s
                AND l.date <= %(d2)s
                AND l.account_id IN %(accs)s
              GROUP BY l.account_id, COALESCE(l.cn_pl_line_id, 0)
             """,
-            {'d1': self.date_from, 'd2': self.date_to,
-             'fy': self.date_to.replace(month=1, day=1),
+            {'d1': date_from, 'd2': date_to,
              'cid': self.company_id.id,
              'accs': tuple(accounts.ids)},
         )
@@ -482,15 +550,17 @@ class CnReportWizard(models.TransientModel):
             raise UserError('利润表合计公式含非法字符：%s' % expr)
         return eval(text, {'__builtins__': {}}, {})  # noqa: S307
 
-    def _cn_pl_values(self, period=True):
-        """算一张新准则利润表的全部行值。
+    def _cn_pl_values(self, date_from=None, date_to=None):
+        """算指定区间内一张新准则利润表的全部行值。
 
         返回 {'display': {行id: 列示金额}, 'weighted': {行id: 带方向金额},
               'by_code': {项目代码: 金额}, 'cat_totals': {类别: 合计}, 'unclassified': 未归类净额}
         """
+        date_from = date_from or self.date_from
+        date_to = date_to or self.date_to
         lines = self._cn_pl_lines()
         account_map = self._cn_pl_account_line_map(lines)
-        amounts = self._cn_pl_amounts()
+        amounts = self._cn_pl_amounts(date_from, date_to)
         accounts = self.env['account.account'].browse(
             list({key[0] for key in amounts}))
         # 权益法口径：科目勾了标志，或科目名里带「权益法」
@@ -502,7 +572,7 @@ class CnReportWizard(models.TransientModel):
         unclassified = 0.0
         equity = 0.0
         for (acc_id, line_id), vals in amounts.items():
-            dr, cr = (vals[0], vals[1]) if period else (vals[2], vals[3])
+            dr, cr = vals[0], vals[1]
             if not dr and not cr:
                 continue
             line = self.env['cn.pl.line'].browse(line_id) if line_id else account_map.get(acc_id)
@@ -542,31 +612,46 @@ class CnReportWizard(models.TransientModel):
 
         return {'display': display, 'weighted': weighted, 'by_code': by_code,
                 'cat_totals': cat_totals, 'unclassified': unclassified}
-
     def _cn_is_new_data(self):
-        """新准则利润表：按行定义逐行填列，末尾带未归类校验行。"""
+        """新准则利润表：本期 / 上年同期 / 上期 / 本年累计 四组金额，附同比环比变动。"""
         self.ensure_one()
         lines = self._cn_pl_lines()
         if not lines:
             return self._cn_is_new_data_legacy()
-        p_vals = self._cn_pl_values(True)
-        y_vals = self._cn_pl_values(False)
+        (c1, c2), (y1, y2), (p1, p2) = self._cn_compare_bounds()
+        cur = self._cn_pl_values(c1, c2)
+        yoy = self._cn_pl_values(y1, y2) if self.compare_mode != 'none' else None
+        prev = self._cn_pl_values(p1, p2) if self.compare_mode == 'both' else None
+        ytd = self._cn_pl_values(c2.replace(month=1, day=1), c2)
+
+        def pick(vals, line):
+            if vals is None:
+                return 0.0
+            if line.line_type == 'item':
+                return vals['display'].get(line.id, 0.0)
+            return vals['by_code'].get(line.code, 0.0)
+
         rows = []
         for line in lines:
-            if line.line_type == 'item':
-                p_amt = p_vals['display'].get(line.id, 0.0)
-                y_amt = y_vals['display'].get(line.id, 0.0)
-            else:
-                p_amt = p_vals['by_code'].get(line.code, 0.0)
-                y_amt = y_vals['by_code'].get(line.code, 0.0)
-            rows.append({'label': line.name, 'period': self._fmt(p_amt),
-                         'ytd': self._fmt(y_amt), 'kind': 'new', 'bold': line.bold})
-        rows.append({'label': '校验：未归类损益净额（应为 0.00）',
-                     'period': self._fmt(p_vals['unclassified']),
-                     'ytd': self._fmt(y_vals['unclassified']),
-                     'kind': 'new', 'bold': False})
+            cur_amt = pick(cur, line)
+            row = {'label': line.name,
+                   'period': self._fmt(cur_amt),
+                   'ytd': self._fmt(pick(ytd, line)),
+                   'kind': 'new', 'bold': line.bold}
+            if self.compare_mode != 'none':
+                self._cn_fill_compare(row, cur_amt, pick(yoy, line),
+                                      pick(prev, line) if prev else None)
+            rows.append(row)
+        cur_amt = cur['unclassified']
+        row = {'label': '校验：未归类损益净额（应为 0.00）',
+               'period': self._fmt(cur_amt),
+               'ytd': self._fmt(ytd['unclassified']),
+               'kind': 'new', 'bold': False}
+        if self.compare_mode != 'none':
+            self._cn_fill_compare(row, cur_amt, yoy['unclassified'],
+                                  prev['unclassified'] if prev else None)
+        rows.append(row)
         return rows
-
     def _cn_pl_basis_note(self):
         """报表页眉的编制口径说明，附带行定义与未归类科目数。"""
         self.ensure_one()
@@ -688,6 +773,12 @@ class CnReportWizard(models.TransientModel):
         self.ensure_one()
         if self.report_type == 'balance_sheet':
             return {'type': 'balance_sheet', **self._cn_bs_data()}
+        (c1, c2), (y1, y2), (p1, p2) = self._cn_compare_bounds()
+        spans = '本期 %s ~ %s' % (c1, c2)
+        if self.compare_mode != 'none':
+            spans += '；同比 %s ~ %s' % (y1, y2)
+        if self.compare_mode == 'both':
+            spans += '；环比 %s ~ %s' % (p1, p2)
         if self.report_type == 'income_new':
             basis = ('《企业会计准则第30号——财务报表列报》财会〔2026〕11号 '
                      '（境内外同时上市及境外上市企业 2027-01-01、其他境内上市企业 2029-01-01、'
@@ -697,16 +788,20 @@ class CnReportWizard(models.TransientModel):
                 'type': 'income_new',
                 'title': '利润表（新列报准则五类·分析填列）',
                 'basis': basis + ('；' + note if note else ''),
+                'compare': self.compare_mode,
+                'spans': spans,
                 'rows': self._cn_is_new_data(),
             }
-        return {'type': 'income', 'title': '利润表', 'rows': self._cn_is_data()}
-
-    # ------------------------------------------------------------------
+        return {'type': 'income', 'title': '利润表', 'compare': self.compare_mode,
+                'spans': spans, 'rows': self._cn_is_data()}
     def action_print(self):
         self.ensure_one()
         if self.date_from > self.date_to:
             raise UserError('开始日期不能晚于结束日期。')
-        xmlid = 'l10n_cn_plus.action_report_cn_ledger' \
-            if self.report_type in ('trial', 'general', 'detail', 'cash', 'bank') \
-            else 'l10n_cn_plus.action_report_cn_statement'
+        if self.report_type in ('trial', 'general', 'detail', 'cash', 'bank'):
+            xmlid = 'l10n_cn_plus.action_report_cn_ledger'
+        elif self.report_type in ('income', 'income_new'):
+            xmlid = 'l10n_cn_plus.action_report_cn_statement_wide'
+        else:
+            xmlid = 'l10n_cn_plus.action_report_cn_statement'
         return self.env.ref(xmlid).report_action(self)
