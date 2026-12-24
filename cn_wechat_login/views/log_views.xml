@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_cn_wechat_binding_log_tree" model="ir.ui.view">
+        <field name="name">cn.wechat.binding.log.tree</field>
+        <field name="model">cn.wechat.binding.log</field>
+        <field name="arch" type="xml">
+            <list string="绑定与登录日志" create="0" edit="0" default_order="create_date desc">
+                <field name="create_date" string="时间"/>
+                <field name="user_id" string="账号"/>
+                <field name="channel" string="渠道"/>
+                <field name="action" string="动作" widget="badge"
+                       decoration-success="action in ('bind','login','demo_login')"
+                       decoration-danger="action == 'login_fail'"
+                       decoration-warning="action == 'unbind'"/>
+                <field name="identity" string="身份标识（脱敏）"/>
+                <field name="ip" string="来源 IP"/>
+                <field name="note" string="备注"/>
+                <field name="session_id" string="会话" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cn_wechat_binding_log_search" model="ir.ui.view">
+        <field name="name">cn.wechat.binding.log.search</field>
+        <field name="model">cn.wechat.binding.log</field>
+        <field name="arch" type="xml">
+            <search string="绑定与登录日志">
+                <field name="user_id"/>
+                <field name="identity"/>
+                <field name="ip"/>
+                <filter name="filter_login" string="扫码登录" domain="[('action','in',('login','demo_login'))]"/>
+                <filter name="filter_bind" string="绑定" domain="[('action','=','bind')]"/>
+                <filter name="filter_fail" string="失败" domain="[('action','=','login_fail')]"/><filter name="group_channel" string="渠道" context="{'group_by': 'channel'}"/>
+                    <filter name="group_action" string="动作" context="{'group_by': 'action'}"/>
+                    <filter name="group_user" string="账号" context="{'group_by': 'user_id'}"/>
+                </search>
+        </field>
+    </record>
+
+    <record id="action_cn_wechat_binding_log" model="ir.actions.act_window">
+        <field name="name">绑定与登录日志</field>
+        <field name="res_model">cn.wechat.binding.log</field>
+        <field name="view_mode">list</field>
+    </record>
+
+</odoo>
+
