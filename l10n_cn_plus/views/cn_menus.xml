@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data>
-        <!-- 菜单骨架已前置到 views/cn_menus_tree.xml，本文件只负责把动作挂上去。 -->
+        <!-- 菜单骨架（menu_cn_root / books / reports / close / config）已前置到 views/cn_menus_tree.xml，
+             本文件只负责把动作挂上去，必须排在所有 action_cn_* 定义之后加载。 -->
         <menuitem id="menu_cn_voucher" name="记账凭证" parent="menu_cn_root" sequence="1" action="action_cn_journal_entry"/>
         <menuitem id="menu_cn_trial" name="科目余额表" parent="menu_cn_books" sequence="1" action="action_cn_report_trial"/>
         <menuitem id="menu_cn_general" name="总账" parent="menu_cn_books" sequence="2" action="action_cn_report_general"/>
@@ -10,6 +11,7 @@
         <menuitem id="menu_cn_bank" name="银行存款日记账" parent="menu_cn_books" sequence="5" action="action_cn_report_bank"/>
         <menuitem id="menu_cn_bs" name="资产负债表" parent="menu_cn_reports" sequence="1" action="action_cn_report_balance_sheet"/>
         <menuitem id="menu_cn_is" name="利润表" parent="menu_cn_reports" sequence="2" action="action_cn_report_income"/>
+        <menuitem id="menu_cn_is_new" name="利润表（新准则·分析填列）" parent="menu_cn_reports" sequence="3" action="action_cn_report_income_new"/>
         <menuitem id="menu_cn_close_pl" name="结转本期损益" parent="menu_cn_close" sequence="1" action="action_cn_period_close"/>
         <menuitem id="menu_cn_close_year" name="年末结转本年利润" parent="menu_cn_close" sequence="2" action="action_cn_year_close"/>
         <menuitem id="menu_cn_chart" name="载入中国科目表" parent="menu_cn_config" sequence="1" action="action_cn_chart_load"/>
@@ -17,9 +19,8 @@
         <menuitem id="menu_cn_pl_account_map" name="损益科目归类" parent="menu_cn_config" sequence="11" action="action_cn_pl_account_map"/>
         <menuitem id="menu_cn_pl_entry_map" name="凭证明细归类" parent="menu_cn_config" sequence="12" action="action_cn_pl_entry_map"/>
         <!-- 企业版下自动挂到 Accounting 应用根菜单 -->
-        <function
-            model="ir.ui.menu"
-            name="_cn_reparent_menus"
-        />
+        <function model="ir.ui.menu" name="_cn_reparent_menus">
+        
+        </function>
     </data>
 </odoo>
