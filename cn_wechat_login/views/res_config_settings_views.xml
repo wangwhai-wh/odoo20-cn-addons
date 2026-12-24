@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_wechat" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.wechat.login</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <form position="inside">
+                <app data-string="微信登录" string="微信登录" name="cn_wechat_login"
+                     logo="/cn_wechat_login/static/description/icon.png"
+                     groups="base.group_system">
+
+                    <block title="扫码登录策略" name="wx_strategy_block">
+                        <setting id="wx_login_mode_setting" string="登录方式"
+                                 help="正式模式：二维码是微信开放平台 / 企业微信的授权链接，手机扫码授权后登录；演示模式：二维码指向模拟手机页，只用于内网验证流程">
+                            <field name="wx_login_mode" widget="radio" options="{'horizontal': true}"/>
+                        </setting>
+                        <setting id="wx_password_login_setting" string="保留账号密码登录"
+                                 help="关闭后只有系统管理员还能用密码登录，其余账号必须扫码；建议先给所有人都绑定好再关">
+                            <field name="wx_password_login"/>
+                        </setting>
+                        <setting id="wx_session_ttl_setting" string="二维码有效期（秒）"
+                                 help="默认 300 秒；过期后需要刷新二维码">
+                            <field name="wx_session_ttl"/>
+                        </setting>
+                        <setting id="wx_base_url_setting" string="对外访问地址"
+                                 help="拼回调地址用，例如 https://erp.example.com；留空则用系统参数 web.base.url">
+                            <field name="wx_base_url" placeholder="https://erp.example.com"/>
+                        </setting>
+                    </block>
+
+                    <block title="微信开放平台（网站应用）" name="wx_open_block">
+                        <setting id="wx_enabled_setting" string="启用微信扫码登录"
+                                 help="需要在 open.weixin.qq.com 创建「网站应用」，并把回调域设置成上面的访问域名">
+                            <field name="wx_enabled"/>
+                        </setting>
+                        <setting id="wx_cred_setting" string="AppID / AppSecret"
+                                 help="微信开放平台网站应用的凭据；AppSecret 只在这里填写，日志里不会出现">
+                            <div class="content-group">
+                                <div class="row mt8">
+                                    <label class="col-lg-3 o_light_label" string="AppID" for="wx_appid"/>
+                                    <field name="wx_appid" placeholder="wx1234567890abcdef"/>
+                                </div>
+                                <div class="row">
+                                    <label class="col-lg-3 o_light_label" string="AppSecret" for="wx_secret"/>
+                                    <field name="wx_secret" password="True"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+
+                    <block title="企业微信（扫码登录）" name="wecom_block">
+                        <setting id="wecom_enabled_setting" string="启用企业微信扫码登录"
+                                 help="企业微信后台 → 应用管理 → 自建应用，开启「企业微信授权登录」并配置可信域名">
+                            <field name="wecom_enabled"/>
+                        </setting>
+                        <setting id="wecom_cred_setting" string="CorpID / AgentId / Secret">
+                            <div class="content-group">
+                                <div class="row mt8">
+                                    <label class="col-lg-3 o_light_label" string="CorpID" for="wecom_corp_id"/>
+                                    <field name="wecom_corp_id"/>
+                                </div>
+                                <div class="row">
+                                    <label class="col-lg-3 o_light_label" string="AgentId" for="wecom_agent_id"/>
+                                    <field name="wecom_agent_id"/>
+                                </div>
+                                <div class="row">
+                                    <label class="col-lg-3 o_light_label" string="Secret" for="wecom_secret"/>
+                                    <field name="wecom_secret" password="True"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+
+                </app>
+            </form>
+        </field>
+    </record>
+
+</odoo>
