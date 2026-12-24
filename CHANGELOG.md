@@ -1,5 +1,11 @@
 # 变更记录
 
+## 2026-12-24 · v1.6.2 利润表比较列细化
+
+- 增减率在比较期为负时不再输出失真百分比，改按「扭亏 / 减亏 / 增亏」表述；比较期为 0 或差额不足 0.005 仍打「—」
+- 新增菜单「利润表（新准则·分析填列）」（`action_cn_report_income_new`），一步进入五类口径向导
+- 明细口径复核：2026Q4 经营收入 156.62 万，同比 +10.30%、环比 +5.83%；经营利润 37.09 万，同比 +78.79%、环比 +123.28%
+
 ## 2026-12-24 · v1.6.1 利润表同比/环比 + 菜单加载顺序修复（l10n_cn_plus 20.0.1.1.0）
 
 - 修 bug（干净库首次安装必现）：`views/cn_pl_line_views.xml` 排在 `views/cn_menus.xml` 之前加载，却用 `parent="menu_cn_config"` 挂菜单，抛 `ValueError: External ID not found in the system: l10n_cn_plus.menu_cn_config`，被包成 `ParseError ... cn_pl_line_views.xml:167`。升级模式下 xmlid 已存在，所以这个问题一直没暴露。现拆出 `views/cn_menus_tree.xml` 前置菜单骨架（`menu_cn_root / books / reports / close / config`），`cn_menus.xml` 只保留挂 `action_cn_*` 的子菜单，三个利润表菜单统一收到这里，`manifest.data` 中 `cn_menus_tree.xml` 排在第 4 位。全新库 `-i l10n_cn_plus` 验证：rc=0，19 个菜单、44 行行定义、日志无 ERROR。
