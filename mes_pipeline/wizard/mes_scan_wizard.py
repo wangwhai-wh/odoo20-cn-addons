@@ -15,6 +15,7 @@ class MesScanWizard(models.TransientModel):
     remark = fields.Char(string='备注')
 
     order_id = fields.Many2one('mes.order', string='匹配到的订单', readonly=True)
+    lot_name = fields.Char(string='成品批次', related='order_id.lot_id.name', readonly=True)
     result_level = fields.Selection([
         ('none', '待扫描'),
         ('ok', '合格过站'),
@@ -192,6 +193,7 @@ class MesScanWizard(models.TransientModel):
                 ('barcode', '=', barcode),
                 ('result', '=', 'ok'),
                 ('user_id', '=', self.env.user.id),
+                ('workstation_id', '=', workstation.id),
                 ('create_date', '>=', since),
             ], limit=1)
             if dup:
@@ -303,6 +305,9 @@ class MesScanWizard(models.TransientModel):
         if process not in workstation.process_ids:
             raise UserError('岗位「%s」不负责工序「%s」。' % (workstation.name, process.name))
 
+        # 人：上岗资质校验（过期证 / 未授权工序一律拦下）
+        self.env['mes.operator.skill']._check_operate(user, process)
+
         order = order or self._find_order(barcode)
         if not order:
             raise UserError('没找到与该二维码（%s）匹配的在制订单，请确认是否已开工或条码是否正确。' % barcode)
@@ -326,6 +331,15 @@ class MesScanWizard(models.TransientModel):
                 raise UserError('首次扫描「%s」前，请先打开并阅读工艺指南，勾选「我已阅读」后再扫描。'
                                 % process.name)
             self.env['mes.guide.ack'].sudo()._ensure_ack(guide, order)
+
+        # 法 × 测：要求首件确认的工序，首件未判定合格前不准过站
+        if process.require_first_piece:
+            first = self.env['mes.first.piece'].sudo().search([
+                ('order_id', '=', order.id), ('process_id', '=', process.id), ('judge', '=', 'ok'),
+            ], limit=1)
+            if not first:
+                raise UserError('工序「%s」要求首件确认：请先做首件并在「首件确认」里判定合格，再扫码过站。'
+                                % process.name)
 
         if self.qty_ng > 0:
             line.write({
