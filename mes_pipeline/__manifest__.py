@@ -1,6 +1,6 @@
 {
     "name": "流水线 MES 管理 (mes_pipeline)",
-    "version": "20.0.3.0.0",
+    "version": "20.0.3.1.0",
     "category": "Manufacturing/Manufacturing",
     "author": "Custom (mes_pipeline)",
     "summary": "人机料法环信测七要素全打通：物料批次追溯 + 上岗资质拦截 + 工艺版本快照与首件确认 + 环境挂工单 + 超期量具硬拦截 + 设备保养维修 MTBF/MTTR",
@@ -24,7 +24,7 @@
   三色状态（绿=正常 / 黄=异常不影响生产 / 红=故障停机），故障不因点检合格自动转绿；
   **新增保养计划与维修工单**，自动统计故障次数、累计停机、MTTR、MTBF。
     """,
-    "depends": ["base", "product", "mail", "stock", "mrp"],
+    "depends": ["base", "product", "mail", "stock", "mrp", "cn_warehouse"],
     "data": [
         "data/mes_data.xml",
         "data/mes_scanner_data.xml",
