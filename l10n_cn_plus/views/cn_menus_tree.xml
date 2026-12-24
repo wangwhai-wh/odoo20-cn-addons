@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- 菜单骨架：必须比所有引用 parent="menu_cn_*" 的视图文件先加载，
+             否则会报 External ID not found in the system: l10n_cn_plus.menu_cn_config -->
+        <menuitem id="menu_cn_root" name="中国会计" parent="account.menu_finance"
+                  sequence="5" groups="l10n_cn_plus.group_cn_accountant"/>
+
+        <menuitem id="menu_cn_books" name="账簿" parent="menu_cn_root" sequence="2"/>
+        <menuitem id="menu_cn_reports" name="财务报表" parent="menu_cn_root" sequence="3"/>
+        <menuitem id="menu_cn_close" name="期末处理" parent="menu_cn_root" sequence="4"/>
+        <menuitem id="menu_cn_config" name="设置" parent="menu_cn_root" sequence="5"/>
+    </data>
+</odoo>
