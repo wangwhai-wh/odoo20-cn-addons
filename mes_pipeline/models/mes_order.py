@@ -158,14 +158,22 @@ class MesOrder(models.Model):
         for order in self:
             if order.production_picking_id:
                 continue
-            picking_type = self.env['stock.picking.type'].search(
-                [('code', '=', 'mrp_operation'), ('company_id', '=', order.company_id.id)], limit=1)
+            # 三仓布局（cn_warehouse）：成品落「成品仓/成品存放」，原材料从「来料仓/来料入库」扣
+            picking_type = self.env.ref('cn_warehouse.pt_fg_manuf', raise_if_not_found=False)
+            if picking_type and picking_type.company_id != order.company_id:
+                picking_type = self.env['stock.picking.type']
+            if not picking_type:
+                picking_type = self.env['stock.picking.type'].search(
+                    [('code', '=', 'mrp_operation'), ('company_id', '=', order.company_id.id)], limit=1)
             if not picking_type:
                 picking_type = self.env['stock.picking.type'].search(
                     [('code', '=', 'incoming'), ('company_id', '=', order.company_id.id)], limit=1)
             if not picking_type:
                 continue
-            stock_loc = picking_type.default_location_dest_id
+            fg_stock = self.env.ref('cn_warehouse.loc_fg_stock', raise_if_not_found=False)
+            rm_stock = self.env.ref('cn_warehouse.loc_rm_stock', raise_if_not_found=False)
+            stock_loc = fg_stock or picking_type.default_location_dest_id
+            raw_loc = rm_stock or stock_loc
             production_loc = self.env['stock.location'].search(
                 [('usage', '=', 'production'),
                  ('company_id', 'in', (order.company_id.id, False))], limit=1)
@@ -185,7 +193,7 @@ class MesOrder(models.Model):
                     moves.append((0, 0, {
                         'product_id': line.product_id.id,
                         'product_uom_qty': line.product_qty * factor,
-                        'location_id': stock_loc.id,
+                        'location_id': raw_loc.id,
                         'location_dest_id': production_loc.id,
                         'description_picking': '%s / %s' % (order.name, line.product_id.display_name),
                     }))
