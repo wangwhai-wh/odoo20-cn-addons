@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+cn_count_plan_user,cn.stock.count.plan,cn.stock.count.plan,base.group_user,crud,
+cn_count_line_user,cn.stock.count.line,cn.stock.count.line,base.group_user,crud,
+cn_quality_transfer_wizard_user,cn.quality.transfer.wizard,cn.quality.transfer.wizard,base.group_user,crud,
+cn_vendor_return_wizard_user,cn.vendor.return.wizard,cn.vendor.return.wizard,base.group_user,crud,
