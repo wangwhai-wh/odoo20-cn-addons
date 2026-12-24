@@ -16,5 +16,10 @@
         <menuitem id="menu_cn_pl_line" name="利润表项目（行定义）" parent="menu_cn_config" sequence="10" action="action_cn_pl_line"/>
         <menuitem id="menu_cn_pl_account_map" name="损益科目归类" parent="menu_cn_config" sequence="11" action="action_cn_pl_account_map"/>
         <menuitem id="menu_cn_pl_entry_map" name="凭证明细归类" parent="menu_cn_config" sequence="12" action="action_cn_pl_entry_map"/>
-        <function model=\n    </data>
+        <!-- 企业版下自动挂到 Accounting 应用根菜单 -->
+        <function
+            model="ir.ui.menu"
+            name="_cn_reparent_menus"
+        />
+    </data>
 </odoo>
