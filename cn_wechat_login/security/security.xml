@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="group_wechat_login_manager" model="res.groups">
+        <field name="name">微信登录管理员</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">可查看扫码会话、绑定与登录日志，管理微信/企业微信绑定</field>
+    </record>
+
+    <!-- 系统管理员天然拥有微信登录管理员权限，避免装完看不到菜单 -->
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_wechat_login_manager'))]"/>
+    </record>
+
+</odoo>
