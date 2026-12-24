@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_mes_gauge_list" model="ir.ui.view">
+            <field name="name">mes.gauge.list</field>
+            <field name="model">mes.gauge</field>
+            <field name="arch" type="xml">
+                <list string="量检具台账"
+                      decoration-success="cal_state == 'valid'"
+                      decoration-warning="cal_state == 'expiring'"
+                      decoration-danger="cal_state in ('expired', 'scrapped')">
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="gauge_type"/>
+                    <field name="range_spec" optional="show"/>
+                    <field name="precision" optional="hide"/>
+                    <field name="department_id" optional="show"/>
+                    <field name="owner_id" optional="hide"/>
+                    <field name="calibration_date" optional="show"/>
+                    <field name="next_calibration_date" optional="show"/>
+                    <field name="days_left" optional="show"/>
+                    <field name="cal_state" widget="badge"
+                           decoration-success="cal_state == 'valid'"
+                           decoration-warning="cal_state == 'expiring'"
+                           decoration-danger="cal_state in ('expired', 'scrapped')"/>
+                    <field name="location" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_mes_gauge_form" model="ir.ui.view">
+            <field name="name">mes.gauge.form</field>
+            <field name="model">mes.gauge</field>
+            <field name="arch" type="xml">
+                <form string="量检具">
+                    <header>
+                        <button name="action_calibrated_today" type="object" string="登记：今日已校准"
+                                class="btn-primary" invisible="out_of_service"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <label for="name"/>
+                            <h1><field name="name" placeholder="例如：数显卡尺 0-150"/></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="code"/>
+                                <field name="gauge_type"/>
+                                <field name="range_spec"/>
+                                <field name="precision"/>
+                                <field name="department_id"/>
+                                <field name="owner_id"/>
+                                <field name="location"/>
+                                <field name="process_ids" widget="many2many_tags"/>
+                            </group>
+                            <group string="校准信息">
+                                <field name="cal_state" widget="badge"
+                                       decoration-success="cal_state == 'valid'"
+                                       decoration-warning="cal_state == 'expiring'"
+                                       decoration-danger="cal_state in ('expired', 'scrapped')"/>
+                                <field name="calibration_date"/>
+                                <field name="calibration_cycle"/>
+                                <field name="next_calibration_date"/>
+                                <field name="days_left"/>
+                                <field name="calibration_org"/>
+                                <field name="out_of_service"/>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                        <field name="note" placeholder="备注…"/>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_mes_gauge_search" model="ir.ui.view">
+            <field name="name">mes.gauge.search</field>
+            <field name="model">mes.gauge</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name"/>
+                    <field name="code"/>
+                    <field name="gauge_type"/>
+                    <filter name="f_valid" string="校准有效" domain="[('cal_state','=','valid')]"/>
+                    <filter name="f_expiring" string="即将到期" domain="[('cal_state','=','expiring')]"/>
+                    <filter name="f_expired" string="已超期" domain="[('cal_state','=','expired')]"/>
+                    <filter name="f_scrapped" string="停用报废" domain="[('cal_state','=','scrapped')]"/>
+                    <group>
+                        <filter name="g_state" string="校准状态" context="{'group_by': 'cal_state'}"/>
+                        <filter name="g_type" string="类型" context="{'group_by': 'gauge_type'}"/>
+                        <filter name="g_dept" string="部门" context="{'group_by': 'department_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_mes_gauge" model="ir.actions.act_window">
+            <field name="name">量检具台账</field>
+            <field name="res_model">mes.gauge</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">登记量检具与校准周期</p>
+                <p>校准超期会标红，30 天内到期标黄。</p>
+            </field>
+        </record>
+
+    </data>
+</odoo>
