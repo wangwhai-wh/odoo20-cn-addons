@@ -1,0 +1,10 @@
+<odoo>
+
+    <!-- robots.txt：在核心模块规则之后插入 AI 爬虫策略段（自定义规则之前） -->
+    <template id="robots_ai_policy" inherit_id="website.robots" name="SEO robots AI policy">
+        <xpath expr="//t[@id='robots_module_rules']" position="after">
+            <t t-out="website.sudo()._cn_ai_robots_block()"/>
+        </xpath>
+    </template>
+
+</odoo>
