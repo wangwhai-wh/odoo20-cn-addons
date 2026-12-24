@@ -68,6 +68,8 @@
                             <field name="account_ids" widget="many2many_tags"
                                    invisible="report_type in ('trial', 'balance_sheet', 'income')"/>
                             <field name="include_zero" invisible="report_type in ('balance_sheet', 'income')"/>
+                            <field name="compare_mode"
+                                   invisible="report_type not in ('income', 'income_new')"/>
                         </group>
                     </group>
                     <footer>
