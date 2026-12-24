@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_wechat_login_root"
+              name="微信登录"
+              parent="base.menu_administration"
+              sequence="95"
+              groups="group_wechat_login_manager"/>
+
+    <menuitem id="menu_wechat_login_session"
+              name="扫码登录会话"
+              parent="menu_wechat_login_root"
+              action="action_cn_wechat_login_session"
+              sequence="10"/>
+
+    <menuitem id="menu_wechat_login_log"
+              name="绑定与登录日志"
+              parent="menu_wechat_login_root"
+              action="action_cn_wechat_binding_log"
+              sequence="20"/>
+
+</odoo>
