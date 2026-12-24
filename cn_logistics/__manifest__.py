@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': '物流管理：线边配送与发货留痕 (cn_logistics)',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.0.1',
     'category': 'Inventory/Inventory',
     'summary': '按生产计划把物料配送到工位线边库位，成品发货关联销售单据并全程留痕',
     'description': """
@@ -28,4 +28,5 @@
     'installable': True,
     'application': False,
 }
+
 
