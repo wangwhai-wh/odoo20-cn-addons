@@ -1,4 +1,29 @@
 # 变更记录
+## v1.9.0 — cn_logistics 物流管理（线边配送 + 发货留痕）（2026-12-24）
+
+### 新模块 `cn_logistics 20.0.1.0.0`（depends base / stock / mrp / sale_stock / cn_warehouse / mes_pipeline）
+
+- **工位线边库位**：`mes.workstation` 增加 `location_id`（线边库位）、`default_source_location_id`（默认领料库位，默认来料仓/来料入库）、`receiver_id`（岗位签收人）；安装钩子自动建「线边仓」根库位并给 27 个岗位各建一个线边库位，新建岗位自动补建。
+- **线边物料配送 `cn.line.supply` / `cn.line.supply.line`**：选 MES 生产计划 + 配送工位，按 `mrp.bom` 与工单数量一键展开物料需求（含 `bom.line.uom_id` 单位换算），发料库位 → 工位线边库位。
+  - **缺料拦截**：按发料库位 `stock.quant` 实存校验，不足直接拒绝并报「需 X，现有 Y」。
+  - **执行配送**：自动建 `internal` 拣货单（作业类型「线边配送」，序列 `LSP`）、确认预占、写 `quantity + picked` 完工，实时扣减发料库位并增加线边库位。
+  - 状态机 `草稿 → 已送达 → 已签收`，带配送人、计划配送日、实际送达时间、岗位签收时间、配送出库单与 chatter 全程留痕。
+- **成品发货登记 `cn.shipment`**：必挂销售订单，自动取收货客户（`partner_shipping_id`）与 FG 发货仓；登记承运商、运单号、车牌、司机电话、件数、毛重、发货时间、签收人/电话/时间/结果（正常/部分/拒收）。
+  - **成品发货对应销售单据**：优先复用 `sale_stock` 的 `FG/OUT` 拣货单（源库位＝成品仓/成品存放），无单时按 FG 发货类型补建（行带 `sale_line_id`）；确认发货即完工出库并回写订单发货状态。
+- **报表**：线边配送列表（按工位/状态/计划/计划日分组）、发货登记透视（客户 × 承运商 × 件数/毛重）、工位线边库位一览。
+- 菜单根「库存 → 物流管理」（线边物料配送 / 成品发货登记 / 工位线边库位）。
+
+### 实库验证（odoo20）
+
+- 半成品仓 → 岗位11-总成装配 毛坯 30 件：`LS00003` 已签收，`LSP00002` 完工，线边结存 30。
+- 来料仓 → 岗位02-冲压 铝棒 60 kg：`LS00005` 已签收，`LSP00003` 完工，线边结存 60。
+- 缺料拦截：9,999 kg 需求被拒（需 9999.00 / 现有 240.00），单据取消留痕。
+- 发货：S00001（芜湖示例客户 10 台）→ `SH00001` / `FG/OUT/00001` 完工，成品仓 59 → 49；S00002（苏州华越 8 台，顺丰）、S00003（合肥精工 12 台，德邦）均出库并签收；透视合计 12 件 / 79.80 kg。
+
+### Odoo 20 适配要点
+
+`mrp.bom.line` 只有 `uom_id`（无 `product_uom_id`）；新建拣货单需手动取 `sequence_id.next_by_id()`；完工必须 `quantity + picked=True`（含 `move.line`）；搜索视图分组过滤器不能包 `<group expand="1">`；`stock.picking` 已无 `warehouse_id`（从 `picking_type_id.warehouse_id` 取）；ACL 用 `ir.access` 新表。
+
 ## v1.8.0 — cn_warehouse_qc 盘点与不良品管理（2026-12-24）
 
 ### 新模块 `cn_warehouse_qc 20.0.1.0.0`（depends base / stock / cn_warehouse）
