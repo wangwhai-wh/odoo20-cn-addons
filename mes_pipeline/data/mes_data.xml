@@ -8,5 +8,21 @@
             <field name="padding">4</field>
             <field name="company_id" eval="False"/>
         </record>
+
+        <record id="seq_mes_first_piece" model="ir.sequence">
+            <field name="name">首件确认单号</field>
+            <field name="code">mes.first.piece</field>
+            <field name="prefix">FP%(year)s%(month)s</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_mes_repair" model="ir.sequence">
+            <field name="name">设备维修单号</field>
+            <field name="code">mes.equipment.repair</field>
+            <field name="prefix">RP%(year)s%(month)s</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
     </data>
 </odoo>
