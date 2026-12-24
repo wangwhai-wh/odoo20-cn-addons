@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_mes_operator_skill_list" model="ir.ui.view">
+            <field name="name">mes.operator.skill.list</field>
+            <field name="model">mes.operator.skill</field>
+            <field name="arch" type="xml">
+                <list string="人员资质"
+                      decoration-success="skill_state == 'valid'"
+                      decoration-warning="skill_state == 'expiring'"
+                      decoration-danger="skill_state == 'expired'">
+                    <field name="user_id"/>
+                    <field name="job_title" optional="show"/>
+                    <field name="level"/>
+                    <field name="workstation_ids" widget="many2many_tags" optional="show"/>
+                    <field name="process_ids" widget="many2many_tags" optional="hide"/>
+                    <field name="certificate_no" optional="show"/>
+                    <field name="valid_until" optional="show"/>
+                    <field name="days_left" optional="show"/>
+                    <field name="skill_state" widget="badge"
+                           decoration-success="skill_state == 'valid'"
+                           decoration-warning="skill_state == 'expiring'"
+                           decoration-danger="skill_state == 'expired'"
+                           decoration-info="skill_state == 'none'"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_mes_operator_skill_form" model="ir.ui.view">
+            <field name="name">mes.operator.skill.form</field>
+            <field name="model">mes.operator.skill</field>
+            <field name="arch" type="xml">
+                <form string="人员资质">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="user_id"/>
+                                <field name="job_title"/>
+                                <field name="level"/>
+                                <field name="workstation_ids" widget="many2many_tags"/>
+                                <field name="process_ids" widget="many2many_tags"/>
+                            </group>
+                            <group string="上岗证">
+                                <field name="certificate_no"/>
+                                <field name="valid_from"/>
+                                <field name="valid_until"/>
+                                <field name="days_left"/>
+                                <field name="skill_state" widget="badge"
+                                       decoration-success="skill_state == 'valid'"
+                                       decoration-warning="skill_state == 'expiring'"
+                                       decoration-danger="skill_state == 'expired'"
+                                       decoration-info="skill_state == 'none'"/>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                        <field name="note" placeholder="备注…"/>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_mes_operator_skill_search" model="ir.ui.view">
+            <field name="name">mes.operator.skill.search</field>
+            <field name="model">mes.operator.skill</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="user_id"/>
+                    <field name="process_ids"/>
+                    <filter name="f_expiring" string="即将到期" domain="[('skill_state','=','expiring')]"/>
+                    <filter name="f_expired" string="已过期" domain="[('skill_state','=','expired')]"/>
+                    <group>
+                        <filter name="g_level" string="技能等级" context="{'group_by': 'level'}"/>
+                        <filter name="g_state" string="资质状态" context="{'group_by': 'skill_state'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_mes_operator_skill" model="ir.actions.act_window">
+            <field name="name">人员资质</field>
+            <field name="res_model">mes.operator.skill</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">登记操作人员的上岗证与可操作工序</p>
+            </field>
+        </record>
+
+    </data>
+</odoo>
