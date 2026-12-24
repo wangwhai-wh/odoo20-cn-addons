@@ -1,0 +1,83 @@
+<odoo>
+
+    <record id="view_cn_seo_crawl_log_list" model="ir.ui.view">
+        <field name="name">cn.seo.crawl.log.list</field>
+        <field name="model">cn.seo.crawl.log</field>
+        <field name="arch" type="xml">
+            <list string="爬虫抓取日志"
+                  decoration-danger="status_class == '4xx' or status_class == '5xx'"
+                  decoration-success="status_class == '2xx'">
+                <field name="create_date" string="时间"/>
+                <field name="bot_name"/>
+                <field name="bot_family" widget="badge"
+                       decoration-info="bot_family == '生成式 AI'"/>
+                <field name="path"/>
+                <field name="http_status"/>
+                <field name="status_class"/>
+                <field name="duration_ms"/>
+                <field name="remote_ip" optional="hide"/>
+                <field name="lang" optional="hide"/>
+                <field name="website_id" groups="website.group_multi_website" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cn_seo_crawl_log_graph" model="ir.ui.view">
+        <field name="name">cn.seo.crawl.log.graph</field>
+        <field name="model">cn.seo.crawl.log</field>
+        <field name="arch" type="xml">
+            <graph string="抓取量" type="bar" sample="1">
+                <field name="bot_name"/>
+                <field name="create_date" interval="day"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_cn_seo_crawl_log_pivot" model="ir.ui.view">
+        <field name="name">cn.seo.crawl.log.pivot</field>
+        <field name="model">cn.seo.crawl.log</field>
+        <field name="arch" type="xml">
+            <pivot string="抓取透视" sample="1">
+                <field name="bot_family" type="row"/>
+                <field name="bot_name" type="row"/>
+                <field name="status_class" type="col"/>
+                <field name="http_status" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_cn_seo_crawl_log_search" model="ir.ui.view">
+        <field name="name">cn.seo.crawl.log.search</field>
+        <field name="model">cn.seo.crawl.log</field>
+        <field name="arch" type="xml">
+            <search string="抓取日志">
+                <field name="bot_name"/>
+                <field name="path"/>
+                <field name="user_agent"/>
+                <filter name="filter_404" string="抓取失败（4xx/5xx）"
+                        domain="['|', ('status_class','=','4xx'), ('status_class','=','5xx')]"/>
+                <filter name="filter_ai" string="生成式 AI" domain="[('bot_family','=','生成式 AI')]"/>
+                <separator/>
+                <filter name="filter_today" string="今天"
+                        domain="[('create_date','&gt;=', (context_today()).strftime('%Y-%m-%d'))]"/>
+    <filter name="group_bot" string="按机器人" context="{'group_by':'bot_name'}"/>
+    <filter name="group_family" string="按类别" context="{'group_by':'bot_family'}"/>
+    <filter name="group_status" string="按状态" context="{'group_by':'status_class'}"/>
+    <filter name="group_day" string="按天" context="{'group_by':'create_date:day'}"/>
+
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cn_seo_crawl_log" model="ir.actions.act_window">
+        <field name="name">爬虫抓取日志</field>
+        <field name="res_model">cn.seo.crawl.log</field>
+        <field name="view_mode">list,graph,pivot</field>
+        <field name="context">{'search_default_filter_today': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">今天还没有爬虫来抓</p>
+            <p>Googlebot / Bingbot / GPTBot 等访问后会在这里留痕；用 curl 带 UA 试一次就能看到。</p>
+        </field>
+    </record>
+
+</odoo>
