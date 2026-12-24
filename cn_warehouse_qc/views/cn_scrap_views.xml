@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cn_scrap_list" model="ir.ui.view">
+        <field name="name">stock.move.scrap.list</field>
+        <field name="model">stock.move</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="报废单" create="1"
+                  decoration-danger="not cn_scrap_approved and state != 'done'"
+                  decoration-muted="state == 'done'">
+                <field name="cn_scrap_ref"/>
+                <field name="date" string="日期"/>
+                <field name="product_id"/>
+                <field name="quantity" string="报废数量"/>
+                <field name="location_id" string="报废库位"/>
+                <field name="cn_scrap_reason"/>
+                <field name="cn_scrap_cost" sum="报废成本合计"/>
+                <field name="cn_scrap_approved" widget="boolean_toggle" readonly="1"/>
+                <field name="cn_scrap_approver_id" optional="show"/>
+                <field name="cn_scrap_note" optional="hide"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cn_scrap_form" model="ir.ui.view">
+        <field name="name">stock.move.scrap.form</field>
+        <field name="model">stock.move</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="报废单">
+                <header>
+                    <button name="action_cn_scrap_approve" string="审批通过" type="object"
+                            class="btn-primary"
+                            invisible="cn_scrap_approved or state == 'done'"/>
+                    <button name="action_cn_scrap_done" string="确认完工扣库存" type="object"
+                            invisible="state == 'done' or state == 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,assigned,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="报废基本信息">
+                            <field name="is_scrap" invisible="1"/>
+                            <field name="cn_scrap_ref"/>
+                            <field name="product_id"/>
+                            <field name="product_uom_qty" string="申请报废数量"/>
+                            <field name="quantity" string="实报废数量"/>
+                            <field name="location_id" string="报废来源库位"/>
+                            <field name="location_dest_id" string="报废去向"/>
+                        </group>
+                        <group string="报废追溯">
+                            <field name="cn_scrap_reason"/>
+                            <field name="cn_scrap_cost"/>
+                            <field name="cn_scrap_approved"/>
+                            <field name="cn_scrap_approver_id"/>
+                            <field name="cn_scrap_approved_date"/>
+                            <field name="cn_scrap_note"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="date" string="日期"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cn_scrap_search" model="ir.ui.view">
+        <field name="name">stock.move.scrap.search</field>
+        <field name="model">stock.move</field>
+        <field name="arch" type="xml">
+            <search string="报废单">
+                <field name="product_id"/>
+                <field name="cn_scrap_ref"/>
+                <field name="location_id"/>
+                <filter name="f_todo" string="待审批" domain="[('cn_scrap_approved', '=', False), ('state', '!=', 'done')]"/>
+                <filter name="f_done" string="已报废" domain="[('state', '=', 'done')]"/>
+                <filter name="f_month" string="本月" domain="[('date', '&gt;=', (context_today() + relativedelta(day=1)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="g_reason" string="原因分类" context="{'group_by': 'cn_scrap_reason'}"/>
+                <filter name="g_product" string="产品" context="{'group_by': 'product_id'}"/>
+                <filter name="g_location" string="库位" context="{'group_by': 'location_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_cn_scrap_pivot" model="ir.ui.view">
+        <field name="name">stock.move.scrap.pivot</field>
+        <field name="model">stock.move</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <pivot string="报废追踪">
+                <field name="cn_scrap_reason" type="row"/>
+                <field name="product_id" type="row"/>
+                <field name="location_id" type="col"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="quantity" type="measure"/>
+                <field name="cn_scrap_cost" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_cn_scrap_graph" model="ir.ui.view">
+        <field name="name">stock.move.scrap.graph</field>
+        <field name="model">stock.move</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <graph string="报废趋势" type="bar" stacked="1">
+                <field name="date" interval="month"/>
+                <field name="cn_scrap_reason"/>
+                <field name="cn_scrap_cost" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_cn_scrap" model="ir.actions.act_window">
+        <field name="name">报废单</field>
+        <field name="res_model">stock.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_scrap', '=', True)]</field>
+        <field name="context">{'default_is_scrap': True}</field>
+        <field name="search_view_id" ref="view_cn_scrap_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">登记一张报废单</p>
+            <p>报废必须填「报废原因分类」并由审批人审批，未审批不能扣减库存。</p>
+        </field>
+    </record>
+
+    <record id="action_cn_scrap_pivot" model="ir.actions.act_window">
+        <field name="name">报废追踪</field>
+        <field name="res_model">stock.move</field>
+        <field name="view_mode">pivot,list,form</field>
+        <field name="domain">[('is_scrap', '=', True)]</field>
+        <field name="context">{'search_default_f_done': 1}</field>
+        <field name="search_view_id" ref="view_cn_scrap_search"/>
+    </record>
+
+    <record id="action_cn_scrap_graph" model="ir.actions.act_window">
+        <field name="name">报废趋势</field>
+        <field name="res_model">stock.move</field>
+        <field name="view_mode">graph,pivot</field>
+        <field name="domain">[('is_scrap', '=', True)]</field>
+        <field name="search_view_id" ref="view_cn_scrap_search"/>
+    </record>
+
+    <!-- 强制绑定自定义视图，避免回落到 stock 默认视图 -->
+    <record id="awv_scrap_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_cn_scrap_list"/>
+        <field name="act_window_id" ref="action_cn_scrap"/>
+    </record>
+    <record id="awv_scrap_form" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_cn_scrap_form"/>
+        <field name="act_window_id" ref="action_cn_scrap"/>
+    </record>
+    <record id="awv_scrap_pivot" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="view_cn_scrap_pivot"/>
+        <field name="act_window_id" ref="action_cn_scrap_pivot"/>
+    </record>
+    <record id="awv_scrap_pivot_list" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_cn_scrap_list"/>
+        <field name="act_window_id" ref="action_cn_scrap_pivot"/>
+    </record>
+    <record id="awv_scrap_graph" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">graph</field>
+        <field name="view_id" ref="view_cn_scrap_graph"/>
+        <field name="act_window_id" ref="action_cn_scrap_graph"/>
+    </record>
+</odoo>
