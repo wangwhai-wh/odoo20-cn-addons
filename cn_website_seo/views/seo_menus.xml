@@ -1,0 +1,26 @@
+<odoo>
+
+    <menuitem id="menu_website_seo_root"
+              name="SEO / GEO 优化"
+              parent="website.menu_website_configuration"
+              sequence="70"/>
+
+    <menuitem id="menu_cn_seo_audit"
+              name="全站体检"
+              parent="menu_website_seo_root"
+              action="action_cn_seo_audit"
+              sequence="10"/>
+
+    <menuitem id="menu_cn_seo_keyword"
+              name="关键词库"
+              parent="menu_website_seo_root"
+              action="action_cn_seo_keyword"
+              sequence="20"/>
+
+    <menuitem id="menu_cn_seo_crawl_log"
+              name="爬虫抓取日志"
+              parent="menu_website_seo_root"
+              action="action_cn_seo_crawl_log"
+              sequence="30"/>
+
+</odoo>
