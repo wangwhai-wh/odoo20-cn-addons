@@ -2,37 +2,97 @@
 <odoo>
     <data>
         <menuitem id="menu_mes_root" name="流水线MES" sequence="40"
-                  groups="mes_pipeline.group_mes_operator,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech"/>
+                  groups="mes_pipeline.group_mes_operator,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech,mes_pipeline.group_mes_equipment"/>
 
-        <menuitem id="menu_mes_scan" name="扫码台" parent="menu_mes_root" sequence="1"
-                  action="action_mes_scan"
-                  groups="mes_pipeline.group_mes_operator,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech"/>
+        <!-- ================= 人 · 人员与岗位 ================= -->
+        <menuitem id="menu_mes_people" name="人 · 人员与岗位" parent="menu_mes_root" sequence="1"
+                  groups="mes_pipeline.group_mes_tech,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_equipment"/>
+        <menuitem id="menu_mes_workstation" name="岗位" parent="menu_mes_people" sequence="1"
+                  action="action_mes_workstation"
+                  groups="mes_pipeline.group_mes_tech,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_operator"/>
+        <menuitem id="menu_mes_operator_skill" name="人员资质 / 上岗证" parent="menu_mes_people" sequence="2"
+                  action="action_mes_operator_skill"
+                  groups="mes_pipeline.group_mes_tech,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_equipment"/>
 
-        <menuitem id="menu_mes_order" name="生产订单" parent="menu_mes_root" sequence="2"
-                  action="action_mes_order"
-                  groups="mes_pipeline.group_mes_operator,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech"/>
+        <!-- ================= 机 · 设备管理（设备部） ================= -->
+        <menuitem id="menu_mes_machine" name="机 · 设备管理" parent="menu_mes_root" sequence="2"
+                  groups="mes_pipeline.group_mes_equipment,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech,mes_pipeline.group_mes_operator"/>
+        <menuitem id="menu_mes_equipment" name="设备台账（状态看板）" parent="menu_mes_machine" sequence="1"
+                  action="action_mes_equipment"
+                  groups="mes_pipeline.group_mes_equipment,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech,mes_pipeline.group_mes_operator"/>
+        <menuitem id="menu_mes_equipment_check" name="设备点检（今日）" parent="menu_mes_machine" sequence="2"
+                  action="action_mes_equipment_check"
+                  groups="mes_pipeline.group_mes_equipment,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech,mes_pipeline.group_mes_operator"/>
+        <menuitem id="menu_mes_equipment_check_all" name="点检记录查询" parent="menu_mes_machine" sequence="3"
+                  action="action_mes_equipment_check_all"
+                  groups="mes_pipeline.group_mes_equipment,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech"/>
+        <menuitem id="menu_mes_equipment_generate" name="生成今日点检单" parent="menu_mes_machine" sequence="4"
+                  action="action_server_mes_generate_today_checks"
+                  groups="mes_pipeline.group_mes_equipment"/>
+        <menuitem id="menu_mes_equipment_type" name="设备类型与点检项目" parent="menu_mes_machine" sequence="5"
+                  action="action_mes_equipment_type"
+                  groups="mes_pipeline.group_mes_equipment,mes_pipeline.group_mes_tech"/>
+        <menuitem id="menu_mes_maintenance" name="保养计划" parent="menu_mes_machine" sequence="6"
+                  action="action_mes_maintenance"
+                  groups="mes_pipeline.group_mes_equipment,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech"/>
+        <menuitem id="menu_mes_repair" name="维修工单（MTBF/MTTR）" parent="menu_mes_machine" sequence="7"
+                  action="action_mes_repair"
+                  groups="mes_pipeline.group_mes_equipment,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech"/>
 
-        <menuitem id="menu_mes_master" name="工序与岗位" parent="menu_mes_root" sequence="3"
-                  groups="mes_pipeline.group_mes_tech,mes_pipeline.group_mes_manager"/>
+        <!-- ================= 料 · 物料 ================= -->
+        <menuitem id="menu_mes_material" name="料 · 物料" parent="menu_mes_root" sequence="3"
+                  groups="mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech,mes_pipeline.group_mes_equipment"/>
+        <menuitem id="menu_mes_material_master" name="物料台账" parent="menu_mes_material" sequence="1"
+                  action="action_mes_material"
+                  groups="mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech,mes_pipeline.group_mes_equipment"/>
+        <menuitem id="menu_mes_material_lot" name="物料批次（追溯）" parent="menu_mes_material" sequence="2"
+                  action="action_mes_material_lot"
+                  groups="mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech,mes_pipeline.group_mes_equipment,mes_pipeline.group_mes_operator"/>
+
+        <!-- ================= 法 · 工艺 ================= -->
+        <menuitem id="menu_mes_master" name="法 · 工艺" parent="menu_mes_root" sequence="4"
+                  groups="mes_pipeline.group_mes_tech,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_equipment"/>
         <menuitem id="menu_mes_process" name="工序（27 道）" parent="menu_mes_master" sequence="1"
                   action="action_mes_process"
                   groups="mes_pipeline.group_mes_tech,mes_pipeline.group_mes_manager"/>
-        <menuitem id="menu_mes_workstation" name="岗位" parent="menu_mes_master" sequence="2"
-                  action="action_mes_workstation"
-                  groups="mes_pipeline.group_mes_tech,mes_pipeline.group_mes_manager"/>
-
-        <menuitem id="menu_mes_guide" name="工艺指南" parent="menu_mes_root" sequence="4"
+        <menuitem id="menu_mes_guide" name="工艺指南" parent="menu_mes_master" sequence="2"
                   action="action_mes_guide"
                   groups="mes_pipeline.group_mes_tech"/>
+        <menuitem id="menu_mes_first_piece" name="首件确认" parent="menu_mes_master" sequence="3"
+                  action="action_mes_first_piece"
+                  groups="mes_pipeline.group_mes_tech,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_operator"/>
 
-        <menuitem id="menu_mes_scanlog" name="扫描记录" parent="menu_mes_root" sequence="5"
+        <!-- ================= 环 · 环境 ================= -->
+        <menuitem id="menu_mes_environment" name="环 · 生产环境" parent="menu_mes_root" sequence="5"
+                  action="action_mes_environment"
+                  groups="mes_pipeline.group_mes_tech,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_equipment,mes_pipeline.group_mes_operator"/>
+
+        <!-- ================= 信 · 生产信息 ================= -->
+        <menuitem id="menu_mes_info" name="信 · 生产信息" parent="menu_mes_root" sequence="6"
+                  groups="mes_pipeline.group_mes_operator,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech,mes_pipeline.group_mes_equipment"/>
+        <menuitem id="menu_mes_scan" name="扫码台" parent="menu_mes_info" sequence="1"
+                  action="action_mes_scan"
+                  groups="mes_pipeline.group_mes_operator,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech"/>
+        <menuitem id="menu_mes_order" name="生产订单" parent="menu_mes_info" sequence="2"
+                  action="action_mes_order"
+                  groups="mes_pipeline.group_mes_operator,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech"/>
+        <menuitem id="menu_mes_scanlog" name="扫描记录" parent="menu_mes_info" sequence="3"
                   action="action_mes_scanlog"
                   groups="mes_pipeline.group_mes_operator,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_tech"/>
 
+        <!-- ================= 测 · 量检具 ================= -->
+        <menuitem id="menu_mes_gauge" name="测 · 量检具" parent="menu_mes_root" sequence="7"
+                  action="action_mes_gauge"
+                  groups="mes_pipeline.group_mes_tech,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_equipment,mes_pipeline.group_mes_operator"/>
+
+        <!-- ================= 配置 ================= -->
         <menuitem id="menu_mes_config" name="配置" parent="menu_mes_root" sequence="9"
-                  groups="mes_pipeline.group_mes_tech,mes_pipeline.group_mes_manager"/>
+                  groups="mes_pipeline.group_mes_tech,mes_pipeline.group_mes_manager,mes_pipeline.group_mes_equipment"/>
         <menuitem id="menu_mes_scanner_profile" name="扫码枪配置" parent="menu_mes_config" sequence="1"
                   action="action_mes_scanner_profile"
                   groups="mes_pipeline.group_mes_tech,mes_pipeline.group_mes_manager"/>
+        <menuitem id="menu_mes_department" name="部门" parent="menu_mes_config" sequence="2"
+                  action="action_mes_department"
+                  groups="mes_pipeline.group_mes_equipment,mes_pipeline.group_mes_manager"/>
     </data>
 </odoo>
