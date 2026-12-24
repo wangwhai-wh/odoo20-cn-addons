@@ -1,6 +1,6 @@
 # Odoo 20 中国本地化扩展集（odoo20-cn-addons）
 
-面向中国中小制造/贸易企业的一套 Odoo 20 扩展模块，覆盖**备案合规、收款对账、中国会计、增值税申报、产线 MES、AI 运营中台、网站备案页脚、固定资产管理**八块业务，全部在 Odoo 20（`20.0+e-20261121`）实库安装、造数据、跑通业务闭环后开源。
+面向中国中小制造/贸易企业的一套 Odoo 20 扩展模块，覆盖**备案合规、收款对账、中国会计、增值税申报、产线 MES、仓储与物流（三仓拆分 / 盘点与不良品 / 线边配送与成品发货）、AI 运营中台、网站备案页脚、固定资产管理**九块业务，全部在 Odoo 20（`20.0+e-20261121`）实库安装、造数据、跑通业务闭环后开源。
 
 - 仓库：<https://github.com/wangwhai-wh/odoo20-cn-addons>
 - 镜像：<https://gitee.com/wangwhai/odoo20-cn-addons>
@@ -21,6 +21,9 @@
 | `l10n_cn_plus` | 20.0.1.0.5 | account, l10n_cn | 中国式记账凭证（三签）、中文账簿、资产负债表、利润表（现行口径 + 新列报准则五类·分析填列，行定义表 + 科目/凭证行归类可维护）、期末结转 |
 | `cn_vat_report` | 20.0.1.1.0 | account | 社区版增值税申报：主表 + 附表一（销售）+ 附表二（进项）+ 附表校验，行定义表与税种归类可维护，一般纳税人 / 小规模两套口径，不依赖企业版 `account_reports` |
 | `mes_pipeline` | 20.0.1.1.0 | base, product, mail | 27 道工序扫码防错 + 扫码枪自动适配 + 工艺指南按岗位上发与阅读确认 |
+| `cn_warehouse` | 20.0.1.0.0 | stock, mrp, mes_pipeline | 仓库按「来料仓 / 半成品仓 / 成品仓」拆分，存放库位中文名 + 17 个活跃作业类型，MES 完工入库自动落成品仓/成品存放 |
+| `cn_warehouse_qc` | 20.0.1.0.0 | stock, cn_warehouse | 月 / 季 / 半年盘点与人工复核校验、不良品仓与退回供应商、残次品转库、报废审批与追踪报表 |
+| `cn_logistics` | 20.0.1.0.1 | stock, mrp, sale_stock, cn_warehouse, mes_pipeline | 按生产计划 BOM 展开把物料配送到岗位线边库位（缺料拦截 + 退回线边）+ 成品发货登记与销售单据关联、发货留痕 |
 | `doubao_ai_manager` | 20.0.1.1.0 | base, mail, account, sale, purchase, stock, stock_account | 销售/采购/库存三账自动对账 + 客户来信 AI 自动客服 + 调用日志/熔断/提示词模板 |
 | `website_cn_icp` | 20.0.1.0.0 | website, filing_management | 网站页脚 ICP/公安备案号，网站配置内可维护 |
 
@@ -35,7 +38,7 @@ git clone https://github.com/wangwhai-wh/odoo20-cn-addons.git /opt/odoo-addons-s
 
 # 3. 按依赖顺序安装（示例库 cn_test）
 python3 -m odoo -c /etc/odoo/odoo.conf -d cn_test \
-  -i filing_management,filing_management_contract,filing_management_project,account_asset,l10n_cn_plus,filing_management_asset,cn_payment_collection,mes_pipeline,doubao_ai_manager,website_cn_icp,cn_vat_report \
+  -i filing_management,filing_management_contract,filing_management_project,account_asset,l10n_cn_plus,filing_management_asset,cn_payment_collection,mes_pipeline,cn_warehouse,cn_warehouse_qc,cn_logistics,doubao_ai_manager,website_cn_icp,cn_vat_report \
   --stop-after-init
 
 # 4. 升级某个模块
@@ -57,6 +60,7 @@ python3 -m odoo -c /etc/odoo/odoo.conf -d cn_test -u website_cn_icp --stop-after
 | [docs/使用指南.md](docs/使用指南.md) | 实施/运维 | 环境准备、备份、安装顺序、各模块初始化配置（含 4.7 固定资产）、定时任务、升级回滚、排错表 |
 | [docs/用户指南.md](docs/用户指南.md) | 业务用户 | 按角色写的操作步骤：备案、收款、会计、固定资产折旧、生产、客服、网站 |
 | [docs/account_asset-实施说明.md](docs/account_asset-实施说明.md) | 实施/开发 | 固定资产：折旧口径、中国凭证审核链路、演示数据口径、Odoo 20 定制库踩坑 |
+| [docs/cn_logistics-实施说明.md](docs/cn_logistics-实施说明.md) | 实施/开发 | 线边配送与成品发货：模型与状态机、缺料/超发/退回闸门、22 项回归口径、上机步骤 |
 | 各模块 `README.md` | 开发 | 该模块的功能细节、字段、分录规则、实现说明 |
 
 三份主文档同时提供 A4 排版的 PDF（可直接打印或分发给客户）：
@@ -76,6 +80,9 @@ odoo20-cn-addons/
 ├── l10n_cn_plus/                 # 中国会计增强
 ├── cn_vat_report/                # 增值税申报（社区版平替）
 ├── mes_pipeline/                 # 产线 MES
+├── cn_warehouse/                 # 来料 / 半成品 / 成品三仓拆分
+├── cn_warehouse_qc/              # 盘点复核与不良品管理
+├── cn_logistics/                 # 线边配送与成品发货留痕
 ├── doubao_ai_manager/            # 对账 + AI 客服
 ├── website_cn_icp/               # 网站备案页脚
 └── docs/                         # 技术文档 / 使用指南 / 用户指南
@@ -83,7 +90,7 @@ odoo20-cn-addons/
 
 ## 已验证范围
 
-在 Ubuntu + Odoo 20.0+e-20261121 + PostgreSQL 16 的库 `cn_test` 上完成：10 个模块安装/升级无报错；备案单从草稿走到已备案并出 PDF；收款单自动生成凭证并与发票核销、账单导入自动匹配；凭证三签、总账/明细账/资产负债表/利润表、期末结转出凭证；27 道工序扫码过站与防错拦截；对账批次生成差异明细；客服工单按知识库生成答复；网站页脚输出 ICP 与公安备案号并可点击跳转。
+在 Ubuntu + Odoo 20.0+e-20261121 + PostgreSQL 16 的库 `cn_test` 上完成：14 个模块安装/升级无报错；备案单从草稿走到已备案并出 PDF；收款单自动生成凭证并与发票核销、账单导入自动匹配；凭证三签、总账/明细账/资产负债表/利润表、期末结转出凭证；27 道工序扫码过站与防错拦截；对账批次生成差异明细；客服工单按知识库生成答复；网站页脚输出 ICP 与公安备案号并可点击跳转。
 
 新列报准则利润表（`l10n_cn_plus` 20.0.1.0.4）在同一库实库验证：44 行行定义按财政部《一般企业利润表的列报格式和列报方法》逐行对齐，经营/投资/筹资三层出「经营利润 → 经营及投资利润 → 持续经营利润总额 → 持续经营净利润 → 净利润 → 综合收益总额」，本期净利润 145,000.00、本年累计 −803,597.22，与损益类科目原始发生额勾稽一致，未归类损益 0.00。
 
@@ -92,6 +99,12 @@ odoo20-cn-addons/
 `account_asset` 在定制库上的实施验证：4 个资产类别、12 张资产（原值合计 14,871,800.00）、1,200 期折旧计划，其中 224 期已计提并生成 224 张折旧凭证（累计折旧 2,670,363.99），与 `filing_management_asset` 的备案反查联动正常。
 
 `cn_vat_report` 20.0.1.1.0 实库验证（2026-12-22，`odoo20` 库，期间 2026-12）：造 5 张销项（13% 100,000.00、9% 50,000.00、6% 10,000.00、3% 简易 20,000.00、免税 5,000.00）+ 2 张进项（13% 50,000.00、6% 8,000.00）共 7 张已过账发票，出表结果——销项税额 18,100.00、进项税额 6,980.00、应纳税额 11,120.00、简易计税 600.00、应纳税额合计 / 期末未缴 11,720.00；附表一按 13/9/6/3/免税分档 100,000/50,000/10,000/20,000/5,000，附表二按 13%/6% 分档 50,000/8,000；两条校验（附表一一般计税档税额合计 vs 主表第 11 行、附表二合计 vs 主表第 12 行）差异均为 0.00。留抵场景（上期留抵 20,000.00）：应抵扣合计 26,980.00、实际抵扣 18,100.00、应纳税额 0.00、期末留抵 8,880.00、应纳税额合计 600.00（仅简易部分）。
+
+`cn_warehouse` 20.0.1.0.0 实库验证（2026-12-24，`odoo20` 库）：来料仓（收货待检 → 来料入库，两步）、半成品仓、成品仓按存放库位拆分，库位改中文名并建 17 个活跃作业类型；`mes_pipeline` 升 20.0.3.1.0 后 MES 完工入库自动落「成品仓/成品存放」，BOM 倒扣改按来料仓取库位，产线完工 → 成品入库全程无人工选库位。
+
+`cn_warehouse_qc` 20.0.1.0.0 实库验证（2026-12-24）：月盘 / 季盘 / 半年盘三类盘点单从草稿走到已过账，人工复核差异（盘盈 3 件、盘亏 2 件）逐条登记复核人与结论；不良品从待判定库位分流为退回供应商、残次品转库、报废待批 → 报废销毁，报废与退回均留申请单 + 审批痕迹，追踪报表按物料/库位/责任岗位出「产生 → 判定 → 处置」明细。
+
+`cn_logistics` 20.0.1.0.1 实库验证（2026-12-24，22 项全链路回归全 PASS）：生产计划 FA-100 × 60 按 BOM 展开 120kg 单行，来料仓 180→60、岗位线边 +120，`LS00006`/`LSP00004` 完工签收；缺料 99,999kg 被拦截且不生成出库单；已送达不允许直接取消，须「退回线边」反向调拨（两库同时回冲）后再取消；成品发货必须挂销售订单并校验成品仓结存，超发 9,999 件被拒（不再出负库存）；重复配送/签收/发货均被拒；`SH00005` ↔ `S00005` 双向可查。演示视频《Odoo 20 物流管理：线边配送到岗+成品发货留痕》（76 秒）已发布抖音，配套实施说明见 [docs/cn_logistics-实施说明.md](docs/cn_logistics-实施说明.md)。
 
 ## 许可
 
