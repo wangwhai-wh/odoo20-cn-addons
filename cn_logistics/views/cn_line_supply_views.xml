@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 配送单 列表 -->
+    <record id="view_cn_line_supply_list" model="ir.ui.view">
+        <field name="name">cn.line.supply.list</field>
+        <field name="model">cn.line.supply</field>
+        <field name="arch" type="xml">
+            <list string="线边物料配送" decoration-muted="state == 'cancel'"
+                  decoration-info="state == 'delivered'" decoration-success="state == 'received'">
+                <field name="name"/>
+                <field name="plan_id"/>
+                <field name="workstation_id"/>
+                <field name="process_id" optional="hide"/>
+                <field name="source_location_id"/>
+                <field name="dest_location_id"/>
+                <field name="scheduled_date"/>
+                <field name="delivery_user_id" optional="show"/>
+                <field name="receiver_id" optional="hide"/>
+                <field name="demand_total" sum="需求合计"/>
+                <field name="issued_total" sum="实发合计"/>
+                <field name="picking_id" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'delivering'"
+                       decoration-success="state == 'received'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- 配送单 表单 -->
+    <record id="view_cn_line_supply_form" model="ir.ui.view">
+        <field name="name">cn.line.supply.form</field>
+        <field name="model">cn.line.supply</field>
+        <field name="arch" type="xml">
+            <form string="线边物料配送">
+                <header>
+                    <button name="action_fill_demand" type="object" string="按BOM生成需求"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_deliver" type="object" string="执行配送"
+                            class="btn-primary" invisible="state != 'draft'"
+                            confirm="确认按明细数量从发料库位配送到工位线边？库存将即时扣减。"/>
+                    <button name="action_receive" type="object" string="岗位签收"
+                            class="btn-primary" invisible="state != 'delivered'"/>
+                    <button name="action_reset_draft" type="object" string="重置草稿"
+                            invisible="state != 'cancel'"/>
+                    <button name="action_cancel" type="object" string="取消"
+                            invisible="state in ('received','cancel')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,delivered,received"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="配送对象">
+                            <field name="plan_id" options="{'no_create': True}"/>
+                            <field name="workstation_id"/>
+                            <field name="process_id" options="{'no_create': True}"/>
+                            <field name="scheduled_date"/>
+                        </group>
+                        <group string="流转与留痕">
+                            <field name="source_location_id"/>
+                            <field name="dest_location_id"/>
+                            <field name="delivery_user_id"/>
+                            <field name="receiver_id"/>
+                            <field name="delivery_date"/>
+                            <field name="receive_date"/>
+                            <field name="picking_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="配送明细" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="uom_id" readonly="1"/>
+                                    <field name="demand_qty"/>
+                                    <field name="issued_qty"/>
+                                    <field name="available_qty" readonly="1"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="demand_total"/>
+                                <field name="issued_total"/>
+                                <field name="line_count"/>
+                            </group>
+                        </page>
+                        <page string="说明" name="note">
+                            <field name="note" placeholder="配送要求、缺料说明、交接备注等"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cn_line_supply_search" model="ir.ui.view">
+        <field name="name">cn.line.supply.search</field>
+        <field name="model">cn.line.supply</field>
+        <field name="arch" type="xml">
+            <search string="线边物料配送">
+                <field name="name"/>
+                <field name="plan_id"/>
+                <field name="workstation_id"/>
+                <field name="picking_id"/>
+                <filter name="f_draft" string="草稿" domain="[('state','=','draft')]"/>
+                <filter name="f_delivered" string="已送达待签收" domain="[('state','=','delivered')]"/>
+                <filter name="f_received" string="已签收" domain="[('state','=','received')]"/>
+                <separator/>
+                <filter name="f_today" string="今日计划" domain="[('scheduled_date','=',context_today().strftime('%Y-%m-%d'))]"/>  
+                    <filter name="g_ws" string="按工位" context="{'group_by':'workstation_id'}"/>
+                    <filter name="g_state" string="按状态" context="{'group_by':'state'}"/>
+                    <filter name="g_plan" string="按生产计划" context="{'group_by':'plan_id'}"/>
+                    <filter name="g_date" string="按计划日" context="{'group_by':'scheduled_date'}"/>
+                </search>
+        </field>
+    </record>
+
+    <record id="action_cn_line_supply" model="ir.actions.act_window">
+        <field name="name">线边物料配送</field>
+        <field name="res_model">cn.line.supply</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="search_view_id" ref="view_cn_line_supply_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">还没有配送单</p>
+            <p>选择生产计划，按 BOM 一键展开物料需求，从发料库位配送到工位线边库位。</p>
+        </field>
+    </record>
+</odoo>
+
