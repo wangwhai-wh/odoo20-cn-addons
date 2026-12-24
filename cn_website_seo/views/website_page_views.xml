@@ -1,0 +1,51 @@
+<odoo>
+
+    <!-- 页面表单：加一个 SEO / GEO 页签 -->
+    <record id="view_website_page_form_seo" model="ir.ui.view">
+        <field name="name">website.page.form.seo</field>
+        <field name="model">website.page</field>
+        <field name="inherit_id" ref="website.website_pages_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <notebook>
+                    <page string="SEO / AEO / GEO" name="page_seo">
+                        <group>
+                            <group string="体检结果">
+                                <field name="seo_score" readonly="1"/>
+                                <field name="seo_last_scan" readonly="1"/>
+                                <field name="seo_stats" readonly="1" colspan="2"/>
+                                <field name="seo_issues" readonly="1" colspan="2" nolabel="1"/>
+                            </group>
+                            <group string="关键词">
+                                <field name="seo_primary_keyword"/>
+                                <field name="seo_keyword_ids" widget="many2many_tags"
+                                       options="{'no_create': True}"/>
+                                <field name="website_meta_keywords"/>
+                                <field name="seo_h1"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group string="结构化数据与 AI 问答">
+                                <field name="seo_schema_type"/>
+                                <field name="seo_target_question" placeholder="客户会直接问 AI 的那句话"/>
+                                <field name="seo_summary" placeholder="一句话说清这页能回答什么问题"/>
+                            </group>
+                            <group string="抓取与收录">
+                                <field name="website_indexed"/>
+                                <field name="seo_canonical_url" widget="url" placeholder="留空用系统默认"/>
+                                <field name="seo_sitemap_priority"/>
+                                <field name="seo_sitemap_changefreq"/>
+                            </group>
+                        </group>
+                        <field name="seo_notes" placeholder="优化备注：改了什么、为什么"/>
+                        <div class="mt-2">
+                            <button name="action_seo_rescan" type="object"
+                                    string="重新体检本页" class="btn-link" icon="fa-refresh"/>
+                        </div>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
