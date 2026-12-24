@@ -1,0 +1,402 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============ 设备类型 ============ -->
+        <record id="view_mes_equipment_type_list" model="ir.ui.view">
+            <field name="name">mes.equipment.type.list</field>
+            <field name="model">mes.equipment.type</field>
+            <field name="arch" type="xml">
+                <list string="设备类型" editable="bottom">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="code"/>
+                    <field name="equipment_count"/>
+                    <field name="active" widget="boolean_toggle"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_mes_equipment_type_form" model="ir.ui.view">
+            <field name="name">mes.equipment.type.form</field>
+            <field name="model">mes.equipment.type</field>
+            <field name="arch" type="xml">
+                <form string="设备类型">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="code"/>
+                                <field name="sequence"/>
+                            </group>
+                            <group>
+                                <field name="equipment_count"/>
+                                <field name="active"/>
+                                <field name="note"/>
+                            </group>
+                        </group>
+                        <separator string="默认点检项目"/>
+                        <field name="check_item_ids">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="name"/>
+                                <field name="standard"/>
+                                <field name="required"/>
+                            </list>
+                        </field>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_mes_equipment_type" model="ir.actions.act_window">
+            <field name="name">设备类型与点检项目</field>
+            <field name="res_model">mes.equipment.type</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">定义设备类型，并为每类设备预设点检项目</p>
+            </field>
+        </record>
+
+        <!-- ============ 设备台账：看板 ============ -->
+        <record id="view_mes_equipment_kanban" model="ir.ui.view">
+            <field name="name">mes.equipment.kanban</field>
+            <field name="model">mes.equipment</field>
+            <field name="arch" type="xml">
+                <kanban default_group_by="state" sample="1" class="o_kanban_small_column">
+                    <field name="state"/>
+                    <field name="name"/>
+                    <field name="code"/>
+                    <field name="type_id"/>
+                    <field name="location"/>
+                    <field name="today_checked"/>
+                    <field name="last_check_date"/>
+                    <field name="last_check_result"/>
+                    <field name="owner_id"/>
+                    <templates>
+                        <t t-name="card">
+                            <div class="w-100"
+                                 t-attf-style="border-left:6px solid #{record.state.raw_value == 'normal' ? '#28a745' : (record.state.raw_value == 'warning' ? '#f0ad4e' : '#dc3545')}; padding-left:8px;">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <div class="fw-bold"><field name="name"/></div>
+                                        <div class="text-muted small">
+                                            <field name="code"/> · <field name="type_id"/>
+                                        </div>
+                                    </div>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'normal'"
+                                           decoration-warning="state == 'warning'"
+                                           decoration-danger="state == 'fault'"/>
+                                </div>
+                                <div class="text-muted small mt-1" t-if="record.location.raw_value">
+                                    <i class="fa fa-map-marker"/> <field name="location"/>
+                                </div>
+                                <div class="small mt-1">
+                                    <t t-if="record.today_checked.raw_value">
+                                        <span class="text-success"><i class="fa fa-check-circle"/> 今日已点检</span>
+                                    </t>
+                                    <t t-else="">
+                                        <span class="text-danger"><i class="fa fa-clock-o"/> 今日未点检</span>
+                                    </t>
+                                    <span class="ms-2 text-muted" t-if="record.last_check_date.raw_value">
+                                        最近 <field name="last_check_date"/>
+                                    </span>
+                                </div>
+                                <div class="text-muted small mt-1" t-if="record.owner_id.raw_value">
+                                    责任人：<field name="owner_id"/>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- ============ 设备台账：列表 ============ -->
+        <record id="view_mes_equipment_list" model="ir.ui.view">
+            <field name="name">mes.equipment.list</field>
+            <field name="model">mes.equipment</field>
+            <field name="arch" type="xml">
+                <list string="设备台账"
+                      decoration-success="state == 'normal'"
+                      decoration-warning="state == 'warning'"
+                      decoration-danger="state == 'fault'">
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="type_id" optional="show"/>
+                    <field name="department_id" optional="show"/>
+                    <field name="location" optional="show"/>
+                    <field name="owner_id" optional="show"/>
+                    <field name="state" widget="badge"
+                           decoration-success="state == 'normal'"
+                           decoration-warning="state == 'warning'"
+                           decoration-danger="state == 'fault'"/>
+                    <field name="state_note" optional="hide"/>
+                    <field name="check_period" optional="show"/>
+                    <field name="today_checked" widget="boolean_toggle" optional="show"/>
+                    <field name="last_check_date" optional="show"/>
+                    <field name="last_check_result" optional="hide"/>
+                    <field name="last_checker_id" optional="hide"/>
+                    <field name="workstation_id" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- ============ 设备台账：表单 ============ -->
+        <record id="view_mes_equipment_form" model="ir.ui.view">
+            <field name="name">mes.equipment.form</field>
+            <field name="model">mes.equipment</field>
+            <field name="arch" type="xml">
+                <form string="设备">
+                    <header>
+                        <button name="action_create_today_check" type="object" string="今日点检"
+                                class="btn-primary" invisible="today_checked"/>
+                        <button name="action_open_checks" type="object" string="点检记录" class="btn-secondary"/>
+                        <button name="action_set_normal" type="object" string="置为正常（绿）"
+                                class="btn-success" invisible="state == 'normal'"/>
+                        <button name="action_set_warning" type="object" string="标记异常（黄）"
+                                class="btn-warning" invisible="state == 'warning'"/>
+                        <button name="action_set_fault" type="object" string="标记故障（红）"
+                                class="btn-danger" invisible="state == 'fault'"/>
+                        <field name="state" widget="statusbar" statusbar_visible="normal,warning,fault"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <label for="name"/>
+                            <h1><field name="name" placeholder="例如：315T 冲压机"/></h1>
+                        </div>
+                        <group>
+                            <group string="基本信息">
+                                <field name="code"/>
+                                <field name="type_id"/>
+                                <field name="department_id"/>
+                                <field name="owner_id"/>
+                                <field name="location"/>
+                                <field name="workstation_id"/>
+                                <field name="process_ids" widget="many2many_tags"/>
+                            </group>
+                            <group string="设备状态">
+                                <field name="state_note"/>
+                                <field name="state_date"/>
+                                <field name="state_user_id"/>
+                                <field name="check_period"/>
+                                <field name="today_checked"/>
+                                <field name="last_check_date"/>
+                                <field name="last_check_result"/>
+                                <field name="last_checker_id"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="设备档案" name="profile">
+                                <group>
+                                    <group>
+                                        <field name="serial_no"/>
+                                        <field name="manufacturer"/>
+                                        <field name="purchase_date"/>
+                                    </group>
+                                    <group>
+                                        <field name="active"/>
+                                        <field name="check_count"/>
+                                    </group>
+                                </group>
+                                <field name="note" placeholder="设备说明、注意事项…"/>
+                            </page>
+                            <page string="点检记录" name="checks">
+                                <field name="check_ids" readonly="1">
+                                    <list decoration-warning="result == 'warning'"
+                                          decoration-danger="result == 'fault'"
+                                          decoration-success="result == 'ok' and state == 'done'">
+                                        <field name="check_date"/>
+                                        <field name="shift"/>
+                                        <field name="checker_id"/>
+                                        <field name="line_ng"/>
+                                        <field name="result" widget="badge"
+                                               decoration-success="result == 'ok'"
+                                               decoration-warning="result == 'warning'"
+                                               decoration-danger="result == 'fault'"/>
+                                        <field name="state" widget="badge"
+                                               decoration-info="state == 'draft'"
+                                               decoration-success="state == 'done'"/>
+                                        <field name="done_date"/>
+                                        <field name="note"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- ============ 设备台账：搜索 ============ -->
+        <record id="view_mes_equipment_search" model="ir.ui.view">
+            <field name="name">mes.equipment.search</field>
+            <field name="model">mes.equipment</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name"/>
+                    <field name="code"/>
+                    <field name="type_id"/>
+                    <field name="owner_id"/>
+                    <filter name="f_normal" string="正常（绿）" domain="[('state','=','normal')]"/>
+                    <filter name="f_warning" string="异常（黄）" domain="[('state','=','warning')]"/>
+                    <filter name="f_fault" string="故障（红）" domain="[('state','=','fault')]"/>
+                    <separator/>
+                    <filter name="f_unchecked" string="今日未点检" domain="[('need_check','=',True)]"/>
+                    <separator/>
+                    <filter name="f_archived" string="已归档" domain="[('active','=',False)]"/>
+                    <group>
+                        <filter name="g_state" string="设备状态" context="{'group_by': 'state'}"/>
+                        <filter name="g_dept" string="归口部门" context="{'group_by': 'department_id'}"/>
+                        <filter name="g_type" string="设备类型" context="{'group_by': 'type_id'}"/>
+                        <filter name="g_location" string="安装位置" context="{'group_by': 'location'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_mes_equipment" model="ir.actions.act_window">
+            <field name="name">设备台账</field>
+            <field name="res_model">mes.equipment</field>
+            <field name="view_mode">kanban,list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">新增设备（设备部归口管理）</p>
+                <p>设备状态：绿色＝正常，黄色＝异常但不影响生产，红色＝故障停机。</p>
+            </field>
+        </record>
+
+        <!-- ============ 点检单 ============ -->
+        <record id="view_mes_equipment_check_list" model="ir.ui.view">
+            <field name="name">mes.equipment.check.list</field>
+            <field name="model">mes.equipment.check</field>
+            <field name="arch" type="xml">
+                <list string="设备点检"
+                      decoration-success="state == 'done' and result == 'ok'"
+                      decoration-warning="result == 'warning'"
+                      decoration-danger="result == 'fault'"
+                      decoration-info="state == 'draft'">
+                    <field name="check_date"/>
+                    <field name="equipment_code"/>
+                    <field name="equipment_id"/>
+                    <field name="shift"/>
+                    <field name="checker_id"/>
+                    <field name="line_ng"/>
+                    <field name="state" widget="badge"
+                           decoration-info="state == 'draft'"
+                           decoration-success="state == 'done'"/>
+                    <field name="result" widget="badge"
+                           decoration-success="result == 'ok'"
+                           decoration-warning="result == 'warning'"
+                           decoration-danger="result == 'fault'"/>
+                    <field name="location" optional="hide"/>
+                    <field name="department_id" optional="hide"/>
+                    <field name="done_date" optional="show"/>
+                    <field name="note" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_mes_equipment_check_form" model="ir.ui.view">
+            <field name="name">mes.equipment.check.form</field>
+            <field name="model">mes.equipment.check</field>
+            <field name="arch" type="xml">
+                <form string="设备点检单">
+                    <header>
+                        <button name="action_confirm_ok" type="object" string="全部合格并提交"
+                                class="btn-primary" invisible="state == 'done'"/>
+                        <button name="action_mark_warning" type="object" string="标记异常（不影响生产）"
+                                class="btn-warning" invisible="state == 'done'"/>
+                        <button name="action_mark_fault" type="object" string="标记故障（停机）"
+                                class="btn-danger" invisible="state == 'done'"/>
+                        <button name="action_reset_draft" type="object" string="撤回重填"
+                                invisible="state != 'done'"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1><field name="name" readonly="1"/></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="equipment_id"
+                                       options="{'no_create': True}"
+                                       readonly="state == 'done'"/>
+                                <field name="check_date" readonly="state == 'done'"/>
+                                <field name="shift" readonly="state == 'done'"/>
+                                <field name="checker_id" readonly="state == 'done'"/>
+                            </group>
+                            <group>
+                                <field name="department_id" readonly="1"/>
+                                <field name="location" readonly="1"/>
+                                <field name="result" widget="badge"
+                                       decoration-success="result == 'ok'"
+                                       decoration-warning="result == 'warning'"
+                                       decoration-danger="result == 'fault'"/>
+                                <field name="done_date"/>
+                            </group>
+                        </group>
+                        <separator string="点检项目"/>
+                        <field name="line_ids" readonly="state == 'done'">
+                            <list editable="bottom"
+                                  decoration-danger="result == 'ng'">
+                                <field name="sequence" widget="handle"/>
+                                <field name="item_name"/>
+                                <field name="standard"/>
+                                <field name="result" widget="radio" options="{'horizontal': true}"/>
+                                <field name="note" placeholder="异常描述"/>
+                            </list>
+                        </field>
+                        <group>
+                            <field name="line_ng" readonly="1"/>
+                            <field name="note" placeholder="点检结论、处理措施（异常/故障时必填）"/>
+                        </group>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_mes_equipment_check_search" model="ir.ui.view">
+            <field name="name">mes.equipment.check.search</field>
+            <field name="model">mes.equipment.check</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name"/>
+                    <field name="equipment_id"/>
+                    <field name="checker_id"/>
+                    <filter name="f_today" string="今天" domain="[('check_date','=', context_today().strftime('%Y-%m-%d'))]"/>
+                    <filter name="f_week" string="近 7 天" domain="[('check_date','&gt;=', (context_today() + relativedelta(days=-7)).strftime('%Y-%m-%d'))]"/>
+                    <filter name="f_draft" string="待点检" domain="[('state','=','draft')]"/>
+                    <filter name="f_warning" string="异常" domain="[('result','=','warning')]"/>
+                    <filter name="f_fault" string="故障" domain="[('result','=','fault')]"/>
+                    <group>
+                        <filter name="g_equipment" string="设备" context="{'group_by': 'equipment_id'}"/>
+                        <filter name="g_date" string="点检日期" context="{'group_by': 'check_date'}"/>
+                        <filter name="g_state" string="状态" context="{'group_by': 'state'}"/>
+                        <filter name="g_checker" string="点检人" context="{'group_by': 'checker_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_mes_equipment_check" model="ir.actions.act_window">
+            <field name="name">设备点检</field>
+            <field name="res_model">mes.equipment.check</field>
+            <field name="view_mode">list,form</field>
+            <field name="context">{'search_default_f_today': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">今天还没有点检单</p>
+                <p>可用「生成今日点检单」批量创建，或在设备卡片上点「今日点检」。</p>
+            </field>
+        </record>
+
+        <record id="action_mes_equipment_check_all" model="ir.actions.act_window">
+            <field name="name">点检记录查询</field>
+            <field name="res_model">mes.equipment.check</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+    </data>
+</odoo>
