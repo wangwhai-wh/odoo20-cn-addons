@@ -1,0 +1,118 @@
+<odoo>
+
+    <record id="view_cn_seo_audit_list" model="ir.ui.view">
+        <field name="name">cn.seo.audit.list</field>
+        <field name="model">cn.seo.audit</field>
+        <field name="arch" type="xml">
+            <list string="全站体检">
+                <field name="date"/>
+                <field name="name"/>
+                <field name="website_id" groups="website.group_multi_website"/>
+                <field name="page_count"/>
+                <field name="avg_score" widget="progressbar"/>
+                <field name="pass_count"/>
+                <field name="fail_count" decoration-danger="fail_count &gt; 0"/>
+                <field name="keyword_count"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cn_seo_audit_form" model="ir.ui.view">
+        <field name="name">cn.seo.audit.form</field>
+        <field name="model">cn.seo.audit</field>
+        <field name="arch" type="xml">
+            <form string="全站体检">
+                <header>
+                    <button name="action_run_audit" type="object" string="运行体检"
+                            class="oe_highlight" invisible="state == 'done'"/>
+                    <button name="action_run_audit" type="object" string="重新体检"
+                            invisible="state != 'done'"/>
+                    <button name="action_view_worst" type="object" string="看待整改页面"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="website_id" groups="website.group_multi_website"/>
+                            <field name="date"/>
+                        </group>
+                        <group>
+                            <field name="page_count"/>
+                            <field name="avg_score" widget="progressbar"/>
+                            <field name="pass_count"/>
+                            <field name="fail_count"/>
+                            <field name="keyword_count"/>
+                        </group>
+                    </group>
+                    <field name="note" readonly="1"/>
+                    <field name="line_ids" readonly="1">
+                        <list decoration-danger="score &lt; 60" decoration-warning="score &lt; 80">
+                            <field name="url"/>
+                            <field name="title"/>
+                            <field name="score" widget="badge"/>
+                            <field name="keyword"/>
+                            <field name="title_len"/>
+                            <field name="desc_len"/>
+                            <field name="char_count"/>
+                            <button name="action_open_page" type="object" icon="fa-external-link" title="打开页面"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cn_seo_audit_line_list" model="ir.ui.view">
+        <field name="name">cn.seo.audit.line.list</field>
+        <field name="model">cn.seo.audit.line</field>
+        <field name="arch" type="xml">
+            <list string="待整改页面" decoration-danger="score &lt; 60" decoration-warning="score &lt; 80">
+                <field name="audit_id" invisible="1"/>
+                <field name="url"/>
+                <field name="title"/>
+                <field name="score" widget="badge"/>
+                <field name="keyword"/>
+                <field name="title_len"/>
+                <field name="desc_len"/>
+                <field name="char_count"/>
+                <field name="issues"/>
+                <button name="action_open_page" type="object" icon="fa-external-link" title="打开页面"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cn_seo_audit_line_search" model="ir.ui.view">
+        <field name="name">cn.seo.audit.line.search</field>
+        <field name="model">cn.seo.audit.line</field>
+        <field name="arch" type="xml">
+            <search string="体检明细">
+                <field name="url"/>
+                <field name="title"/>
+                <field name="keyword"/>
+                <filter name="low_score" string="待整改（&lt;80）" domain="[('score','&lt;',80)]"/>
+                <filter name="no_keyword" string="无主关键词" domain="[('keyword','=',False)]"/>
+    <filter name="group_audit" string="按批次" context="{'group_by':'audit_id'}"/>
+
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cn_seo_audit" model="ir.actions.act_window">
+        <field name="name">全站体检</field>
+        <field name="res_model">cn.seo.audit</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">还没有体检记录</p>
+            <p>点「新建」再点「运行体检」，会逐页打分并列出待改项。</p>
+        </field>
+    </record>
+
+    <record id="action_cn_seo_audit_line" model="ir.actions.act_window">
+        <field name="name">体检明细</field>
+        <field name="res_model">cn.seo.audit.line</field>
+        <field name="view_mode">list</field>
+    </record>
+
+</odoo>
