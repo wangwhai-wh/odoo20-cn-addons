@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_cn_line_supply_user,cn.line.supply.user,cn.line.supply,base.group_user,crud,
+access_cn_line_supply_line_user,cn.line.supply.line.user,cn.line.supply.line,base.group_user,crud,
+access_cn_shipment_user,cn.shipment.user,cn.shipment,base.group_user,crud,
