@@ -1,4 +1,44 @@
 # 变更记录
+## v1.10.0 — cn_website_seo 网站 SEO / AEO / GEO（2026-12-24）
+
+### 新模块 `cn_website_seo 20.0.1.0.0`（depends website）
+
+- **关键词库 `cn.seo.keyword`**：词的意图（品牌 / 品类 / 长尾 / 问答 / 地域）、优先级、月搜索量、是否面向生成式引擎、关联页面；`page_count` / `title_hits` / `coverage_rate` / `exposure_level`（已铺开 / 部分覆盖 / 待铺）全为计算字段；动作「按标题自动挂页」按页面标题与描述命中自动补齐 `page_ids`。
+- **页面级 SEO / AEO / GEO 页签**（`website.page` 扩展）：主关键词、目标关键词、meta 关键词、H1、结构化数据类型、AI 问答目标、页面摘要、canonical、Sitemap 优先级与更新频率、备注；`_cn_analyze()` / `_cn_score()` 出 100 分制分数与问题清单，动作为 `action_seo_rescan()`。
+- **评分口径**（原始加权 108 封顶）：标题 15 / 描述 15 / 主关键词 8 / 词进标题 7 / H1 10 / 可索引 10 / JSON-LD 10 / 图片 alt 10 / 正文 10 / Sitemap 5 / 内链 8。定位是内部排序口径，用于决定先改哪页，不等同搜索引擎排名。
+- **全站体检 `cn.seo.audit` / `cn.seo.audit.line`**：批次记录体检页数、平均分、及格数（≥80）、待整改数；明细按分升序，`action_view_worst()` 直达最差页；同路径重复页面只体检内容最厚的一条。
+- **结构化数据接进核心框架**：覆写 `website._prepare_jsonld_vals()` / `_get_jsonld_dict()`（`website/models/mixins.py` 已有此扩展点），输出 `@graph` = Organization（名称 / logo / 电话 / 邮箱 / 地址 / sameAs）+ WebSite + 当前页节点（可带 `mainEntity` 问答），**不额外插 `<script>`**，避免 head 里出现两段 JSON-LD。
+- **robots.txt AI 策略**：`seo_templates.xml` 在核心 `//t[@id='robots_module_rules']` 之后插入 AI 段；三档策略「全部允许 / 选择性 / 全部屏蔽」，默认选择性 = 放行 OAI-SearchBot、ChatGPT-User、PerplexityBot、Claude-SearchBot、Claude-User、Googlebot、Bingbot、Baiduspider，屏蔽 GPTBot、CCBot、Google-Extended、Bytespider、anthropic-ai、meta-externalagent、Applebot-Extended；另可追加自定义规则。
+- **llms.txt 生成**：`action_generate_llms_txt()` 按已发布页面生成（标题取组织名、同路径去重、附主要页面 / 常见问答 / 关键词三节），写入 `website.llms_txt`。
+- **Sitemap 优先级**：覆写 `website._enumerate_pages()`，用页面上的 `seo_sitemap_priority` / `seo_sitemap_changefreq` 覆盖核心按 `view.priority/32` 的算法；`website.page.write()` 在相关字段变更时清掉核心以 `ir.attachment` 形式存在的 sitemap 缓存（`/sitemap-%`）。
+- **爬虫抓取日志 `cn.seo.crawl.log`**：30 条 UA 规则识别机器人、跳过静态资源、只记机器人（真人 UA 不落库）；列表 / 图 / 透视三视图，可按状态归类筛 4xx 死链；「清理 90 天前记录」。
+- **菜单**：网站 → 配置 → 「SEO / GEO 优化」（关键词库 / 全站体检 / 爬虫抓取日志），设置统一收拢到「网站 → 设置 → 跟踪与 SEO」。
+
+### Odoo 20 适配与实现坑（均在实库定位后修好）
+
+- **抓取日志只挂 `_dispatch` 会漏页面**：`website.page` 没有 controller，走 `router._serve_ir_http_fallback → ir.http._serve_fallback`，不经 `_dispatch`。改为同时挂 `_dispatch` 与 `_serve_fallback`；`_dispatch` 在 20 是 `@classmethod def _dispatch(cls, endpoint)`，写成 `(self, rule, args)` 会导致全站 500。
+- **404 死链记不下来**：`_handle_error` 之后主事务回滚会带走日志；改为 `registry.cursor()` + `Environment(cr, SUPERUSER_ID, {})` 独立提交。
+- **`website.page` 的 `website_id` 可能为 False**：核心演示页 `website_id=False` 也属于当前站点，所有域改为 `['|',('website_id','=',id),('website_id','=',False)]`，否则 JSON-LD、llms.txt、体检、自动挂页全漏页面。
+- **sitemap HTTP 输出与直调不一致**：核心把 sitemap 渲染结果缓存成 `ir.attachment`（`/sitemap-<site>-<md5>/…xml`），改字段后必须失效缓存；同路径多页面时取 `seo_sitemap_priority` 更高者。
+- **搜索视图 RelaxNG 校验失败**（报 `Invalid view`）：`<group>` 在 search view 只允许 name / colspan / rowspan / fill / height / width / color / invisible，不允许 `string` / `expand`，过滤分组提到 `<search>` 顶层。
+- **`request.context` 在 20 已废弃**：改用 `request.env.context`。
+- **后台「描述长度」与前台不一致**：`website_meta_*` 是可翻译字段，中文界面读 `zh_CN` 译文；演示数据按 `en_US` / `zh_CN` 双语写入。
+
+### 实库验证（odoo20，网站 `My Website`，`http://192.168.10.138:8069`）
+
+- 安装 `Module cn_website_seo loaded in 5.87s`，重启后状态 active（服务名 `odoo20`）。
+- `/robots.txt`：核心规则后跟 `# ---- cn_website_seo: AI / 生成式引擎爬虫策略（selective）----`，8 条 `Allow: /`、7 条 `Disallow: /`，再回到核心 `# custom`。
+- `/contactus` JSON-LD：`@graph` 三节点（Organization 芜湖精工模具有限公司 / WebSite / ContactPage，`mainEntity` = Question「芜湖钣金加工怎么报价？多久出样？」+ acceptedAnswer），页面 head 只有一段 JSON-LD。
+- `/sitemap.xml`：`/` priority 1.0 weekly、`/contactus` 0.8 monthly、`/privacy` 0.3 yearly。
+- `/llms.txt`：761 字符，3 个主要页面（同路径去重）+ 2 条常见问答 + 6 个关键词。
+- 页面体检：首页 85、联系页 90、隐私页 78、感谢页 49；全站批次「全站 SEO 体检（演示）」5 页均分 68.8（及格 2 / 待整改 3，关键词 6）。
+- 关键词库 6 条：芜湖钣金加工 / 精密钣金件定制 / 芜湖钣金加工报价 / 精工模具 覆盖率 100%（已铺开），芜湖冲压件供应商 / 钣金加工厂怎么选 0%（待铺）。
+- 抓取日志 13 条：Googlebot 3、Bingbot 1、Baiduspider 2（含 `/products/old-line` 404）、YisouSpider 1、GPTBot 1、OAI-SearchBot 1、PerplexityBot 1、ClaudeBot 1、Bytespider 1、SemrushBot 1；真人 UA 未落库。
+
+### 文档
+
+三份指南各补一章：技术文档第 13 章（架构 / 评分口径 / 四个前端扩展点 / 请求三段分流 / 实库口径）、使用指南第 8 章（安装升级 / 三项配置 / 上线验收命令 / 排错表）、用户指南第 11 章（关键词库 / 页签填写 / 体检 / llms.txt 与 robots / 看日志 / 提示处理）。
+
 ## v1.9.1 — cn_logistics 20.0.1.0.1 物流内控闸门加固 + 22 项全链路回归（2026-12-24）
 
 ### 缺陷修复
