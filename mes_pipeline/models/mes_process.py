@@ -16,6 +16,8 @@ class MesProcess(models.Model):
                                        'process_id', 'workstation_id', string='对应岗位')
     guide_ids = fields.One2many('mes.process.guide', 'process_id', string='工艺指南')
     guide_count = fields.Integer(string='指南数', compute='_compute_guide_count')
+    require_first_piece = fields.Boolean(string='要求首件确认',
+                                         help='勾选后，该工序首件未判定合格前，扫码台会拦截过站')
     active = fields.Boolean(string='启用', default=True)
 
     @api.depends('guide_ids')
