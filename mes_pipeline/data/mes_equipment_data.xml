@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ================= 部门 ================= -->
+        <record id="mes_dept_equip" model="mes.department">
+            <field name="name">设备部</field>
+            <field name="code">EQUIP</field>
+            <field name="sequence">10</field>
+            <field name="note">设备台账与每日点检归口管理</field>
+        </record>
+        <record id="mes_dept_prod" model="mes.department">
+            <field name="name">生产部</field>
+            <field name="code">PROD</field>
+            <field name="sequence">20</field>
+            <field name="note">生产订单与扫码过站</field>
+        </record>
+        <record id="mes_dept_qa" model="mes.department">
+            <field name="name">质量部</field>
+            <field name="code">QA</field>
+            <field name="sequence">30</field>
+            <field name="note">量检具校准与环境监控</field>
+        </record>
+        <record id="mes_dept_tech" model="mes.department">
+            <field name="name">技术部</field>
+            <field name="code">TECH</field>
+            <field name="sequence">40</field>
+            <field name="note">工序与工艺指南</field>
+        </record>
+
+        <!-- ================= 设备类型 + 默认点检项目 ================= -->
+        <record id="mes_eqtype_press" model="mes.equipment.type">
+            <field name="name">冲压设备</field>
+            <field name="code">PRESS</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="mes_eqtype_weld" model="mes.equipment.type">
+            <field name="name">焊接设备</field>
+            <field name="code">WELD</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="mes_eqtype_assembly" model="mes.equipment.type">
+            <field name="name">装配线体</field>
+            <field name="code">ASSY</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="mes_eqtype_test" model="mes.equipment.type">
+            <field name="name">检测与老化设备</field>
+            <field name="code">TEST</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="mes_eqtype_utility" model="mes.equipment.type">
+            <field name="name">动力与公用设备</field>
+            <field name="code">UTIL</field>
+            <field name="sequence">50</field>
+        </record>
+
+        <record id="mes_ci_press_1" model="mes.equipment.type.check.item">
+            <field name="type_id" ref="mes_eqtype_press"/>
+            <field name="sequence">10</field>
+            <field name="name">润滑系统油位</field>
+            <field name="standard">油位在上下限之间，无渗漏</field>
+        </record>
+        <record id="mes_ci_press_2" model="mes.equipment.type.check.item">
+            <field name="type_id" ref="mes_eqtype_press"/>
+            <field name="sequence">20</field>
+            <field name="name">液压系统压力</field>
+            <field name="standard">压力表读数在工艺规定范围</field>
+        </record>
+        <record id="mes_ci_press_3" model="mes.equipment.type.check.item">
+            <field name="type_id" ref="mes_eqtype_press"/>
+            <field name="sequence">30</field>
+            <field name="name">模具与滑块</field>
+            <field name="standard">无裂纹、紧固无松动、无异响</field>
+        </record>
+        <record id="mes_ci_press_4" model="mes.equipment.type.check.item">
+            <field name="type_id" ref="mes_eqtype_press"/>
+            <field name="sequence">40</field>
+            <field name="name">安全防护（光栅/双手按钮）</field>
+            <field name="standard">动作可靠，遮挡即停机</field>
+        </record>
+
+        <record id="mes_ci_weld_1" model="mes.equipment.type.check.item">
+            <field name="type_id" ref="mes_eqtype_weld"/>
+            <field name="sequence">10</field>
+            <field name="name">气路与气瓶</field>
+            <field name="standard">无泄漏，压力正常，气瓶固定</field>
+        </record>
+        <record id="mes_ci_weld_2" model="mes.equipment.type.check.item">
+            <field name="type_id" ref="mes_eqtype_weld"/>
+            <field name="sequence">20</field>
+            <field name="name">焊枪与电缆</field>
+            <field name="standard">绝缘完好，无破损、无过热</field>
+        </record>
+        <record id="mes_ci_weld_3" model="mes.equipment.type.check.item">
+            <field name="type_id" ref="mes_eqtype_weld"/>
+            <field name="sequence">30</field>
+            <field name="name">排烟除尘</field>
+            <field name="standard">风机运转正常，吸力有效</field>
+        </record>
+
+        <record id="mes_ci_assy_1" model="mes.equipment.type.check.item">
+            <field name="type_id" ref="mes_eqtype_assembly"/>
+            <field name="sequence">10</field>
+            <field name="name">输送带张紧与跑偏</field>
+            <field name="standard">不跑偏，张紧适中</field>
+        </record>
+        <record id="mes_ci_assy_2" model="mes.equipment.type.check.item">
+            <field name="type_id" ref="mes_eqtype_assembly"/>
+            <field name="sequence">20</field>
+            <field name="name">气动元件与气管</field>
+            <field name="standard">无泄漏，动作到位</field>
+        </record>
+        <record id="mes_ci_assy_3" model="mes.equipment.type.check.item">
+            <field name="type_id" ref="mes_eqtype_assembly"/>
+            <field name="sequence">30</field>
+            <field name="name">急停与安全门</field>
+            <field name="standard">急停有效，安全门联锁可靠</field>
+        </record>
+        <record id="mes_ci_assy_4" model="mes.equipment.type.check.item">
+            <field name="type_id" ref="mes_eqtype_assembly"/>
+            <field name="sequence">40</field>
+            <field name="name">工装夹具定位</field>
+            <field name="standard">定位准确，无松动、无磨损超差</field>
+        </record>
+
+        <record id="mes_ci_test_1" model="mes.equipment.type.check.item">
+            <field name="type_id" ref="mes_eqtype_test"/>
+            <field name="sequence">10</field>
+            <field name="name">电源与接地</field>
+            <field name="standard">接地可靠，电压在范围内</field>
+        </record>
+        <record id="mes_ci_test_2" model="mes.equipment.type.check.item">
+            <field name="type_id" ref="mes_eqtype_test"/>
+            <field name="sequence">20</field>
+            <field name="name">温度控制与散热</field>
+            <field name="standard">温控偏差≤±2℃，风扇正常</field>
+        </record>
+        <record id="mes_ci_test_3" model="mes.equipment.type.check.item">
+            <field name="type_id" ref="mes_eqtype_test"/>
+            <field name="sequence">30</field>
+            <field name="name">标准件比对</field>
+            <field name="standard">用标准件验证，结果合格</field>
+        </record>
+
+        <record id="mes_ci_util_1" model="mes.equipment.type.check.item">
+            <field name="type_id" ref="mes_eqtype_utility"/>
+            <field name="sequence">10</field>
+            <field name="name">压力与温度</field>
+            <field name="standard">压力/温度在设备铭牌范围内</field>
+        </record>
+        <record id="mes_ci_util_2" model="mes.equipment.type.check.item">
+            <field name="type_id" ref="mes_eqtype_utility"/>
+            <field name="sequence">20</field>
+            <field name="name">油水分离与排放</field>
+            <field name="standard">按时排放，无积水积油</field>
+        </record>
+        <record id="mes_ci_util_3" model="mes.equipment.type.check.item">
+            <field name="type_id" ref="mes_eqtype_utility"/>
+            <field name="sequence">30</field>
+            <field name="name">安全阀与管路</field>
+            <field name="standard">安全阀在有效期内，管路无泄漏</field>
+        </record>
+
+        <!-- ================= 设备台账示例 ================= -->
+        <record id="mes_eq_001" model="mes.equipment">
+            <field name="code">EQ-001</field>
+            <field name="name">315T 冲压机</field>
+            <field name="type_id" ref="mes_eqtype_press"/>
+            <field name="department_id" ref="mes_dept_equip"/>
+            <field name="location">一号车间 · 冲压线</field>
+            <field name="manufacturer">扬力集团</field>
+            <field name="state">normal</field>
+            <field name="state_note">运行正常</field>
+            <field name="last_check_date" eval="datetime.now().date()"/>
+            <field name="last_check_result">ok</field>
+        </record>
+        <record id="mes_eq_002" model="mes.equipment">
+            <field name="code">EQ-002</field>
+            <field name="name">机器人焊接工作站</field>
+            <field name="type_id" ref="mes_eqtype_weld"/>
+            <field name="department_id" ref="mes_dept_equip"/>
+            <field name="location">一号车间 · 焊装线</field>
+            <field name="state">normal</field>
+            <field name="state_note">运行正常</field>
+            <field name="last_check_date" eval="datetime.now().date()"/>
+            <field name="last_check_result">ok</field>
+        </record>
+        <record id="mes_eq_003" model="mes.equipment">
+            <field name="code">EQ-003</field>
+            <field name="name">总装输送线</field>
+            <field name="type_id" ref="mes_eqtype_assembly"/>
+            <field name="department_id" ref="mes_dept_equip"/>
+            <field name="location">二号车间 · 总装线</field>
+            <field name="state">warning</field>
+            <field name="state_note">输送带轻微跑偏，不影响生产，待周末调整</field>
+            <field name="last_check_date" eval="datetime.now().date()"/>
+            <field name="last_check_result">warning</field>
+        </record>
+        <record id="mes_eq_004" model="mes.equipment">
+            <field name="code">EQ-004</field>
+            <field name="name">高温老化柜</field>
+            <field name="type_id" ref="mes_eqtype_test"/>
+            <field name="department_id" ref="mes_dept_equip"/>
+            <field name="location">二号车间 · 老化区</field>
+            <field name="state">fault</field>
+            <field name="state_note">温控模块故障，停机待修</field>
+            <field name="last_check_date" eval="datetime.now().date()"/>
+            <field name="last_check_result">fault</field>
+        </record>
+        <record id="mes_eq_005" model="mes.equipment">
+            <field name="code">EQ-005</field>
+            <field name="name">螺杆空压机</field>
+            <field name="type_id" ref="mes_eqtype_utility"/>
+            <field name="department_id" ref="mes_dept_equip"/>
+            <field name="location">动力站</field>
+            <field name="state">normal</field>
+            <field name="state_note">运行正常</field>
+        </record>
+        <record id="mes_eq_006" model="mes.equipment">
+            <field name="code">EQ-006</field>
+            <field name="name">功能测试台</field>
+            <field name="type_id" ref="mes_eqtype_test"/>
+            <field name="department_id" ref="mes_dept_equip"/>
+            <field name="location">二号车间 · 检测区</field>
+            <field name="state">normal</field>
+            <field name="state_note">运行正常</field>
+            <field name="last_check_date" eval="datetime.now().date()"/>
+            <field name="last_check_result">ok</field>
+        </record>
+
+        <!-- ================= 今日点检示例 ================= -->
+        <record id="mes_check_001" model="mes.equipment.check">
+            <field name="equipment_id" ref="mes_eq_001"/>
+            <field name="check_date" eval="datetime.now().date()"/>
+            <field name="shift">day</field>
+            <field name="state">done</field>
+            <field name="result">ok</field>
+            <field name="note">各项正常</field>
+            <field name="done_date" eval="datetime.now()"/>
+        </record>
+        <record id="mes_check_002" model="mes.equipment.check">
+            <field name="equipment_id" ref="mes_eq_002"/>
+            <field name="check_date" eval="datetime.now().date()"/>
+            <field name="shift">day</field>
+            <field name="state">done</field>
+            <field name="result">ok</field>
+            <field name="note">各项正常</field>
+            <field name="done_date" eval="datetime.now()"/>
+        </record>
+        <record id="mes_check_003" model="mes.equipment.check">
+            <field name="equipment_id" ref="mes_eq_003"/>
+            <field name="check_date" eval="datetime.now().date()"/>
+            <field name="shift">day</field>
+            <field name="state">done</field>
+            <field name="result">warning</field>
+            <field name="note">输送带轻微跑偏，已通知设备部周末调整，暂不影响生产</field>
+            <field name="done_date" eval="datetime.now()"/>
+            <field name="line_ids" eval="[(0, 0, {'sequence': 10, 'item_name': '输送带张紧与跑偏', 'standard': '不跑偏，张紧适中', 'result': 'ng', 'note': '轻度跑偏约 5mm'}), (0, 0, {'sequence': 20, 'item_name': '气动元件与气管', 'standard': '无泄漏，动作到位', 'result': 'ok'}), (0, 0, {'sequence': 30, 'item_name': '急停与安全门', 'standard': '急停有效，安全门联锁可靠', 'result': 'ok'})]"/>
+        </record>
+        <record id="mes_check_004" model="mes.equipment.check">
+            <field name="equipment_id" ref="mes_eq_004"/>
+            <field name="check_date" eval="datetime.now().date()"/>
+            <field name="shift">day</field>
+            <field name="state">done</field>
+            <field name="result">fault</field>
+            <field name="note">温控模块报警 E03，设备停机，已报设备部维修</field>
+            <field name="done_date" eval="datetime.now()"/>
+            <field name="line_ids" eval="[(0, 0, {'sequence': 10, 'item_name': '电源与接地', 'standard': '接地可靠，电压在范围内', 'result': 'ok'}), (0, 0, {'sequence': 20, 'item_name': '温度控制与散热', 'standard': '温控偏差≤±2℃，风扇正常', 'result': 'ng', 'note': '温控模块报警 E03，无法升温'}), (0, 0, {'sequence': 30, 'item_name': '标准件比对', 'standard': '用标准件验证，结果合格', 'result': 'ng', 'note': '设备停机，无法比对'})]"/>
+        </record>
+        <record id="mes_check_006" model="mes.equipment.check">
+            <field name="equipment_id" ref="mes_eq_006"/>
+            <field name="check_date" eval="datetime.now().date()"/>
+            <field name="shift">day</field>
+            <field name="state">done</field>
+            <field name="result">ok</field>
+            <field name="note">各项正常</field>
+            <field name="done_date" eval="datetime.now()"/>
+        </record>
+
+        <!-- ================= 服务器动作：批量生成今日点检单 ================= -->
+        <record id="action_server_mes_generate_today_checks" model="ir.actions.server">
+            <field name="name">生成今日点检单</field>
+            <field name="model_id" ref="model_mes_equipment"/>
+            <field name="state">code</field>
+            <field name="code">
+count = model._cron_generate_daily_checks()
+action = {
+    'type': 'ir.actions.client',
+    'tag': 'display_notification',
+    'params': {
+        'title': '设备点检',
+        'message': '已生成 %s 张今日点检单' % count,
+        'type': 'success',
+        'sticky': False,
+    },
+}
+            </field>
+        </record>
+
+        <!-- ================= 每天 06:00 自动生成点检单 ================= -->
+        <record id="ir_cron_mes_daily_equipment_check" model="ir.cron">
+            <field name="name">MES：每天生成设备点检单</field>
+            <field name="model_id" ref="model_mes_equipment"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_generate_daily_checks()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="priority">30</field>
+        </record>
+
+        <!-- ================= 量检具示例 ================= -->
+        <record id="mes_gauge_001" model="mes.gauge">
+            <field name="code">G-001</field>
+            <field name="name">数显卡尺 0-150</field>
+            <field name="gauge_type">caliper</field>
+            <field name="range_spec">0-150mm</field>
+            <field name="precision">0.01mm</field>
+            <field name="department_id" ref="mes_dept_qa"/>
+            <field name="calibration_date" eval="datetime.now().date() + timedelta(days=-60)"/>
+            <field name="calibration_cycle">12</field>
+        </record>
+        <record id="mes_gauge_002" model="mes.gauge">
+            <field name="code">G-002</field>
+            <field name="name">外径千分尺 0-25</field>
+            <field name="gauge_type">micrometer</field>
+            <field name="range_spec">0-25mm</field>
+            <field name="precision">0.001mm</field>
+            <field name="department_id" ref="mes_dept_qa"/>
+            <field name="calibration_date" eval="datetime.now().date() + timedelta(days=-350)"/>
+            <field name="calibration_cycle">12</field>
+        </record>
+        <record id="mes_gauge_003" model="mes.gauge">
+            <field name="code">G-003</field>
+            <field name="name">扭力扳手 20-100N·m</field>
+            <field name="gauge_type">torque</field>
+            <field name="range_spec">20-100N·m</field>
+            <field name="precision">±3%</field>
+            <field name="department_id" ref="mes_dept_qa"/>
+            <field name="calibration_date" eval="datetime.now().date() + timedelta(days=-400)"/>
+            <field name="calibration_cycle">12</field>
+        </record>
+
+        <!-- ================= 环境记录示例 ================= -->
+        <record id="mes_env_001" model="mes.environment.log">
+            <field name="log_date" eval="datetime.now().date()"/>
+            <field name="shift">day</field>
+            <field name="workshop">二号车间 · 总装线</field>
+            <field name="temperature">23.5</field>
+            <field name="humidity">52.0</field>
+            <field name="cleanliness">class_100k</field>
+            <field name="illuminance">520</field>
+            <field name="noise">68.0</field>
+        </record>
+        <record id="mes_env_002" model="mes.environment.log">
+            <field name="log_date" eval="datetime.now().date()"/>
+            <field name="shift">day</field>
+            <field name="workshop">一号车间 · 焊装线</field>
+            <field name="temperature">31.0</field>
+            <field name="humidity">74.0</field>
+            <field name="cleanliness">normal</field>
+            <field name="illuminance">430</field>
+            <field name="noise">76.0</field>
+            <field name="note">温度偏高超上限，已开启岗位风扇降温</field>
+        </record>
+
+    </data>
+</odoo>
+
+
+
