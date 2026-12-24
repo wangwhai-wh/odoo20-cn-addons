@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_cn_wechat_login_session_tree" model="ir.ui.view">
+        <field name="name">cn.wechat.login.session.tree</field>
+        <field name="model">cn.wechat.login.session</field>
+        <field name="arch" type="xml">
+            <list string="扫码会话" create="0" edit="0" default_order="create_date desc">
+                <field name="create_date" string="创建时间"/>
+                <field name="channel" string="渠道"/>
+                <field name="purpose" string="用途"/>
+                <field name="state" string="状态" widget="badge"
+                       decoration-success="state in ('confirmed','used')"
+                       decoration-warning="state in ('pending','scanned')"
+                       decoration-muted="state in ('expired','cancelled')"/>
+                <field name="user_id" string="登录用户"/>
+                <field name="bind_user_id" string="绑定账号"/>
+                <field name="identity" string="扫码身份"/>
+                <field name="ip" string="来源 IP"/>
+                <field name="expires_at" string="有效期至"/>
+                <field name="demo" string="模拟" widget="boolean_toggle"/>
+                <field name="token" string="令牌" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cn_wechat_login_session_form" model="ir.ui.view">
+        <field name="name">cn.wechat.login.session.form</field>
+        <field name="model">cn.wechat.login.session</field>
+        <field name="arch" type="xml">
+            <form string="扫码会话" create="0" edit="0">
+                <header>
+                    <button name="action_cancel" type="object" string="作废此二维码"
+                            invisible="state not in ('pending', 'scanned')"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="会话">
+                            <field name="channel"/>
+                            <field name="purpose"/>
+                            <field name="demo"/>
+                            <field name="expires_at"/>
+                            <field name="create_date"/>
+                        </group>
+                        <group string="归属">
+                            <field name="user_id"/>
+                            <field name="bind_user_id"/>
+                            <field name="identity"/>
+                            <field name="nickname"/>
+                        </group>
+                        <group string="痕迹">
+                            <field name="ip"/>
+                            <field name="user_agent"/>
+                            <field name="scanned_at"/>
+                            <field name="confirmed_at"/>
+                            <field name="used_at"/>
+                        </group>
+                    </group>
+                    <field name="qr_payload" widget="text"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cn_wechat_login_session_search" model="ir.ui.view">
+        <field name="name">cn.wechat.login.session.search</field>
+        <field name="model">cn.wechat.login.session</field>
+        <field name="arch" type="xml">
+            <search string="扫码会话">
+                <field name="token"/>
+                <field name="user_id"/>
+                <field name="identity"/>
+                <filter name="filter_pending" string="待扫码" domain="[('state','=','pending')]"/>
+                <filter name="filter_confirmed" string="已确认" domain="[('state','=','confirmed')]"/>
+                <filter name="filter_demo" string="模拟扫码" domain="[('demo','=',True)]"/><filter name="group_channel" string="渠道" context="{'group_by': 'channel'}"/>
+                    <filter name="group_state" string="状态" context="{'group_by': 'state'}"/>
+                </search>
+        </field>
+    </record>
+
+    <record id="action_cn_wechat_login_session" model="ir.actions.act_window">
+        <field name="name">扫码登录会话</field>
+        <field name="res_model">cn.wechat.login.session</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">还没有扫码会话</p>
+            <p>登录页每生成一个二维码，就会在这里留下一条会话记录。</p>
+        </field>
+    </record>
+
+</odoo>
+
