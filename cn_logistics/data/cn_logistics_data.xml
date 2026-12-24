@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_cn_line_supply" model="ir.sequence">
+            <field name="name">线边物料配送单</field>
+            <field name="code">cn.line.supply</field>
+            <field name="prefix">LS</field>
+            <field name="padding">5</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+        <record id="seq_cn_shipment" model="ir.sequence">
+            <field name="name">成品发货登记</field>
+            <field name="code">cn.shipment</field>
+            <field name="prefix">SH</field>
+            <field name="padding">5</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+    </data>
+</odoo>
