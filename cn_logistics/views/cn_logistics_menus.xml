@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_cn_logistics_root" name="物流管理"
+              parent="stock.menu_stock_root" sequence="62"
+              groups="stock.group_stock_user"/>
+
+    <menuitem id="menu_cn_line_supply" name="线边物料配送"
+              parent="menu_cn_logistics_root" sequence="10"
+              action="action_cn_line_supply"/>
+
+    <menuitem id="menu_cn_shipment" name="成品发货登记"
+              parent="menu_cn_logistics_root" sequence="20"
+              action="action_cn_shipment"/>
+
+    <menuitem id="menu_cn_workstation_location" name="工位线边库位"
+              parent="menu_cn_logistics_root" sequence="30"
+              action="mes_pipeline.action_mes_workstation"/>
+</odoo>
