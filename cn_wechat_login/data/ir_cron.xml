@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="ir_cron_expire_wx_sessions" model="ir.cron">
+        <field name="name">微信扫码会话：过期清理</field>
+        <field name="model_id" ref="model_cn_wechat_login_session"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_expire_sessions()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+
+</odoo>
