@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_cn_seo_keyword_user,cn.seo.keyword.user,cn.seo.keyword,base.group_user,crud,
+access_cn_seo_audit_user,cn.seo.audit.user,cn.seo.audit,base.group_user,crud,
+access_cn_seo_audit_line_user,cn.seo.audit.line.user,cn.seo.audit.line,base.group_user,crud,
+access_cn_seo_crawl_log_user,cn.seo.crawl.log.user,cn.seo.crawl.log,base.group_user,crud,
