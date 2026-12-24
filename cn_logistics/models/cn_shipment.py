@@ -110,6 +110,24 @@ class CnShipment(models.Model):
             rec.message_post(body='关联发货出库单 %s（%s）。' % (picking.name, picking.state))
         return True
 
+    def _cn_check_fg_stock(self, picking):
+        """发货前校验成品仓可用量，防止超发/负库存出库"""
+        Quant = self.env['stock.quant']
+        short = []
+        for move in picking.move_ids:
+            if move.state == 'done':
+                continue
+            onhand = sum(Quant.search([
+                ('product_id', '=', move.product_id.id),
+                ('location_id', '=', move.location_id.id),
+            ]).mapped('quantity'))
+            if onhand + 1e-6 < move.product_uom_qty:
+                short.append('%s：需 %s，%s 现有 %s' % (
+                    move.product_id.display_name, move.product_uom_qty,
+                    move.location_id.display_name, onhand))
+        if short:
+            raise UserError('成品库存不足，不能发货：\n%s' % '\n'.join(short))
+
     def action_ship(self):
         """确认发货：出库单完工 + 登记物流信息留痕"""
         for rec in self:
@@ -119,6 +137,7 @@ class CnShipment(models.Model):
                 raise UserError('请先生成/关联发货出库单。')
             picking = rec.picking_id
             if picking.state not in ('done', 'cancel'):
+                rec._cn_check_fg_stock(picking)
                 for move in picking.move_ids:
                     if move.move_line_ids:
                         move.move_line_ids.write({
