@@ -1,0 +1,87 @@
+<odoo>
+
+    <!-- 网站设置：SEO / AI 爬虫 / llms.txt -->
+    <record id="res_config_settings_view_form_seo" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.seo</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="website.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='website_settings']" position="inside">
+                <setting id="seo_jsonld_setting"
+                         string="结构化数据（JSON-LD）"
+                         help="在页面 head 输出 Organization / WebSite / BreadcrumbList / WebPage，生成式引擎靠它识别实体">
+                    <field name="seo_enable_jsonld"/>
+                    <div class="content-group" invisible="not seo_enable_jsonld">
+                        <div class="row mt16">
+                            <label class="col-lg-3 o_light_label" string="组织名称" for="seo_org_name"/>
+                            <field name="seo_org_name" placeholder="例如：芜湖某某精密制造有限公司"/>
+                        </div>
+                        <div class="row">
+                            <label class="col-lg-3 o_light_label" string="联系电话" for="seo_org_phone"/>
+                            <field name="seo_org_phone"/>
+                        </div>
+                        <div class="row">
+                            <label class="col-lg-3 o_light_label" string="联系邮箱" for="seo_org_email"/>
+                            <field name="seo_org_email"/>
+                        </div>
+                        <div class="row">
+                            <label class="col-lg-3 o_light_label" string="地址" for="seo_org_address"/>
+                            <field name="seo_org_address"/>
+                        </div>
+                        <div class="row">
+                            <label class="col-lg-3 o_light_label" string="Logo 地址" for="seo_org_logo_url"/>
+                            <field name="seo_org_logo_url" placeholder="https://..."/>
+                        </div>
+                        <div class="row">
+                            <label class="col-lg-3 o_light_label" string="品牌主页/社媒" for="seo_org_same_as"/>
+                            <field name="seo_org_same_as" placeholder="一行一个链接"/>
+                        </div>
+                    </div>
+                </setting>
+
+                <setting id="seo_robots_setting"
+                         string="AI 爬虫策略（robots.txt）"
+                         help="选择性放行检索型 AI（OAI-SearchBot / PerplexityBot 等），屏蔽训练型（GPTBot / CCBot / Bytespider）">
+                    <field name="seo_ai_policy"/>
+                    <div class="content-group" invisible="seo_ai_policy == 'allow'">
+                        <div class="row mt16">
+                            <label class="col-lg-3 o_light_label" string="屏蔽列表" for="seo_ai_block_bots"/>
+                            <field name="seo_ai_block_bots"/>
+                        </div>
+                    </div>
+                    <div class="content-group" invisible="seo_ai_policy == 'block'">
+                        <div class="row mt16">
+                            <label class="col-lg-3 o_light_label" string="允许列表" for="seo_ai_allow_bots"/>
+                            <field name="seo_ai_allow_bots"/>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <label class="col-lg-3 o_light_label" string="追加规则" for="seo_extra_robots"/>
+                        <field name="seo_extra_robots" placeholder="Disallow: /web/login"/>
+                    </div>
+                </setting>
+
+                <setting id="seo_llms_setting"
+                         string="llms.txt（给生成式引擎的站点说明）"
+                         help="按已发布页面自动生成；生成式引擎抓取前会先读 /llms.txt">
+                    <field name="seo_llms_summary" placeholder="一两句话：本站做什么、服务谁"/>
+                    <div>
+                        <button name="action_seo_generate_llms" type="object"
+                                string="按已发布页面生成 llms.txt" class="btn-link" icon="fa-magic"/>
+                    </div>
+                </setting>
+
+                <setting id="seo_crawl_setting"
+                         string="爬虫抓取留痕"
+                         help="记录 Googlebot / Bingbot / GPTBot 等抓了哪些路径、状态码与耗时，用来盯抓取成功率与死链">
+                    <field name="seo_track_bots"/>
+                    <div>
+                        <button name="action_seo_run_audit" type="object"
+                                string="运行全站 SEO 体检" class="btn-link" icon="fa-stethoscope"/>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
