@@ -1,0 +1,675 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ==================================================================
+             料 · 物料台账
+             ================================================================== -->
+        <record id="view_mes_material_list" model="ir.ui.view">
+            <field name="name">mes.material.list</field>
+            <field name="model">mes.material</field>
+            <field name="arch" type="xml">
+                <list string="物料台账" decoration-info="is_key">
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="material_type"/>
+                    <field name="spec"/>
+                    <field name="uom_id"/>
+                    <field name="default_supplier_id"/>
+                    <field name="shelf_life_days"/>
+                    <field name="is_key" widget="boolean_toggle"/>
+                    <field name="lot_count"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_mes_material_form" model="ir.ui.view">
+            <field name="name">mes.material.form</field>
+            <field name="model">mes.material</field>
+            <field name="arch" type="xml">
+                <form string="物料">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="code"/>
+                                <field name="name"/>
+                                <field name="material_type"/>
+                                <field name="spec"/>
+                                <field name="uom_id"/>
+                            </group>
+                            <group>
+                                <field name="product_id"/>
+                                <field name="default_supplier_id"/>
+                                <field name="shelf_life_days"/>
+                                <field name="storage_note"/>
+                                <field name="is_key"/>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                        <field name="note" placeholder="材质、替代料、检验要求…"/>
+                        <notebook>
+                            <page string="批次台账" name="lots">
+                                <field name="lot_ids">
+                                    <list string="批次" decoration-danger="check_state == 'rejected'"
+                                          decoration-warning="expiry_state in ('expiring', 'expired')">
+                                        <field name="name"/>
+                                        <field name="supplier_id"/>
+                                        <field name="arrival_date"/>
+                                        <field name="qty"/>
+                                        <field name="check_state" widget="badge"
+                                               decoration-success="check_state == 'passed'"
+                                               decoration-warning="check_state in ('pending', 'concession')"
+                                               decoration-danger="check_state == 'rejected'"/>
+                                        <field name="expiry_date"/>
+                                        <field name="expiry_state" widget="badge"/>
+                                        <field name="location"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_mes_material_search" model="ir.ui.view">
+            <field name="name">mes.material.search</field>
+            <field name="model">mes.material</field>
+            <field name="arch" type="xml">
+                <search string="物料">
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="default_supplier_id"/>
+                    <filter name="filter_key" string="仅关键件" domain="[('is_key', '=', True)]"/>
+                    <group>
+                        <filter name="group_type" string="物料类型" context="{'group_by': 'material_type'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_mes_material_lot" model="ir.actions.act_window">
+            <field name="name">物料批次</field>
+            <field name="res_model">mes.material.lot</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <record id="view_mes_material_lot_list" model="ir.ui.view">
+            <field name="name">mes.material.lot.list</field>
+            <field name="model">mes.material.lot</field>
+            <field name="arch" type="xml">
+                <list string="物料批次" decoration-danger="check_state == 'rejected' or expiry_state == 'expired'"
+                      decoration-warning="check_state == 'pending' or expiry_state == 'expiring'">
+                    <field name="name"/>
+                    <field name="material_id"/>
+                    <field name="material_code" optional="hide"/>
+                    <field name="supplier_id"/>
+                    <field name="arrival_date"/>
+                    <field name="qty"/>
+                    <field name="check_state" widget="badge"
+                           decoration-success="check_state == 'passed'"
+                           decoration-warning="check_state in ('pending', 'concession')"
+                           decoration-danger="check_state == 'rejected'"/>
+                    <field name="expiry_date"/>
+                    <field name="expiry_state" widget="badge"/>
+                    <field name="days_left"/>
+                    <field name="location"/>
+                    <button name="action_trace" string="追溯" type="object" icon="fa-search"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_mes_material_lot_form" model="ir.ui.view">
+            <field name="name">mes.material.lot.form</field>
+            <field name="model">mes.material.lot</field>
+            <field name="arch" type="xml">
+                <form string="物料批次">
+                    <header>
+                        <button name="action_pass" string="来料检合格" type="object" class="btn-primary"
+                                invisible="check_state == 'passed'"/>
+                        <button name="action_reject" string="判定拒收" type="object"
+                                invisible="check_state == 'rejected'"/>
+                        <button name="action_trace" string="批次追溯" type="object"/>
+                        <field name="check_state" widget="statusbar"
+                               statusbar_visible="pending,passed,concession,rejected"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="material_id"/>
+                                <field name="supplier_id"/>
+                                <field name="arrival_date"/>
+                                <field name="qty"/>
+                                <field name="uom_id"/>
+                                <field name="location"/>
+                            </group>
+                            <group>
+                                <field name="check_note"/>
+                                <field name="expiry_date"/>
+                                <field name="expiry_state" widget="badge"/>
+                                <field name="days_left"/>
+                                <field name="material_is_key"/>
+                            </group>
+                        </group>
+                        <field name="note" placeholder="批次异常、让步接收理由…"/>
+                        <notebook>
+                            <page string="去向（工单）" name="orders">
+                                <field name="order_ids" readonly="1">
+                                    <list string="作为成品批次">
+                                        <field name="name"/>
+                                        <field name="product_id"/>
+                                        <field name="qty"/>
+                                        <field name="state"/>
+                                        <field name="start_date"/>
+                                        <field name="progress" widget="progressbar"/>
+                                    </list>
+                                </field>
+                                <field name="used_order_ids" readonly="1">
+                                    <list string="作为投入批次">
+                                        <field name="name"/>
+                                        <field name="product_id"/>
+                                        <field name="state"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_mes_material_lot_search" model="ir.ui.view">
+            <field name="name">mes.material.lot.search</field>
+            <field name="model">mes.material.lot</field>
+            <field name="arch" type="xml">
+                <search string="批次">
+                    <field name="name"/>
+                    <field name="material_id"/>
+                    <field name="supplier_id"/>
+                    <filter name="filter_pending" string="待检" domain="[('check_state', '=', 'pending')]"/>
+                    <filter name="filter_passed" string="合格" domain="[('check_state', '=', 'passed')]"/>
+                    <filter name="filter_expired" string="已失效" domain="[('expiry_state', '=', 'expired')]"/>
+                    <group>
+                        <filter name="group_material" string="物料" context="{'group_by': 'material_id'}"/>
+                        <filter name="group_check" string="来料检状态" context="{'group_by': 'check_state'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- ==================================================================
+             法 · 首件确认
+             ================================================================== -->
+        <record id="action_mes_first_piece" model="ir.actions.act_window">
+            <field name="name">首件确认</field>
+            <field name="res_model">mes.first.piece</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <record id="view_mes_first_piece_list" model="ir.ui.view">
+            <field name="name">mes.first.piece.list</field>
+            <field name="model">mes.first.piece</field>
+            <field name="arch" type="xml">
+                <list string="首件确认" decoration-success="judge == 'ok'" decoration-danger="judge == 'ng'">
+                    <field name="name"/>
+                    <field name="order_id"/>
+                    <field name="process_id"/>
+                    <field name="judge" widget="badge" decoration-success="judge == 'ok'"
+                           decoration-danger="judge == 'ng'"/>
+                    <field name="gauge_id"/>
+                    <field name="measured_value"/>
+                    <field name="checker_id"/>
+                    <field name="check_date"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_mes_first_piece_form" model="ir.ui.view">
+            <field name="name">mes.first.piece.form</field>
+            <field name="model">mes.first.piece</field>
+            <field name="arch" type="xml">
+                <form string="首件确认">
+                    <header>
+                        <field name="judge" widget="statusbar" statusbar_visible="pending,ok,ng"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="order_id"/>
+                                <field name="process_id"/>
+                                <field name="gauge_id"/>
+                            </group>
+                            <group>
+                                <field name="checker_id"/>
+                                <field name="check_date"/>
+                                <field name="measured_value"/>
+                            </group>
+                        </group>
+                        <group string="首件照片">
+                            <field name="image" widget="image" nolabel="1"/>
+                        </group>
+                        <field name="note" placeholder="首件判定依据、不合格时的处置…"/>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_mes_first_piece_search" model="ir.ui.view">
+            <field name="name">mes.first.piece.search</field>
+            <field name="model">mes.first.piece</field>
+            <field name="arch" type="xml">
+                <search string="首件确认">
+                    <field name="name"/>
+                    <field name="order_id"/>
+                    <field name="process_id"/>
+                    <filter name="filter_ok" string="首件合格" domain="[('judge', '=', 'ok')]"/>
+                    <filter name="filter_ng" string="首件不合格" domain="[('judge', '=', 'ng')]"/>
+                </search>
+            </field>
+        </record>
+
+        <!-- ==================================================================
+             机 · 保养计划 / 维修工单
+             ================================================================== -->
+        <record id="action_mes_maintenance" model="ir.actions.act_window">
+            <field name="name">保养计划</field>
+            <field name="res_model">mes.equipment.maintenance</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <record id="view_mes_maintenance_list" model="ir.ui.view">
+            <field name="name">mes.equipment.maintenance.list</field>
+            <field name="model">mes.equipment.maintenance</field>
+            <field name="arch" type="xml">
+                <list string="保养计划" editable="bottom"
+                      decoration-danger="maint_state == 'overdue'" decoration-warning="maint_state == 'due'">
+                    <field name="equipment_id"/>
+                    <field name="name"/>
+                    <field name="maint_type"/>
+                    <field name="cycle_days"/>
+                    <field name="last_date"/>
+                    <field name="next_date"/>
+                    <field name="days_left"/>
+                    <field name="maint_state" widget="badge" decoration-success="maint_state == 'ok'"
+                           decoration-warning="maint_state == 'due'"
+                           decoration-danger="maint_state == 'overdue'"/>
+                    <field name="owner_id"/>
+                    <button name="action_done" string="登记完成" type="object" icon="fa-check"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_mes_maintenance_form" model="ir.ui.view">
+            <field name="name">mes.equipment.maintenance.form</field>
+            <field name="model">mes.equipment.maintenance</field>
+            <field name="arch" type="xml">
+                <form string="保养计划">
+                    <header>
+                        <button name="action_done" string="登记本次保养完成" type="object" class="btn-primary"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="equipment_id"/>
+                                <field name="name"/>
+                                <field name="maint_type"/>
+                                <field name="cycle_days"/>
+                            </group>
+                            <group>
+                                <field name="last_date"/>
+                                <field name="next_date"/>
+                                <field name="maint_state" widget="badge"/>
+                                <field name="owner_id"/>
+                            </group>
+                        </group>
+                        <field name="standard" placeholder="保养内容与验收标准…"/>
+                        <field name="note" placeholder="备注…"/>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_mes_maintenance_search" model="ir.ui.view">
+            <field name="name">mes.equipment.maintenance.search</field>
+            <field name="model">mes.equipment.maintenance</field>
+            <field name="arch" type="xml">
+                <search string="保养计划">
+                    <field name="equipment_id"/>
+                    <field name="name"/>
+                    <filter name="filter_overdue" string="已逾期" domain="[('maint_state', '=', 'overdue')]"/>
+                    <filter name="filter_due" string="即将到期" domain="[('maint_state', '=', 'due')]"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_mes_repair" model="ir.actions.act_window">
+            <field name="name">维修工单</field>
+            <field name="res_model">mes.equipment.repair</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <record id="view_mes_repair_list" model="ir.ui.view">
+            <field name="name">mes.equipment.repair.list</field>
+            <field name="model">mes.equipment.repair</field>
+            <field name="arch" type="xml">
+                <list string="维修工单" decoration-warning="state == 'open'" decoration-muted="state == 'done'">
+                    <field name="name"/>
+                    <field name="equipment_id"/>
+                    <field name="fault_desc"/>
+                    <field name="fault_type"/>
+                    <field name="start_date"/>
+                    <field name="end_date"/>
+                    <field name="duration_hours"/>
+                    <field name="repair_user_id"/>
+                    <field name="state" widget="badge" decoration-warning="state == 'open'"
+                           decoration-success="state == 'done'"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_mes_repair_form" model="ir.ui.view">
+            <field name="name">mes.equipment.repair.form</field>
+            <field name="model">mes.equipment.repair</field>
+            <field name="arch" type="xml">
+                <form string="维修工单">
+                    <header>
+                        <button name="action_finish" string="修复完成" type="object" class="btn-primary"
+                                invisible="state == 'done'"/>
+                        <button name="action_finish_and_normal" string="修复完成并置设备为正常（绿）"
+                                type="object" invisible="state == 'done'"/>
+                        <field name="state" widget="statusbar" statusbar_visible="open,done"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="equipment_id"/>
+                                <field name="check_id"/>
+                                <field name="fault_type"/>
+                            </group>
+                            <group>
+                                <field name="start_date"/>
+                                <field name="end_date"/>
+                                <field name="duration_hours"/>
+                                <field name="repair_user_id"/>
+                            </group>
+                        </group>
+                        <group string="故障与处置">
+                            <field name="fault_desc" nolabel="1" placeholder="故障现象…"/>
+                            <field name="cause" placeholder="故障原因"/>
+                            <field name="action_taken" nolabel="1" placeholder="维修措施…"/>
+                            <field name="spare_parts" placeholder="更换备件"/>
+                        </group>
+                        <field name="note" placeholder="备注…"/>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_mes_repair_search" model="ir.ui.view">
+            <field name="name">mes.equipment.repair.search</field>
+            <field name="model">mes.equipment.repair</field>
+            <field name="arch" type="xml">
+                <search string="维修工单">
+                    <field name="name"/>
+                    <field name="equipment_id"/>
+                    <filter name="filter_open" string="维修中" domain="[('state', '=', 'open')]"/>
+                    <filter name="filter_done" string="已修复" domain="[('state', '=', 'done')]"/>
+                </search>
+            </field>
+        </record>
+
+        <!-- ==================================================================
+             既有表单扩展
+             ================================================================== -->
+
+        <!-- 生产订单：批次、工艺快照、首件确认、追溯 -->
+        <record id="view_mes_order_form_ext" model="ir.ui.view">
+            <field name="name">mes.order.form.ext</field>
+            <field name="model">mes.order</field>
+            <field name="inherit_id" ref="view_mes_order_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//header/button[@name='action_cancel']" position="before">
+                    <button name="action_open_first_piece" string="首件确认" type="object"
+                            invisible="state == 'draft'"/>
+                    <button name="action_trace" string="批次追溯" type="object" invisible="state == 'draft'"/>
+                </xpath>
+                <xpath expr="//field[@name='note']" position="before">
+                    <group string="料 · 批次">
+                        <group>
+                            <field name="lot_id" options="{'no_create': True}"/>
+                            <field name="lot_name"/>
+                        </group>
+                        <group>
+                            <field name="material_lot_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                </xpath>
+                <xpath expr="//page[@name='lines']" position="after">
+                    <page string="工艺版本快照" name="snapshot">
+                        <field name="guide_snapshot_ids" readonly="1">
+                            <list string="开工时固化的工艺版本">
+                                <field name="sequence"/>
+                                <field name="process_id"/>
+                                <field name="guide_name"/>
+                                <field name="version"/>
+                                <field name="published_date"/>
+                                <field name="require_ack"/>
+                                <field name="ack_count"/>
+                            </list>
+                        </field>
+                        <p class="text-muted">开工时自动快照；之后改 SOP 只影响新工单，历史工单仍能证明当时按哪一版执行。</p>
+                    </page>
+                    <page string="首件确认" name="first_piece">
+                        <field name="first_piece_ids" readonly="1">
+                            <list string="首件确认">
+                                <field name="name"/>
+                                <field name="process_id"/>
+                                <field name="judge" widget="badge" decoration-success="judge == 'ok'"
+                                       decoration-danger="judge == 'ng'"/>
+                                <field name="gauge_id"/>
+                                <field name="measured_value"/>
+                                <field name="checker_id"/>
+                                <field name="check_date"/>
+                            </list>
+                        </field>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_mes_order_list_ext" model="ir.ui.view">
+            <field name="name">mes.order.list.ext</field>
+            <field name="model">mes.order</field>
+            <field name="inherit_id" ref="view_mes_order_list"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='qty']" position="after">
+                    <field name="lot_name" optional="show"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- 设备：保养与可靠性统计 -->
+        <record id="view_mes_equipment_form_ext" model="ir.ui.view">
+            <field name="name">mes.equipment.form.ext</field>
+            <field name="model">mes.equipment</field>
+            <field name="inherit_id" ref="view_mes_equipment_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='note']" position="after">
+                    <group string="保养与可靠性（MTBF / MTTR）">
+                        <group>
+                            <field name="maint_state" widget="badge" decoration-success="maint_state == 'ok'"
+                                   decoration-warning="maint_state == 'due'"
+                                   decoration-danger="maint_state == 'overdue'"/>
+                            <field name="next_maintenance_date"/>
+                        </group>
+                        <group>
+                            <field name="repair_count"/>
+                            <field name="downtime_hours"/>
+                            <field name="mttr_hours"/>
+                            <field name="mtbf_days"/>
+                        </group>
+                    </group>
+                </xpath>
+                <xpath expr="//page[@name='checks']" position="after">
+                    <page string="保养计划" name="maintenance">
+                        <field name="maintenance_ids">
+                            <list string="保养计划" editable="bottom">
+                                <field name="name"/>
+                                <field name="maint_type"/>
+                                <field name="cycle_days"/>
+                                <field name="last_date"/>
+                                <field name="next_date"/>
+                                <field name="maint_state" widget="badge"/>
+                                <field name="owner_id"/>
+                                <button name="action_done" string="登记完成" type="object" icon="fa-check"/>
+                            </list>
+                        </field>
+                    </page>
+                    <page string="维修记录" name="repairs">
+                        <field name="repair_ids">
+                            <list string="维修记录">
+                                <field name="name"/>
+                                <field name="fault_desc"/>
+                                <field name="fault_type"/>
+                                <field name="start_date"/>
+                                <field name="end_date"/>
+                                <field name="duration_hours"/>
+                                <field name="repair_user_id"/>
+                                <field name="state" widget="badge"/>
+                            </list>
+                        </field>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_mes_equipment_list_ext" model="ir.ui.view">
+            <field name="name">mes.equipment.list.ext</field>
+            <field name="model">mes.equipment</field>
+            <field name="inherit_id" ref="view_mes_equipment_list"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='state']" position="after">
+                    <field name="maint_state" optional="show" widget="badge"/>
+                    <field name="next_maintenance_date" optional="hide"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- 量检具：校准记录 -->
+        <record id="view_mes_gauge_form_ext" model="ir.ui.view">
+            <field name="name">mes.gauge.form.ext</field>
+            <field name="model">mes.gauge</field>
+            <field name="inherit_id" ref="view_mes_gauge_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='note']" position="after">
+                    <notebook>
+                        <page string="校准记录" name="calibrations">
+                            <field name="calibration_ids">
+                                <list string="校准记录" editable="bottom">
+                                    <field name="cal_date"/>
+                                    <field name="org"/>
+                                    <field name="cert_no"/>
+                                    <field name="result" widget="badge"/>
+                                    <field name="next_date"/>
+                                    <field name="user_id"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                            <p class="text-muted">校准记录是超期判定的依据；超期量具在首件确认里会被硬拦截，不只是标红。</p>
+                        </page>
+                    </notebook>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- 人员资质：证件与培训 -->
+        <record id="view_mes_operator_form_ext" model="ir.ui.view">
+            <field name="name">mes.operator.skill.form.ext</field>
+            <field name="model">mes.operator.skill</field>
+            <field name="inherit_id" ref="view_mes_operator_skill_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='note']" position="before">
+                    <group string="培训与证件">
+                        <group>
+                            <field name="last_training_date"/>
+                            <field name="trainer_id"/>
+                            <field name="multi_skill"/>
+                        </group>
+                        <group>
+                            <field name="cert_file" filename="cert_filename"/>
+                            <field name="cert_filename" invisible="1"/>
+                        </group>
+                    </group>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- 环境记录：关联工单 / 批次与处置 -->
+        <record id="view_mes_environment_form_ext" model="ir.ui.view">
+            <field name="name">mes.environment.log.form.ext</field>
+            <field name="model">mes.environment.log</field>
+            <field name="inherit_id" ref="view_mes_environment_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='note']" position="before">
+                    <group string="关联与处置">
+                        <group>
+                            <field name="order_id"/>
+                            <field name="lot_id"/>
+                        </group>
+                        <group>
+                            <field name="handle_user_id"/>
+                            <field name="is_handled"/>
+                            <button name="action_handle_now" string="登记处置" type="object"
+                                    class="btn-link" colspan="2"/>
+                        </group>
+                    </group>
+                    <field name="handle_note" placeholder="超限处置措施：停机、调温、隔离当班产品、复测…"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- 工序：首件确认要求 -->
+        <record id="view_mes_process_form_ext" model="ir.ui.view">
+            <field name="name">mes.process.form.ext</field>
+            <field name="model">mes.process</field>
+            <field name="inherit_id" ref="view_mes_process_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='code']" position="after">
+                    <field name="require_first_piece"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- 扫码台：显示成品批次 -->
+        <record id="view_mes_scan_form_ext" model="ir.ui.view">
+            <field name="name">mes.scan.form.ext</field>
+            <field name="model">mes.scan.wizard</field>
+            <field name="inherit_id" ref="view_mes_scan_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='order_id']" position="after">
+                    <field name="lot_name"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- 扫描记录：显示批次 -->
+        <record id="view_mes_scanlog_list_ext" model="ir.ui.view">
+            <field name="name">mes.scanlog.list.ext</field>
+            <field name="model">mes.scan.log</field>
+            <field name="inherit_id" ref="view_mes_scanlog_list"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='order_id']" position="after">
+                    <field name="lot_id" optional="show"/>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>
