@@ -36,5 +36,17 @@
             <field name="comment">在扫码台按工序扫产品二维码过站、阅读本工序工艺指南</field>
             <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
         </record>
+
+        <record id="group_mes_equipment" model="res.groups">
+            <field name="name">设备部</field>
+            <field name="privilege_id" ref="res_groups_privilege_mes"/>
+            <field name="comment">设备台账维护、每日点检、设备状态（绿/黄/红）判定与维修销项</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <!-- 管理员默认加入 MES 主管组，保证开箱即可访问全部 MES 菜单 -->
+        <record id="base.user_admin" model="res.users">
+            <field name="group_ids" eval="[(4, ref('group_mes_manager')), (4, ref('group_mes_equipment'))]"/>
+        </record>
     </data>
 </odoo>
