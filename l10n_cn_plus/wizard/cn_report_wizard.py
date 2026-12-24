@@ -215,8 +215,16 @@ class CnReportWizard(models.TransientModel):
 
     @staticmethod
     def _cn_fmt_pct(value, base):
+        """增减率：基期 0 打「—」；基期为亏损时按 扭亏 / 减亏 / 增亏 表述。"""
         if abs(base) < 0.005:
             return '—'
+        if base < 0:
+            cur = base + value
+            if cur >= 0:
+                return '扭亏'
+            if value > 0:
+                return '减亏 {:.2f}%'.format(value / abs(base) * 100.0)
+            return '增亏 {:.2f}%'.format(-value / abs(base) * 100.0)
         return '{:.2f}%'.format(value / abs(base) * 100.0)
 
     def _cn_fill_compare(self, row, cur, yoy, prev=None):
