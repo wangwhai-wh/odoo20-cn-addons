@@ -129,6 +129,13 @@
             <field name="target">new</field>
             <field name="context">{'default_report_type': 'income'}</field>
         </record>
+        <record id="action_cn_report_income_new" model="ir.actions.act_window">
+            <field name="name">利润表（新准则五类·分析填列）</field>
+            <field name="res_model">cn.report.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="context">{'default_report_type': 'income_new'}</field>
+        </record>
 
         <!-- 载入科目表 -->
         <record id="view_cn_chart_load_form" model="ir.ui.view">
