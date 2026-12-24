@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="login_wechat_block" inherit_id="web.login" name="登录页：微信/企业微信扫码">
+        <xpath expr="//div[@id='oe_structure_login_bottom']" position="after">
+
+            <t t-set="wxcfg" t-value="request.env['cn.wechat.login.session'].sudo()._login_page_config()"/>
+            <div t-if="wxcfg['enabled']" id="cn_wx_login"
+                 class="cn-wx"
+                 t-att-data-csrf="request.csrf_token()"
+                 t-att-data-demo="1 if wxcfg['demo'] else 0"
+                 t-att-data-wechat="1 if wxcfg['wechat'] else 0"
+                 t-att-data-wecom="1 if wxcfg['wecom'] else 0"
+                 t-att-data-ttl="wxcfg['ttl']">
+
+                <div class="cn-wx-head">
+                    <span class="cn-wx-title">扫码登录</span>
+                    <span class="cn-wx-badge" t-if="wxcfg['demo']">演示模式</span>
+                </div>
+
+                <div class="cn-wx-tabs">
+                    <button type="button" class="cn-wx-tab active" data-channel="wecom"
+                            t-if="wxcfg['wecom']">企业微信</button>
+                    <button type="button" class="cn-wx-tab" data-channel="wechat"
+                            t-attf-class="cn-wx-tab #{'active' if not wxcfg['wecom'] else ''}"
+                            t-if="wxcfg['wechat']">微信</button>
+                </div>
+
+                <div class="cn-wx-body">
+                    <div class="cn-wx-qrbox">
+                        <img class="cn-wx-qr" alt="扫码登录二维码" src=""/>
+                        <div class="cn-wx-mask">
+                            <span class="cn-wx-mask-text">正在生成二维码…</span>
+                        </div>
+                    </div>
+                    <p class="cn-wx-tip" id="cn_wx_tip">请用手机扫码并在手机上确认登录</p>
+                    <p class="cn-wx-switch" t-if="request.session.uid">
+                        当前已登录：<t t-out="request.env.user.name"/>。扫码<strong>不会</strong>切换账号——
+                        换人请先<a href="#" id="cn_wx_logout">退出登录</a>；
+                        只想把这个微信/企业微信绑到当前账号，请到「我的账户 → 微信/企业微信」发起绑定。
+                    </p>
+                    <form id="cn_wx_logout_form" method="post" action="/web/session/logout" class="d-none">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="redirect" value="/web/login"/>
+                    </form>
+                    <a id="cn_wx_demo_link" class="cn-wx-demo d-none" href="#" target="_blank">
+                        演示模式：打开模拟手机页
+                    </a>
+                    <button type="button" id="cn_wx_password" class="cn-wx-password"
+                            t-if="wxcfg['password_login']">使用账号密码登录</button>
+                </div>
+            </div>
+
+            <style>
+                .cn-wx { max-width: 460px; margin: 12px auto 0; border: 1px solid #e3e7ee;
+                         border-radius: 12px; background: #fff; padding: 14px 16px 12px;
+                         box-shadow: 0 2px 10px rgba(20, 40, 80, .06); text-align: center; }
+                .cn-wx-head { display: flex; align-items: center; justify-content: center; gap: 8px; }
+                .cn-wx-switch { font-size: 12px; color: #b26a00; background: #fff7e6; border: 1px solid #ffe0a3; border-radius: 8px; padding: 6px 8px; margin: 0 0 8px; line-height: 1.6; text-align: left; }
+                .cn-wx-switch a { color: #0b62d0; }
+                .cn-wx-title { font-size: 15px; font-weight: 600; color: #1b2a4a; }
+                .cn-wx-badge { font-size: 11px; color: #b06a00; background: #fff4e0;
+                               border: 1px solid #ffd9a0; border-radius: 10px; padding: 1px 8px; }
+                .cn-wx-tabs { display: flex; justify-content: center; gap: 6px; margin: 10px 0 6px; }
+                .cn-wx-tab { border: 1px solid #d9e0ea; background: #f7f9fc; color: #44506a;
+                             border-radius: 16px; padding: 4px 14px; font-size: 13px; cursor: pointer; }
+                .cn-wx-tab.active { background: #0b62d0; border-color: #0b62d0; color: #fff; }
+                .cn-wx-qrbox { position: relative; width: 188px; height: 188px; margin: 6px auto 0; }
+                .cn-wx-qr { width: 188px; height: 188px; display: block; border-radius: 6px; }
+                .cn-wx-mask { position: absolute; inset: 0; display: flex; align-items: center;
+                              justify-content: center; background: rgba(255,255,255,.92);
+                              border-radius: 6px; padding: 8px; }
+                .cn-wx-mask-text { font-size: 13px; color: #55627c; line-height: 1.5; }
+                .cn-wx-tip { margin: 10px 0 4px; font-size: 12px; color: #6b7891; }
+                .cn-wx-demo { display: inline-block; font-size: 12px; margin-bottom: 4px; }
+                .cn-wx-password { border: 0; background: none; color: #0b62d0; font-size: 13px;
+                                  padding: 4px; cursor: pointer; }
+            </style>
+
+            <script type="text/javascript">
+//<![CDATA[
+            (function () {
+                var root = document.getElementById('cn_wx_login');
+                if (!root) { return; }
+                var csrf = root.getAttribute('data-csrf');
+                var demo = root.getAttribute('data-demo') === '1';
+                var img = root.querySelector('.cn-wx-qr');
+                var mask = root.querySelector('.cn-wx-mask');
+                var maskText = root.querySelector('.cn-wx-mask-text');
+                var tip = document.getElementById('cn_wx_tip');
+                var demoLink = document.getElementById('cn_wx_demo_link');
+                var pwdBtn = document.getElementById('cn_wx_password');
+                var timer = null;
+                var token = null;
+                var polling = false;
+
+                function say(text) { if (tip) { tip.textContent = text; } }
+                function logoutNow() {
+                    var f = document.getElementById('cn_wx_logout_form');
+                    if (f) { f.submit(); }
+                }
+                var lo = document.getElementById('cn_wx_logout');
+                if (lo) {
+                    lo.addEventListener('click', function (ev) { ev.preventDefault(); logoutNow(); });
+                }
+                function showMask(on, text) {
+                    mask.style.display = on ? 'flex' : 'none';
+                    if (text) { maskText.textContent = text; }
+                }
+                function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+                function poll() {
+                    if (!token || polling) { return; }
+                    polling = true;
+                    fetch('/cn_wechat/status/' + encodeURIComponent(token), {
+                        headers: { 'Accept': 'application/json' }, credentials: 'same-origin'
+                    }).then(function (r) { return r.json(); }).then(function (d) {
+                        polling = false;
+                        if (d.state === 'ok') {
+                            stop(); say('登录成功，正在进入系统…'); showMask(true, '登录成功');
+                            window.location.href = d.redirect || '/odoo';
+                            return;
+                        }
+                        if (d.state === 'scanned') {
+                            say('已扫码，请在手机' + (demo ? '（模拟页）' : '') + '上点确认');
+                            showMask(true, '请确认登录');
+                            return;
+                        }
+                        if (d.state === 'confirmed') {
+                            say('已确认，正在建立登录会话…');
+                            showMask(true, '正在登录');
+                            return;
+                        }
+                        if (d.state === 'expired') {
+                            stop(); say('二维码已过期，重新生成中…'); start(currentChannel);
+                            return;
+                        }
+                        if (d.state === 'error') {
+                            stop(); say(d.message || '登录失败'); showMask(true, d.message || '登录失败');
+                            return;
+                        }
+                        if (d.state === 'conflict') {
+                            stop();
+                            say(d.message || '当前账号与扫码身份不一致');
+                            showMask(false);
+                            if (tip) {
+                                tip.innerHTML = '';
+                                var msg = document.createElement('span');
+                                msg.textContent = (d.message || '当前账号与扫码身份不一致') + ' ';
+                                tip.appendChild(msg);
+                                var a = document.createElement('a');
+                                a.href = '#';
+                                a.textContent = '退出当前账号';
+                                a.addEventListener('click', function (ev) {
+                                    ev.preventDefault();
+                                    logoutNow();
+                                });
+                                tip.appendChild(a);
+                            }
+                        }
+                    }).catch(function () { polling = false; });
+                }
+
+                function start(channel) {
+                    stop();
+                    showMask(true, '正在生成二维码…');
+                    say('正在生成二维码…');
+                    img.removeAttribute('src');
+                    if (demoLink) { demoLink.classList.add('d-none'); }
+                    var body = 'channel=' + encodeURIComponent(channel) +
+                               '&csrf_token=' + encodeURIComponent(csrf);
+                    fetch('/cn_wechat/session', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded',
+                                   'Accept': 'application/json' },
+                        credentials: 'same-origin',
+                        body: body
+                    }).then(function (r) { return r.json(); }).then(function (d) {
+                        if (!d.ok) {
+                            showMask(true, d.message || '二维码生成失败');
+                            say(d.message || '二维码生成失败，请刷新页面');
+                            return;
+                        }
+                        token = d.token;
+                        img.src = d.qr + '?t=' + Date.now();
+                        showMask(false);
+                        if (d.demo && d.mobile && demoLink) {
+                            demoLink.href = d.mobile;
+                            demoLink.classList.remove('d-none');
+                            say('演示模式：打开模拟手机页扫码确认');
+                        } else {
+                            say('请用手机扫码并在手机上确认登录');
+                        }
+                        timer = setInterval(poll, 2000);
+                    }).catch(function () {
+                        showMask(true, '网络异常，请刷新页面重试');
+                    });
+                }
+
+                var currentChannel = root.querySelector('.cn-wx-tab.active');
+                currentChannel = currentChannel ? currentChannel.getAttribute('data-channel') : 'wecom';
+
+                var tabs = root.querySelectorAll('.cn-wx-tab');
+                Array.prototype.forEach.call(tabs, function (tab) {
+                    tab.addEventListener('click', function () {
+                        Array.prototype.forEach.call(tabs, function (t) { t.classList.remove('active'); });
+                        tab.classList.add('active');
+                        currentChannel = tab.getAttribute('data-channel');
+                        start(currentChannel);
+                    });
+                });
+
+                if (pwdBtn) {
+                    pwdBtn.addEventListener('click', function () {
+                        var form = document.querySelector('.oe_login_form');
+                        if (form) { form.classList.remove('d-none'); }
+                        var first = document.getElementById('login');
+                        if (first) { first.focus(); }
+                    });
+                }
+
+                start(currentChannel);
+            })();
+//]]>
+            </script>
+
+        </xpath>
+    </template>
+
+</odoo>
+
+
+
