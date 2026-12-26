@@ -64,9 +64,9 @@
 ## 三、安装
 
 ```bash
-python -m odoo -d <数据库> -i mes_pipeline --stop-after-init
+python -m odoo -d <your-db> -i mes_pipeline --stop-after-init
 # 改了视图/代码后
-python -m odoo -d <数据库> -u mes_pipeline --stop-after-init
+python -m odoo -d <your-db> -u mes_pipeline --stop-after-init
 ```
 
 模块目录：`custom_addons/mes_pipeline`（无第三方依赖，仅 `base`、`product`、`mail`）。
@@ -75,13 +75,13 @@ python -m odoo -d <数据库> -u mes_pipeline --stop-after-init
 
 | 环境 | 地址 | 状态 |
 | --- | --- | --- |
-| 生产线服务器 | `http://192.168.10.129:8069`（库 `filing_test`，admin/admin） | 已安装 `mes_pipeline`，27 工序 + 27 岗位就绪，菜单「流水线MES」可见 |
-| 服务器演示库 | `mes_test` | 已装并跑完 27/27 过站全流程（含 1 张完工订单、32 条扫描记录） |
+| 生产线服务器 | `http://<your-host>:8069`（库 `<your-db>`，<user>/<password>） | 已安装 `mes_pipeline`，27 工序 + 27 岗位就绪，菜单「流水线MES」可见 |
+| 服务器演示库 | `<your-db>` | 已装并跑完 27/27 过站全流程（含 1 张完工订单、32 条扫描记录） |
 
-安装前备份：`~/filing_test_before_mes_20261129.dump`（12MB，pg_dump -Fc，回滚用 `pg_restore -c -d filing_test`）。
+安装前备份：`~/<your-backup>.dump`（12MB，pg_dump -Fc，回滚用 `pg_restore -c -d <your-db>`）。
 
 
-## 四、实测记录（2026-11-29，服务器 mes_test 全新库）
+## 四、实测记录（2026-11-29，服务器 <your-db> 全新库）
 
 | 项目 | 结果 |
 | --- | --- |
@@ -112,7 +112,7 @@ python -m odoo -d <数据库> -u mes_pipeline --stop-after-init
 - 工艺指南存库内（binary attachment），单份 PDF 建议 ≤ 20MB；
 - 岗位权限按「人员名单」判定，未做「班组/工段」层级。
 
-## 七、扫码枪实测记录（2026-12-13，库 `cn_test`）
+## 七、扫码枪实测记录（2026-12-13，库 `<your-db>`）
 
 后端用例（`odoo shell` 直接调 `api_scan`）：
 
