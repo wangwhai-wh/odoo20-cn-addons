@@ -10,7 +10,7 @@
 2. 安装命令（服务器为例）：
 
 ```bash
-python -m odoo -d <数据库> -i l10n_cn_plus --stop-after-init
+python -m odoo -d <your-db> -i l10n_cn_plus --stop-after-init
 ```
 
 3. 新库首次安装时，`post_init_hook` 会自动载入 **企业会计准则（cn_large_bis，197 个科目）** 科目表；
@@ -37,6 +37,8 @@ python -m odoo -d <数据库> -i l10n_cn_plus --stop-after-init
 菜单「中国会计 → 账簿」，统一向导选期间后生成 PDF：
 
 - **科目余额表**：期初借/贷、本期借/贷、本年累计借/贷、期末借/贷，含合计行；
+- **试算平衡表**：全部科目期初 / 本期 / 期末借方合计 vs 贷方合计，自动校验借贷是否平衡；
+- **客商往来分类账**：按客户 / 供应商分组的往来期初、本期借贷、期末余额；
 - **总账**：按科目按月汇总（本月合计 + 余额）；
 - **明细账**：逐笔（日期 / 凭证字号 / 摘要 / 借 / 贷 / 余额），含期初、本期合计、期末；
 - **现金日记账 / 银行存款日记账**：按日记账类型（cash / bank）过滤的明细账。
@@ -86,13 +88,13 @@ python -m odoo -d <数据库> -i l10n_cn_plus --stop-after-init
 
 ## 四、实测验证记录（2026-11-29）
 
-服务器 `192.168.10.129:8069`，库 `filing_test`（升级安装）与独立库 `cn_test`（全新安装）双库验证：
+服务器 `<your-host>:8069`，库 `<your-db>`（升级安装）与独立库 `<your-db>`（全新安装）双库验证：
 
 | 项目 | 结果 |
 | --- | --- |
 | 模块状态 | `l10n_cn_plus installed`，依赖 `l10n_cn installed`，无安装报错 |
 | 菜单挂载 | 企业版自动挂到「Accounting」应用根下（`accountant.menu_accounting`）；`/web/webclient/load_menus` 返回 15 个中国会计菜单 |
-| 科目表 | `filing_test` 由 `generic_coa`（50 科目）切到 `cn_large_bis`（262 科目含子级），zh_CN 语境下科目名为中文（库存现金 / 银行存款-人民币 / 主营业务收入 / 本年利润 …） |
+| 科目表 | `<your-db>` 由 `generic_coa`（50 科目）切到 `cn_large_bis`（262 科目含子级），zh_CN 语境下科目名为中文（库存现金 / 银行存款-人民币 / 主营业务收入 / 本年利润 …） |
 | 凭证编号 | 新建凭证即得 `记-0001`，第二张 `记-0002`，跨年重新从 0001 起 |
 | 三签控制 | 未审核的凭证点「记账」被拦（UserError）；制单人自审被拦；他人审核后可记账并记录记账人 |
 | 凭证打印 | 中文 PDF 14.6 KB，金额大写正确（1000 → 壹仟元整） |
@@ -101,11 +103,11 @@ python -m odoo -d <数据库> -i l10n_cn_plus --stop-after-init
 | 年结 | `转-0002`：4103 借 700 → 4104.99 贷 700 |
 | 结转后报表 | 资产 700 = 负债+权益 700，完全平衡 |
 
-切换科目表前的数据库备份：服务器 `~/filing_test_before_cn.dump`（`pg_restore` 可回滚）。
+切换科目表前的数据库备份：服务器 `~/<your-backup>.dump`（`pg_restore` 可回滚）。
 
 ## 五、实测验证记录（2026-12-22，新列报准则五类利润表）
 
-服务器 `192.168.10.138:8069`，库 `odoo20`，模块 `20.0.1.0.4`（`-u l10n_cn_plus --stop-after-init` 无报错）。演示数据：`DEMO-新准则-*` 8 张凭证 + 1 张行级归类拆分凭证（2026-12，6 位科目表 + 新建 `660300 利息费用`）。
+服务器 `<your-host>:8069`，库 `<your-db>`，模块 `20.0.1.0.4`（`-u l10n_cn_plus --stop-after-init` 无报错）。演示数据：`DEMO-新准则-*` 8 张凭证 + 1 张行级归类拆分凭证（2026-12，6 位科目表 + 新建 `660300 利息费用`）。
 
 | 项目 | 结果 |
 | --- | --- |
@@ -120,7 +122,7 @@ python -m odoo -d <数据库> -i l10n_cn_plus --stop-after-init
 
 ## 五之二、实测验证记录（2026-12-22 二轮，20.0.1.0.5）
 
-服务器 `192.168.10.138:8069`，库 `odoo20`，模块 `20.0.1.0.5`。本轮修正「权益法其中项抢金额」与「终止经营被资产处置收益抢走」两处口径问题，并补齐五类演示数据（12 个损益科目 + 13 张 `DEMO-CAS30-*` 凭证，2026-12）。
+服务器 `<your-host>:8069`，库 `<your-db>`，模块 `20.0.1.0.5`。本轮修正「权益法其中项抢金额」与「终止经营被资产处置收益抢走」两处口径问题，并补齐五类演示数据（12 个损益科目 + 13 张 `DEMO-CAS30-*` 凭证，2026-12）。
 
 | 项目 | 结果 |
 | --- | --- |
@@ -135,9 +137,9 @@ python -m odoo -d <数据库> -i l10n_cn_plus --stop-after-init
 
 ```bash
 # 安装
-python -m odoo -d <db> -i l10n_cn_plus --stop-after-init
+python -m odoo -d <your-db> -i l10n_cn_plus --stop-after-init
 # 升级（改了视图/模板/代码后）
-python -m odoo -d <db> -u l10n_cn_plus --stop-after-init
+python -m odoo -d <your-db> -u l10n_cn_plus --stop-after-init
 # 重启
 ```
 
