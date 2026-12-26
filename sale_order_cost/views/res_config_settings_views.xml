@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_sale_cost" model="ir.ui.view">
+        <field name="name">res.config.settings.sale.cost.inherit</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="销售" string="销售" name="sale_cost">
+                    <block title="成本核算与毛利预警" name="sale_cost_setting">
+                        <setting string="最低毛利率(%)" company_dependent="1">
+                            <field name="min_margin_rate"/>
+                        </setting>
+                        <setting string="附加费用率(%)" company_dependent="1">
+                            <field name="extra_cost_rate"/>
+                        </setting>
+                        <setting string="拦截亏本订单" company_dependent="1">
+                            <field name="block_on_loss"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

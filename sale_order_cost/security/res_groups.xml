@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_ignore_loss" model="res.groups">
+        <field name="name">可忽略亏本拦截</field>
+        <field name="comment">允许确认预计亏本的销售订单，用于销售主管放行低毛利/亏本订单</field>
+    </record>
+</odoo>

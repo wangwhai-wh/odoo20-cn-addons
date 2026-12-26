@@ -1,0 +1,79 @@
+# sale_order_cost translation
+msgid ""
+msgstr ""
+"Project-Id-Version: sale_order_cost 20.0.1.0.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"MIME-Version: 1.0\n"
+"Language: en_US\n"
+
+#. module: sale_order_cost
+msgid "单位成本"
+msgstr "Unit Cost"
+
+#. module: sale_order_cost
+msgid "行成本"
+msgstr "Line Cost"
+
+#. module: sale_order_cost
+msgid "行毛利"
+msgstr "Line Margin"
+
+#. module: sale_order_cost
+msgid "行毛利率(%)"
+msgstr "Line Margin (%)"
+
+#. module: sale_order_cost
+msgid "附加费用"
+msgstr "Extra Cost"
+
+#. module: sale_order_cost
+msgid "预计成本总额"
+msgstr "Estimated Total Cost"
+
+#. module: sale_order_cost
+msgid "预计毛利"
+msgstr "Estimated Margin"
+
+#. module: sale_order_cost
+msgid "毛利率(%)"
+msgstr "Margin (%)"
+
+#. module: sale_order_cost
+msgid "成本状态"
+msgstr "Cost Status"
+
+#. module: sale_order_cost
+msgid "正常"
+msgstr "OK"
+
+#. module: sale_order_cost
+msgid "低毛利"
+msgstr "Low Margin"
+
+#. module: sale_order_cost
+msgid "亏本"
+msgstr "Loss"
+
+#. module: sale_order_cost
+msgid "最低毛利率(%)"
+msgstr "Min. Margin (%)"
+
+#. module: sale_order_cost
+msgid "附加费用率(%)"
+msgstr "Extra Cost Rate (%)"
+
+#. module: sale_order_cost
+msgid "拦截亏本订单"
+msgstr "Block Loss Orders"
+
+#. module: sale_order_cost
+msgid "可忽略亏本拦截"
+msgstr "Bypass Loss Block"
+
+#. module: sale_order_cost
+msgid "成本核算与毛利预警"
+msgstr "Costing & Margin Alert"
+
+#. module: sale_order_cost
+msgid "成本测算"
+msgstr "Cost Estimate"

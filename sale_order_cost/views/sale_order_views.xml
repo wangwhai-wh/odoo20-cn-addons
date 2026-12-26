@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 销售订单表单：成本测算分组 + 行内成本/毛利列 -->
+    <record id="view_order_form_sale_cost" model="ir.ui.view">
+        <field name="name">sale.order.form.sale.cost.inherit</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']//list" position="inside">
+                <field name="unit_cost" optional="show"/>
+                <field name="line_margin_rate" optional="show"/>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group string="成本测算" class="o_group_col_4">
+                    <div class="row">
+                        <div class="col-lg-3">
+                            <field name="cost_total" widget="monetary" readonly="1"/>
+                            <field name="extra_cost_amount" widget="monetary" readonly="1"/>
+                        </div>
+                        <div class="col-lg-3">
+                            <field name="margin_total" widget="monetary" readonly="1"/>
+                            <field name="margin_rate" readonly="1"/>
+                        </div>
+                        <div class="col-lg-3">
+                            <field name="cost_status" widget="badge" readonly="1"/>
+                        </div>
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 销售订单列表：毛利、毛利率、成本状态列 -->
+    <record id="sale_order_tree_sale_cost" model="ir.ui.view">
+        <field name="name">sale.order.list.sale.cost.inherit</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="decoration-danger">cost_status == 'loss'</attribute>
+                <attribute name="decoration-warning">cost_status == 'low_margin'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='amount_total']" position="after">
+                <field name="cost_total" widget="monetary" optional="hide"/>
+                <field name="margin_total" widget="monetary" optional="show"/>
+                <field name="margin_rate" optional="show"/>
+                <field name="cost_status" widget="badge" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
