@@ -51,7 +51,7 @@
                     <group string="在线支付配置（收款方式为接口时填写）" invisible="pay_mode == 'static'">
                         <group>
                             <field name="app_id"/>
-                            <field name="notify_base_url" placeholder="http://192.168.10.129:8069"/>
+                            <field name="notify_base_url" placeholder="http://<your-host>:8069"/>
                             <field name="cert_serial_no" invisible="pay_mode != 'wechat_api'"/>
                         </group>
                         <group>
