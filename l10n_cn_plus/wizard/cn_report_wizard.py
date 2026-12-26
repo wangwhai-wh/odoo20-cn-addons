@@ -112,6 +112,8 @@ class CnReportWizard(models.TransientModel):
     report_type = fields.Selection(
         [
             ('trial', '科目余额表'),
+            ('trial_balance', '试算平衡表'),
+            ('partner_ledger', '客商往来分类账'),
             ('general', '总账'),
             ('detail', '明细账'),
             ('cash', '现金日记账'),
@@ -304,6 +306,87 @@ class CnReportWizard(models.TransientModel):
         return rows, total_row
 
     # ------------------------------------------------------------------
+    # 试算平衡表
+    # ------------------------------------------------------------------
+    def _cn_trial_balance_data(self):
+        """全部科目借贷平衡校验：期初 / 本期 / 期末 借方合计 vs 贷方合计。"""
+        data = self._balance_map()
+        open_dr = open_cr = period_dr = period_cr = close_dr = close_cr = 0.0
+        for account in self._accounts():
+            open_bal, p_dr, p_cr, _y_dr, _y_cr = data.get(account.id, (0.0,) * 5)
+            close_bal = open_bal + p_dr - p_cr
+            od, oc = self._split(open_bal)
+            cd, cc = self._split(close_bal)
+            open_dr += od; open_cr += oc
+            period_dr += p_dr; period_cr += p_cr
+            close_dr += cd; close_cr += cc
+        rows = [
+            {'label': '期初余额', 'dr': open_dr, 'cr': open_cr},
+            {'label': '本期发生额', 'dr': period_dr, 'cr': period_cr},
+            {'label': '期末余额', 'dr': close_dr, 'cr': close_cr},
+        ]
+        for row in rows:
+            row['dr_fmt'] = self._fmt(row['dr'])
+            row['cr_fmt'] = self._fmt(row['cr'])
+            row['diff'] = round(row['dr'] - row['cr'], 2) + 0.0
+            row['diff_fmt'] = self._fmt(row['diff'])
+        balanced = all(abs(r['diff']) < 0.005 for r in rows)
+        return {
+            'type': 'trial_balance',
+            'rows': rows,
+            'balanced': balanced,
+            'status': '借贷平衡' if balanced else '借贷不平衡，请核对凭证',
+        }
+
+    # ------------------------------------------------------------------
+    # 客商往来分类账
+    # ------------------------------------------------------------------
+    def _cn_partner_data(self):
+        """按客商汇总往来期初、本期借贷、期末余额（仅挂了往来单位的分录）。"""
+        self.env.cr.execute(
+            """
+            SELECT p.id, p.name,
+                   COALESCE(MAX(p.customer_rank), 0) AS cust,
+                   COALESCE(MAX(p.supplier_rank), 0) AS supp,
+                   COALESCE(SUM(CASE WHEN l.date < %(d1)s THEN l.balance END), 0),
+                   COALESCE(SUM(CASE WHEN l.date >= %(d1)s AND l.date <= %(d2)s THEN l.debit END), 0),
+                   COALESCE(SUM(CASE WHEN l.date >= %(d1)s AND l.date <= %(d2)s THEN l.credit END), 0),
+                   COUNT(l.id)
+              FROM account_move_line l
+              JOIN account_move m ON m.id = l.move_id
+              JOIN res_partner p ON p.id = l.partner_id
+             WHERE m.state = 'posted'
+               AND l.company_id = %(cid)s
+               AND l.date <= %(d2)s
+             GROUP BY p.id, p.name
+             ORDER BY p.name
+            """,
+            {'d1': self.date_from, 'd2': self.date_to, 'cid': self.company_id.id},
+        )
+        rows = []
+        totals = {'open_dr': 0.0, 'open_cr': 0.0, 'dr': 0.0, 'cr': 0.0,
+                  'close_dr': 0.0, 'close_cr': 0.0}
+        for pid, name, cust, supp, open_bal, p_dr, p_cr, lines in self.env.cr.fetchall():
+            close_bal = open_bal + p_dr - p_cr
+            if not self.include_zero and not any([open_bal, p_dr, p_cr, close_bal]):
+                continue
+            od, oc = self._split(open_bal)
+            cd, cc = self._split(close_bal)
+            kind = '客户' if cust else ('供应商' if supp else '往来单位')
+            totals['open_dr'] += od; totals['open_cr'] += oc
+            totals['dr'] += p_dr; totals['cr'] += p_cr
+            totals['close_dr'] += cd; totals['close_cr'] += cc
+            rows.append({
+                'partner': name or ('#%s' % pid), 'kind': kind, 'lines': lines,
+                'open_dr': self._fmt(od), 'open_cr': self._fmt(oc),
+                'dr': self._fmt(p_dr), 'cr': self._fmt(p_cr),
+                'close_dr': self._fmt(cd), 'close_cr': self._fmt(cc),
+            })
+        total_row = {k: self._fmt(v) for k, v in totals.items()}
+        total_row.update({'partner': '合计', 'kind': '', 'lines': sum(r['lines'] for r in rows)})
+        return {'type': 'partner_ledger', 'rows': rows, 'total': total_row}
+
+    # ------------------------------------------------------------------
     # 账簿（总账 / 明细账 / 日记账）
     # ------------------------------------------------------------------
     def _journal_types(self):
@@ -379,6 +462,10 @@ class CnReportWizard(models.TransientModel):
         if self.report_type == 'trial':
             rows, total = self._cn_trial_data()
             return {'type': 'trial', 'rows': rows, 'total': total}
+        if self.report_type == 'trial_balance':
+            return self._cn_trial_balance_data()
+        if self.report_type == 'partner_ledger':
+            return self._cn_partner_data()
         if self.report_type == 'general':
             return {'type': 'general', 'blocks': self._cn_ledger_blocks(monthly=True)}
         return {'type': 'detail', 'blocks': self._cn_ledger_blocks(monthly=False)}
@@ -806,7 +893,8 @@ class CnReportWizard(models.TransientModel):
         self.ensure_one()
         if self.date_from > self.date_to:
             raise UserError('开始日期不能晚于结束日期。')
-        if self.report_type in ('trial', 'general', 'detail', 'cash', 'bank'):
+        if self.report_type in ('trial', 'trial_balance', 'partner_ledger',
+                                'general', 'detail', 'cash', 'bank'):
             xmlid = 'l10n_cn_plus.action_report_cn_ledger'
         elif self.report_type in ('income', 'income_new'):
             xmlid = 'l10n_cn_plus.action_report_cn_statement_wide'
