@@ -21,7 +21,7 @@
                         <t t-set="data" t-value="o._cn_all_ledger_data()"/>
                         <div style="font-size:10px;">
                             <div style="text-align:center;font-size:18px;font-weight:bold;">
-                                <t t-out="{'trial': '科目余额表', 'general': '总账', 'detail': '明细账', 'cash': '现金日记账', 'bank': '银行存款日记账'}[o.report_type]"/>
+                                <t t-out="{'trial': '科目余额表', 'trial_balance': '试算平衡表', 'partner_ledger': '客商往来分类账', 'general': '总账', 'detail': '明细账', 'cash': '现金日记账', 'bank': '银行存款日记账'}[o.report_type]"/>
                             </div>
                             <div style="display:flex;justify-content:space-between;margin:4px 0 6px 0;">
                                 <span>单位：<t t-out="o.company_id.name"/></span>
@@ -68,6 +68,83 @@
                                             <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['total']['year_credit']"/></td>
                                             <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['total']['close_debit']"/></td>
                                             <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['total']['close_credit']"/></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </t>
+
+                            <!-- 试算平衡表 -->
+                            <t t-else="" t-if="data['type'] == 'trial_balance'">
+                                <table style="width:100%;border-collapse:collapse;">
+                                    <thead>
+                                        <tr style="background:#eee;">
+                                            <th style="border:1px solid #000;padding:2px;">项目</th>
+                                            <th style="border:1px solid #000;padding:2px;">借方合计</th>
+                                            <th style="border:1px solid #000;padding:2px;">贷方合计</th>
+                                            <th style="border:1px solid #000;padding:2px;">借贷差额</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="data['rows']" t-as="row">
+                                            <td style="border:1px solid #000;padding:2px;"><t t-out="row['label']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['dr_fmt']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['cr_fmt']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['diff_fmt']"/></td>
+                                        </tr>
+                                        <tr style="font-weight:bold;background:#f6f6f6;">
+                                            <td style="border:1px solid #000;padding:2px;">校验结果</td>
+                                            <td t-if="data['balanced']" style="border:1px solid #000;padding:2px;" colspan="3">
+                                                <t t-out="data['status']"/>
+                                            </td>
+                                            <td t-if="not data['balanced']" style="border:1px solid #000;padding:2px;color:#c00;" colspan="3">
+                                                <t t-out="data['status']"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </t>
+
+                            <!-- 客商往来分类账 -->
+                            <t t-else="" t-if="data['type'] == 'partner_ledger'">
+                                <table style="width:100%;border-collapse:collapse;">
+                                    <thead>
+                                        <tr style="background:#eee;">
+                                            <th style="border:1px solid #000;padding:2px;">往来单位</th>
+                                            <th style="border:1px solid #000;padding:2px;">类型</th>
+                                            <th style="border:1px solid #000;padding:2px;">笔数</th>
+                                            <th style="border:1px solid #000;padding:2px;">期初借方</th>
+                                            <th style="border:1px solid #000;padding:2px;">期初贷方</th>
+                                            <th style="border:1px solid #000;padding:2px;">本期借方</th>
+                                            <th style="border:1px solid #000;padding:2px;">本期贷方</th>
+                                            <th style="border:1px solid #000;padding:2px;">期末借方</th>
+                                            <th style="border:1px solid #000;padding:2px;">期末贷方</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="data['rows']" t-as="row">
+                                            <td style="border:1px solid #000;padding:2px;"><t t-out="row['partner']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;"><t t-out="row['kind']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['lines']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['open_dr']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['open_cr']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['dr']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['cr']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['close_dr']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="row['close_cr']"/></td>
+                                        </tr>
+                                        <tr t-if="not data['rows']">
+                                            <td colspan="9" style="border:1px solid #000;padding:2px;text-align:center;" class="text-muted">该期间内没有往来单位发生额。</td>
+                                        </tr>
+                                        <tr style="font-weight:bold;background:#f6f6f6;">
+                                            <td style="border:1px solid #000;padding:2px;">合计</td>
+                                            <td style="border:1px solid #000;padding:2px;"></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['total']['lines']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['total']['open_dr']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['total']['open_cr']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['total']['dr']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['total']['cr']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['total']['close_dr']"/></td>
+                                            <td style="border:1px solid #000;padding:2px;text-align:right;"><t t-out="data['total']['close_cr']"/></td>
                                         </tr>
                                     </tbody>
                                 </table>
