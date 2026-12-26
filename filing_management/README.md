@@ -19,14 +19,14 @@ Odoo 20.0 自定义模块：通用备案台账 + 两级审批 + 有效期预警 
 1. 确认模块目录已在 addons path 中。若未配置，在 `odoo.conf` 追加：
 
 ```
-addons_path = <原有路径>,E:\BaiduNetdiskDownload\odoo20_enterprise_src_20261122_093124182838\odoo-20.0+e.20261121\custom_addons
+addons_path = <原有路径>,<enterprise-src-path>
 ```
 
 2. 先装主模块，再按需装桥接模块（依赖会自动带出）：
 
 ```
-python odoo-bin -c odoo.conf -d <测试库> -i filing_management --stop-after-init
-python odoo-bin -c odoo.conf -d <测试库> -i filing_management_contract,filing_management_project,filing_management_asset --stop-after-init
+python odoo-bin -c odoo.conf -d <your-db> -i filing_management --stop-after-init
+python odoo-bin -c odoo.conf -d <your-db> -i filing_management_contract,filing_management_project,filing_management_asset --stop-after-init
 ```
 
 注意两点：
@@ -37,7 +37,7 @@ python odoo-bin -c odoo.conf -d <测试库> -i filing_management_contract,filing
 3. 后续改代码用升级：
 
 ```
-python odoo-bin -c odoo.conf -d <数据库名> -u filing_management --stop-after-init
+python odoo-bin -c odoo.conf -d <your-db> -u filing_management --stop-after-init
 ```
 
 4. 重启服务，左侧出现「备案管理」菜单（只有备案专员/主管可见）。
