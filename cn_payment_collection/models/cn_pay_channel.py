@@ -34,7 +34,7 @@ class CnPayChannel(models.Model):
     ], string='收款方式', default='static', required=True,
         help='静态码：客户扫码后由收银员确认；在线下单：系统生成订单二维码，支付回调自动确认并记账')
     notify_base_url = fields.Char(string='回调地址前缀',
-                                  help='如 http://192.168.10.129:8069 ，用于拼接支付平台的异步通知地址；必须能被外网访问')
+                                  help='如 http://<your-host>:8069 ，用于拼接支付平台的异步通知地址；必须能被外网访问')
     app_id = fields.Char(string='应用 AppID', help='支付宝开放平台 AppID / 微信应用 AppID')
     private_key = fields.Text(string='应用私钥(PEM)', groups='cn_payment_collection.group_cn_pay_manager',
                               help='支付宝应用私钥，或微信商户 API 证书私钥（PKCS#8 PEM）')
@@ -174,4 +174,3 @@ class CnPayChannel(models.Model):
         if not account:
             raise ValidationError('渠道「%s」未配置应收科目，客户也没有往来科目。' % self.name)
         return account
-
