@@ -31,7 +31,7 @@ Odoo 企业版 `account_asset` 的开源替代实现。模块技术名同样是 
 
 ```bash
 sudo -u odoo /opt/odoo20/venv/bin/python /opt/odoo20/server/odoo-bin \
-  -c /opt/odoo20/config/odoo.conf -d odoo20 -i account_asset --stop-after-init
+  -c /opt/odoo20/config/odoo.conf -d <your-db> -i account_asset --stop-after-init
 ```
 
 安装时 `post_init_hook` 会：
