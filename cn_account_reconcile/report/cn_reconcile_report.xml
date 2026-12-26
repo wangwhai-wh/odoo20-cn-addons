@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="paperformat_cn_reconcile" model="report.paperformat">
+            <field name="name">CN 单据凭证核对 A4 横向</field>
+            <field name="format">A4</field>
+            <field name="orientation">Landscape</field>
+            <field name="margin_top">10</field>
+            <field name="margin_bottom">10</field>
+            <field name="margin_left">8</field>
+            <field name="margin_right">8</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">6</field>
+            <field name="dpi">90</field>
+        </record>
+
+        <record id="action_report_cn_reconcile" model="ir.actions.report">
+            <field name="name">业务单据-凭证核对表</field>
+            <field name="model">cn.reconcile.wizard</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">cn_account_reconcile.report_cn_reconcile</field>
+            <field name="paperformat_id" ref="paperformat_cn_reconcile"/>
+        </record>
+
+        <template id="report_cn_reconcile">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="web.external_layout">
+                        <div class="page" style="font-size:12px;">
+                            <h2 class="text-center" style="margin-bottom:2px;">业务单据-凭证核对表</h2>
+                            <p class="text-center" style="margin-bottom:14px;">
+                                <span t-out="'公司：%s' % (o.company_id.name or '')"/>
+                                <span t-out="'  |  期间：%s 至 %s' % (o.date_from, o.date_to)"/>
+                            </p>
+
+                            <table class="table table-sm table-bordered" style="font-size:12px;">
+                                <thead>
+                                    <tr>
+                                        <th style="width:9%;">单据类型</th>
+                                        <th style="width:13%;">单据号</th>
+                                        <th style="width:14%;">往来单位</th>
+                                        <th style="width:9%;">日期</th>
+                                        <th>摘要</th>
+                                        <th class="text-right" style="width:8%;">数量</th>
+                                        <th class="text-right" style="width:12%;">单据金额</th>
+                                        <th style="width:13%;">凭证号</th>
+                                        <th class="text-right" style="width:11%;">凭证金额</th>
+                                        <th class="text-right" style="width:9%;">差异</th>
+                                        <th style="width:10%;">核对状态</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="o.reconcile_rows()" t-as="row">
+                                        <td t-out="o.doc_type_label(row['doc_type'])"/>
+                                        <td t-out="row['doc_name']"/>
+                                        <td t-out="row['partner']"/>
+                                        <td t-out="row['date']"/>
+                                        <td t-out="row['summary']"/>
+                                        <td class="text-right" t-out="row['qty']"/>
+                                        <td class="text-right" t-out="'%.2f' % row['doc_amount']"/>
+                                        <td t-out="row['move_name']"/>
+                                        <td class="text-right" t-out="'%.2f' % row['move_amount']"/>
+                                        <td class="text-right" t-out="'%.2f' % row['diff']"/>
+                                        <td>
+                                            <span t-att-class="'badge ' + ({'matched':'badge-success','mismatch':'badge-danger','draft_move':'badge-secondary','no_move':'badge-warning'}.get(row['state'], 'badge-secondary'))">
+                                                <t t-out="o.state_label(row['state'])"/>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="not o.reconcile_rows()">
+                                        <td colspan="11" class="text-center text-muted">该期间内没有符合条件的业务单据。</td>
+                                    </tr>
+                                </tbody>
+                                <t t-set="s" t-value="o.reconcile_summary()"/>
+                                <t t-if="o.reconcile_rows()">
+                                    <tfoot>
+                                        <tr style="font-weight:bold;">
+                                            <td colspan="5">合计（单据 <t t-out="s['doc_count']"/> 张：一致 <t t-out="s['matched']"/> / 不符 <t t-out="s['mismatch']"/> / 草稿 <t t-out="s['draft']"/> / 未出凭证 <t t-out="s['no_move']"/>）</td>
+                                            <td/>
+                                            <td class="text-right" t-out="'%.2f' % s['doc_total']"/>
+                                            <td/>
+                                            <td class="text-right" t-out="'%.2f' % s['move_total']"/>
+                                            <td class="text-right" t-out="'%.2f' % s['diff_total']"/>
+                                            <td/>
+                                        </tr>
+                                    </tfoot>
+                                </t>
+                            </table>
+
+                            <p class="text-muted" style="font-size:11px;margin-top:10px;">
+                                注：库存单据金额取 stock.move 估价（缺省按 数量×单价）；凭证金额取关联凭证借方合计；金额容差 0.01 元视为一致。
+                                草稿凭证单独标注，不计入已记账核对口径；固定资产折旧、委外/生产成本凭证在成本模块落地后纳入本视图。
+                            </p>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+    </data>
+</odoo>
