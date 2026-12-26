@@ -112,7 +112,7 @@ class CnPaymentScanWizard(models.TransientModel):
         if self.amount <= 0:
             raise UserError('收款金额必须大于 0。')
         if not self.channel_id.notify_base_url:
-            raise UserError('请先在渠道上填写「回调地址前缀」，例如 http://192.168.10.129:8069。')
+            raise UserError('请先在渠道上填写「回调地址前缀」，例如 http://<your-host>:8069。')
         if self.receipt_id.state == 'confirmed':
             raise UserError('这笔款已经确认过了：%s。' % self.receipt_id.name)
         receipt = self.receipt_id
