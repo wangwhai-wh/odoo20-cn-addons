@@ -66,8 +66,8 @@
                         <group>
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="account_ids" widget="many2many_tags"
-                                   invisible="report_type in ('trial', 'balance_sheet', 'income')"/>
-                            <field name="include_zero" invisible="report_type in ('balance_sheet', 'income')"/>
+                                   invisible="report_type in ('trial', 'trial_balance', 'partner_ledger', 'balance_sheet', 'income')"/>
+                            <field name="include_zero" invisible="report_type in ('trial_balance', 'balance_sheet', 'income')"/>
                             <field name="compare_mode"
                                    invisible="report_type not in ('income', 'income_new')"/>
                         </group>
@@ -114,6 +114,20 @@
             <field name="view_mode">form</field>
             <field name="target">new</field>
             <field name="context">{'default_report_type': 'bank'}</field>
+        </record>
+        <record id="action_cn_report_trial_balance" model="ir.actions.act_window">
+            <field name="name">试算平衡表</field>
+            <field name="res_model">cn.report.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="context">{'default_report_type': 'trial_balance'}</field>
+        </record>
+        <record id="action_cn_report_partner_ledger" model="ir.actions.act_window">
+            <field name="name">客商往来分类账</field>
+            <field name="res_model">cn.report.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="context">{'default_report_type': 'partner_ledger'}</field>
         </record>
         <record id="action_cn_report_balance_sheet" model="ir.actions.act_window">
             <field name="name">资产负债表</field>
